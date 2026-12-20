@@ -1,6 +1,6 @@
 import type { Config, Deck } from '../config.ts'
 import type { Player, QuestionView, Outcome, Round } from './round.ts'
-import { drawing } from './galleria.ts'
+import { drawing } from '../drawing.ts'
 
 export function fakeTitles(cfg: Config, players: Player[], deck: Deck): Round {
   const rules = cfg.games.galleria_orrori,

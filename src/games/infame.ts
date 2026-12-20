@@ -161,19 +161,21 @@ export const infame: Game = {
       view(playerId) {
         const role = playerId ? roles.get(playerId) : undefined
         const action = playerId ? answers.get(playerId) : undefined
+        let roleInfo = ''
+        let roleRule = ''
         let detail = ''
         if (stage === 'night' && role) {
-          detail = `Il tuo ruolo: ${role}. `
           if (role === 'Infame')
-            detail += `Altri Infami: ${names(players.filter((p) => p.id !== playerId && roles.get(p.id) === 'Infame').map((p) => p.id)) || 'nessuno'}.`
-          if (role === 'Guardone')
-            detail += action
-              ? `${names([action])}: ${roles.get(action) === 'Infame' ? 'Infame' : 'Non Infame'}.`
-              : 'Scegli una persona per scoprirne la fazione.'
+            roleInfo = `Altri Infami: ${names(players.filter((p) => p.id !== playerId && roles.get(p.id) === 'Infame').map((p) => p.id)) || 'nessuno'}.`
+          if (role === 'Guardone') {
+            if (action) roleInfo = `${names([action])}: ${roles.get(action) === 'Infame' ? 'Infame' : 'Non Infame'}.`
+            else roleRule = 'Scegli una persona per scoprirne la fazione.'
+          }
           if (role === 'Scambiaruoli')
-            detail += 'Scegli due altre persone: i loro ruoli finali saranno scambiati.'
-          if (role === 'Scemo') detail += 'Vinci se vieni giustiziato.'
-          if (role === 'Innocente') detail += 'Scopri chi sono gli Infami.'
+            roleRule = 'Scegli due altre persone: i loro ruoli finali saranno scambiati.'
+          if (role === 'Scemo') roleRule = 'Vinci se vieni giustiziato.'
+          if (role === 'Innocente') roleRule = 'Scopri chi sono gli Infami.'
+          detail = [`Il tuo ruolo: ${role}.`, roleInfo, roleRule].filter(Boolean).join(' ')
         } else if (stage === 'discussion') detail = 'Discutete insieme: chi potrebbe essere l’Infame?'
         else if (stage === 'vote')
           detail =
@@ -211,6 +213,8 @@ export const infame: Game = {
           noSelf: false,
           detail,
           secretRole: stage === 'night' ? role : undefined,
+          roleInfo: roleInfo || undefined,
+          roleRule: roleRule || undefined,
           result: stage === 'vote' || stage === 'tiebreak' ? result : undefined,
         }
       },

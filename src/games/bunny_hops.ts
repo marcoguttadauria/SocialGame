@@ -2,11 +2,13 @@ import type { Game, Outcome, Player, QuestionView } from './round.ts'
 
 type Category = 'mimo' | 'descrizione' | 'suoni'
 const labels: Record<Category, string> = { mimo: 'Mimo', descrizione: 'Descrizione', suoni: 'Canzoni' }
-const instructions: Record<Category, string> = {
-  mimo: 'Solo gesti ed espressioni: niente suoni, parole, oggetti o lettere.',
-  descrizione:
-    'Descrivi senza dire la soluzione, sue parti o derivati. Niente gesti, suoni, traduzioni o indizi sulle lettere.',
-  suoni: 'Canticchia la melodia senza pronunciare parole. Niente gesti, oggetti o registrazioni.',
+const instructions: Record<Category, [string, string]> = {
+  mimo: ['Usa solo gesti ed espressioni.', 'Niente suoni, parole, oggetti o lettere.'],
+  descrizione: [
+    'Descrivi senza dire la soluzione, le sue parti o derivati.',
+    'Niente gesti, suoni, traduzioni o indizi sulle lettere.',
+  ],
+  suoni: ['Canticchia la melodia.', 'Niente parole, gesti, oggetti o registrazioni.'],
 }
 
 export const bunnyHops: Game = {
@@ -125,12 +127,13 @@ export const bunnyHops: Game = {
         if (!preparing && !result && (!suggester || !active(suggester))) suggester = team.find(active)
         const personal =
           !preparing && !result && !!suggester && playerId === suggester.id && active(suggester)
+        const [instruction, restriction] = instructions[category()]
         const scoreText = `Punti squadra: A ${scores[0]} · B ${scores[1]}.`
         const overview = `Squadra A: ${names(teams[0])}. Squadra B: ${names(teams[1])}.`
         const detail =
           result && !preparing
             ? `${results[index]}. ${scoreText} ${index === 5 ? (cancelled ? 'Round annullato: una squadra non ha almeno due giocatori connessi.' : 'Round concluso.') : ''}`
-            : `${overview} ${instructions[category()]} ${scoreText}${personal ? ` Carta: ${current || 'Mazzo esaurito.'}` : ''}`
+            : `${overview} ${instruction} ${restriction} ${scoreText}${personal ? ` Carta: ${current || 'Mazzo esaurito.'}` : ''}`
         return {
           id,
           kind: 'bunny',
@@ -142,6 +145,18 @@ export const bunnyHops: Game = {
           expected: 0,
           canAnswer: !!personal,
           noSelf: false,
+          bunny: {
+            category: labels[category()],
+            stage: preparing ? 'prepare' : result ? 'result' : 'play',
+            team: teamIndex() ? 'B' : 'A',
+            suggester: suggester?.name,
+            overview: `${overview} ${scoreText}`,
+            instruction,
+            restriction,
+            card: personal ? current : undefined,
+            song: category() === 'suoni',
+            canUndo: !!personal && canUndo,
+          },
           detail,
           result: !preparing ? result : undefined,
         }

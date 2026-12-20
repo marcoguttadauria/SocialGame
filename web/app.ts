@@ -1,6 +1,7 @@
 import './style.css'
 import { page, settings, header, emoji, matchSettings, networkSetup, roundFields, roundTimers, type State } from './views.ts'
 import { syncNetwork, showCodes } from './wifi.ts'
+import { mountDrawingEditor, paintDrawingPreviews } from './drawing.ts'
 
 const host = location.pathname === '/host'
 const main = document.querySelector('main')!
@@ -17,8 +18,6 @@ let muted = localStorage.getItem('muted') === 'true'
 let audio: AudioContext | undefined
 let noticeTimer = 0
 let joining = false
-let strokes: number[][][] = []
-let drawingActive = false
 let testPlayer = 0
 const testGames: [string, string][] = [
   ['sputtanamento', 'Sputtanamento'], ['botta_risposta', 'Botta e risposta'],
@@ -26,12 +25,18 @@ const testGames: [string, string][] = [
   ['bunny_hops', 'Bunny Hops'], ['preferiresti', 'Preferiresti'], ['infame', 'L’Infame tra Noi'], ['finale', 'La Ghigliottina'],
 ]
 
+function renderDrawings() {
+  paintDrawingPreviews(main)
+  mountDrawingEditor(main, (choice) => send('answer', { choice, question: state.question!.id }))
+}
+
 function renderTest() {
   const views = state.testViews!
   testPlayer = Math.min(testPlayer, views.length - 1)
   const personal = { ...state, ...views[testPlayer] }
   main.innerHTML = `<section class="panel"><h2>Modalità test</h2><p>Controlla ogni giocatore da questa schermata. Le risposte e i ruoli sono visibili solo all’host.</p><label>Minigioco <select id="test-game">${testGames.map(([id, name]) => `<option value="${id}" ${name === state.title ? 'selected' : ''}>${name}</option>`).join('')}</select></label> <button class="secondary" data-action="test-restart">Avvia gioco scelto</button> <button class="secondary" data-action="test_advance" ${state.deadline || state.phase === 'ROUND_INTRO' ? '' : 'disabled'}>Avanza fase</button> <button class="secondary" data-action="test_end">Esci dal test</button><p>Giocatore: ${views.map((v, i) => `<button class="${i === testPlayer ? 'primary' : 'secondary'}" data-action="test-player" data-value="${i}">${v.players.find((p) => p.id === v.me)!.name}</button>`).join(' ')}</p></section>${page(personal, false)}`
   main.querySelector('.reactions')?.remove()
+  renderDrawings()
 }
 
 document.body.className = host ? 'host' : 'phone'
@@ -54,8 +59,9 @@ function updateHeader() {
 function clock() {
   if (!state) return
   const now = Date.now() + offset
-  const timer = document.querySelector('#seconds')
-  if (timer) timer.textContent = String(Math.max(0, Math.ceil((state.deadline - now) / 1000)))
+  const remaining = String(Math.max(0, Math.ceil((state.deadline - now) / 1000)))
+  for (const timer of main.querySelectorAll('#seconds, [data-drawing-seconds]'))
+    if (timer.textContent !== remaining) timer.textContent = remaining
   document.querySelectorAll<HTMLButtonElement>('.reactions button').forEach((button) => {
     button.disabled = state.reactionAt > now
   })
@@ -147,7 +153,7 @@ function connect() {
     if (msg.type === 'reaction') effect(msg.button)
     if (msg.type !== 'state' || joining) return
     const resetScroll = state?.phase !== msg.phase || state?.question?.id !== msg.question?.id
-    if (resetScroll && state?.question?.id !== msg.question?.id) strokes = []
+    const rulesWereOpen = !resetScroll && main.querySelector('.game-rules[open]')
     // Un altro voto non deve sostituire i pulsanti sotto il dito del giocatore.
     const keepChoices = msg.question?.kind !== 'bunny' && !host && !resetScroll && state?.question?.canAnswer && msg.question?.canAnswer
     state = msg
@@ -158,8 +164,14 @@ function connect() {
       state.phase === 'LOBBY' &&
       state.players.length < state.max &&
       main.querySelector('form')
-    if (host && state.testViews) renderTest()
-    else if (!keepForm && !keepChoices) main.innerHTML = page(state, host)
+    if (host && state.testViews) {
+      const keepDrawing = !resetScroll && state.testViews[testPlayer]?.question?.canAnswer && main.querySelector('.drawing-editor')
+      if (!keepDrawing) renderTest()
+    } else if (!keepForm && !keepChoices) {
+      main.innerHTML = page(state, host)
+      renderDrawings()
+    }
+    if (rulesWereOpen) main.querySelector<HTMLDetailsElement>('details.game-rules')?.setAttribute('open', '')
     if (resetScroll) window.scrollTo(0, 0)
     if (dialog.open) {
       if (dialog.classList.contains('match-settings')) {
@@ -170,48 +182,6 @@ function connect() {
     }
     clock()
   }
-}
-main.addEventListener('pointerdown', (event) => {
-  const canvas = (event.target as Element).closest<HTMLCanvasElement>('#drawing')
-  if (!canvas || strokes.length >= 100) return
-  event.preventDefault()
-  canvas.setPointerCapture(event.pointerId)
-  drawingActive = true
-  strokes.push([])
-  drawPoint(canvas, event)
-})
-main.addEventListener('pointermove', (event) => {
-  const canvas = (event.target as Element).closest<HTMLCanvasElement>('#drawing')
-  if (canvas && drawingActive) {
-    event.preventDefault()
-    drawPoint(canvas, event)
-  }
-})
-main.addEventListener('pointerup', () => {
-  drawingActive = false
-})
-main.addEventListener('pointercancel', () => {
-  drawingActive = false
-})
-function drawPoint(canvas: HTMLCanvasElement, event: PointerEvent) {
-  if (strokes.reduce((n, line) => n + line.length, 0) >= 3000) return
-  const rect = canvas.getBoundingClientRect()
-  const point = [
-    Math.max(0, Math.min(1000, Math.round(((event.clientX - rect.left) / rect.width) * 1000))),
-    Math.max(0, Math.min(1000, Math.round(((event.clientY - rect.top) / rect.height) * 1000))),
-  ]
-  const line = strokes[strokes.length - 1],
-    prev = line[line.length - 1] ?? point
-  line.push(point)
-  const ctx = canvas.getContext('2d')!
-  ctx.strokeStyle = '#18181a'
-  ctx.lineWidth = 7.2
-  ctx.lineCap = 'round'
-  ctx.lineJoin = 'round'
-  ctx.beginPath()
-  ctx.moveTo(prev[0] * 0.6, prev[1] * 0.6)
-  ctx.lineTo(point[0] * 0.6, point[1] * 0.6)
-  ctx.stroke()
 }
 dialog.addEventListener('close', () => {
   dialog.replaceChildren()
@@ -345,26 +315,11 @@ document.addEventListener('click', async (event) => {
       break
     case 'test-player':
       testPlayer = Number(value)
-      strokes = []
       renderTest()
       break
     case 'test_advance':
     case 'test_end':
       send(action)
-      break
-    case 'clear-drawing':
-      strokes = []
-      {
-        const canvas = document.querySelector<HTMLCanvasElement>('#drawing')
-        canvas?.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height)
-      }
-      break
-    case 'submit-drawing':
-      if (!strokes.length) {
-        notice('Disegna qualcosa prima di inviare.')
-        break
-      }
-      send('answer', { choice: JSON.stringify(strokes), question: state.question!.id })
       break
     case 'panic':
       send('answer', { choice: '__panic__', question: state.question!.id })

@@ -1,33 +1,7 @@
 import { fakeTitles } from './titoli_falsi.ts'
+import { drawing } from '../drawing.ts'
 import type { Game, Player, Outcome, QuestionView } from './round.ts'
 
-// Tratti nel riquadro 0–1000. I numeri vengono ricostruiti, mai interpretati come markup.
-export function drawing(value: string): string {
-  if (typeof value !== 'string' || value.length > 48000) throw new Error('Disegno troppo grande.')
-  let strokes: unknown
-  try {
-    strokes = JSON.parse(value)
-  } catch {
-    throw new Error('Disegno non valido.')
-  }
-  if (!Array.isArray(strokes) || !strokes.length || strokes.length > 100)
-    throw new Error('Disegna qualcosa prima di inviare.')
-  let count = 0
-  const safe = strokes.map((line) => {
-    if (!Array.isArray(line) || !line.length) throw new Error('Disegno non valido.')
-    return line.map((point) => {
-      if (
-        !Array.isArray(point) ||
-        point.length !== 2 ||
-        !point.every((n) => Number.isInteger(n) && n >= 0 && n <= 1000) ||
-        ++count > 3000
-      )
-        throw new Error('Disegno non valido.')
-      return point
-    })
-  })
-  return JSON.stringify(safe)
-}
 export const galleria: Game = {
   title: 'Galleria degli orrori',
   create(cfg, players, deck) {

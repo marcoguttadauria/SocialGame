@@ -57,6 +57,20 @@ export interface QuestionView {
   finalRole?: 'finalist' | 'spectator'
   maxBet?: number
   secretRole?: string
+  roleInfo?: string
+  roleRule?: string
+  bunny?: {
+    category: string
+    stage: 'prepare' | 'play' | 'result'
+    team: 'A' | 'B'
+    suggester?: string
+    overview: string
+    instruction: string
+    restriction: string
+    card?: string
+    song: boolean
+    canUndo: boolean
+  }
   detail?: string
   allIn?: boolean
   result?: {

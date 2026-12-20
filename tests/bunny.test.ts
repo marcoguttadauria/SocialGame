@@ -30,17 +30,24 @@ test('tre prove, squadre equilibrate, carte riservate e punteggi individuali', (
     assert.ok(suggester)
     const secret = room.view(suggester.id).question!
     assert.match(secret.detail!, /Carta: /)
-    const card = secret.detail!.split('Carta: ')[1]
+    const card = secret.bunny?.card
+    assert.ok(card)
+    assert.equal(secret.bunny?.canUndo, false)
     assert.ok(!seen.has(card))
     seen.add(card)
     assert.ok(!host.detail!.includes(card))
+    assert.equal(host.bunny?.card, undefined)
     for (const p of room.members.filter((p) => p.id !== suggester.id)) {
-      assert.ok(!room.view(p.id).question!.detail!.includes(card))
+      const spectator = room.view(p.id).question!
+      assert.ok(!spectator.detail!.includes(card))
+      assert.equal(spectator.bunny?.card, undefined)
       assert.throws(() => room.answer(p.id, host.id, 'correct', room.deadline - 1))
     }
     if (turn % 2 === 0) {
       room.answer(suggester.id, host.id, 'correct', room.deadline - 1)
+      assert.equal(room.view(suggester.id).question!.bunny?.canUndo, true)
       room.answer(suggester.id, host.id, 'undo', room.deadline - 1)
+      assert.equal(room.view(suggester.id).question!.bunny?.canUndo, false)
       assert.throws(() => room.answer(suggester.id, host.id, 'undo', room.deadline - 1))
       room.answer(suggester.id, host.id, 'correct', room.deadline - 1)
     }
