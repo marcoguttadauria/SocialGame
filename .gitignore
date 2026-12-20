@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+dist/
+config.json
+*.log
+
+.socialgame-lan-id
+SocialGame.app/
+
+.cloudflare/
+.dev.vars
+.dev.vars.*
+.wrangler/

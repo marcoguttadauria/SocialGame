@@ -1,0 +1,336 @@
+import type { MacStatus } from '../src/macos.ts'
+import { avatar, icon } from './icons.ts'
+import type { Snapshot } from '../src/room.ts'
+import type { Network } from '../src/network.ts'
+
+export type State = Snapshot & {
+  cloud?: boolean
+  mac?: MacStatus
+  configuring?: boolean
+  now: number
+  joinUrl: string
+  networks: Network[]
+  selected?: string
+  testViews?: Snapshot[]
+}
+type Player = State['players'][number]
+export const emoji: Record<string, string> = {
+  booo: '👎',
+  scoreggia: '💨',
+  applauso_sarcastico: '👏',
+  clown: '🤡',
+}
+const art = '<img class="mascot" src="/mascot.svg" alt="">'
+const esc = (s: string) =>
+  s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+const signed = (n: number) => (n > 0 ? '+' + n : String(n))
+const stats = (s: State) =>
+  s.title === 'La Ghigliottina'
+    ? `<div class="stats"><span>${icon('question')} Quiz, puntate e sabotaggi</span></div>`
+    : s.title === 'L’Infame tra Noi'
+      ? `<div class="stats"><span>${icon('question')} Ruoli segreti e voto</span></div>`
+      : s.title === 'Preferiresti'
+        ? `<div class="stats"><span>${icon('question')} ${s.preferRules.questionsCount} dilemmi</span><span>${icon('clock')} ${s.preferRules.standardVoteTimeSec} s per scegliere</span></div>`
+        : s.title === 'Fabbrica del meme'
+          ? `<div class="stats"><span>${icon('question')} Didascalie e voto</span><span>${icon('clock')} ${s.memeRules.writeTimeSec} s per scrivere</span></div>`
+          : s.title === 'Galleria degli orrori'
+            ? `<div class="stats"><span>${icon('question')} Disegno e voto</span><span>${icon('clock')} ${s.galleryRules.drawTimeSec} s per disegnare</span></div>`
+            : s.title === 'Botta e risposta'
+              ? `<div class="stats"><span>${icon('question')} Scrittura e voto</span><span>${icon('clock')} ${s.duelRules.writeTimeSec} s per scrivere</span></div>`
+              : `<div class="stats"><span>${icon('question')} ${s.rules.questionsCount} domande</span><span>${icon('clock')} ${s.rules.answerTimeSec} s a domanda</span></div>`
+
+export function header(host: boolean, muted: boolean, online: boolean) {
+  return `<div class="brand"><svg viewBox="0 0 48 40" aria-hidden="true"><path fill="currentColor" d="M11 3h29q8 0 6 8l-4 17q-1 5-7 5H20L8 40l2-7H7q-8 0-6-8L5 9q1-6 6-6"/><path stroke="#18181a" stroke-width="4" stroke-linecap="round" d="M11 18h10m-4-5-2 10m15-3v.2m6-6v.2"/></svg>Social<span>Game</span></div>
+  <div class="tools">
+    <span class="status ${online ? '' : 'off'}"><i></i>${online ? (host ? 'Server online' : 'Online') : 'Riconnessione…'}</span>
+    ${
+      host
+        ? `<button data-action="sound" title="${muted ? 'Attiva audio' : 'Disattiva audio'}">${icon(muted ? 'muted' : 'sound')}</button>
+      <button data-action="fullscreen" title="Schermo intero">${icon('fullscreen')}</button>
+      <button data-action="settings" title="Impostazioni">${icon('settings')}</button>`
+        : ''
+    }
+  </div>`
+}
+
+function banner(s: State) {
+  return `<section class="banner"><div><div class="tag">${icon('bolt')} Minigioco</div>
+    <h1>${s.title}</h1>${stats(s)}</div>${art}</section>`
+}
+
+function roster(s: State) {
+  return `<div class="roster ${s.players.length > 9 ? 'crowded' : ''}">${s.players
+    .map(
+      (p) =>
+        `<div class="person ${p.online ? '' : 'absent'}">${avatar(p.avatar)}<span>${esc(p.name)}${p.id === s.me ? ' (tu)' : ''}${p.online ? '' : ' · offline'}</span></div>`,
+    )
+    .join('')}</div>`
+}
+
+function lobby(s: State) {
+  const missing = s.min - s.active
+  const url = new URL(s.joinUrl)
+  const canInvite = s.cloud || s.networks.length > 0
+  const qrQuery = s.cloud ? url.search : '?ip=' + url.hostname
+  return `<div class="lobby">
+    <section class="invite">
+      <h2>Entra in partita</h2>
+      ${canInvite ? '<p>Inquadra il QR con il telefono</p>' : ''}
+      ${canInvite ? `<img class="qr" src="/qr.svg${esc(qrQuery)}" alt="QR per entrare nella lobby">` : `<div class="offline-invite">${icon('wifi')}<strong>Gioca senza Internet</strong><p>Apri Rete del Mac per configurare il Wi-Fi della partita.</p></div>`}
+      <div class="wifi">${icon('wifi')} ${s.cloud ? 'Apri l’invito su qualsiasi connessione Internet' : url.hostname === '127.0.0.1' ? 'In attesa di una rete locale' : 'Collegati alla rete del Mac'}</div>
+      <button class="copy" ${canInvite ? '' : 'disabled hidden'} data-action="copy" title="Copia indirizzo">${url.host}${url.pathname === '/' ? '' : url.pathname}${icon('copy')}</button>
+      ${s.cloud ? '' : `<button class="network-link" data-action="network">Rete del Mac ${icon('arrow')}</button>`}
+    </section>
+    ${banner(s)}
+    <section class="players panel">
+      <div class="row"><h2>${icon('people')} Giocatori</h2><b class="count">${s.active} <em>/ ${s.max}</em></b></div>
+      ${s.players.length ? roster(s) : `<div class="empty"><div>${[0, 1, 2, 3].map((i) => avatar(i, true)).join('')}</div>In attesa dei giocatori…</div>`}
+      <div class="bottom">
+        <span>${missing > 0 ? `Minimo <strong>${s.min} giocatori</strong> per iniziare` : 'Ci siamo, si parte!'}</span>
+        <button class="primary" data-action="start" ${missing > 0 ? 'disabled' : ''}>Inizia partita ${icon('arrow')}</button>
+      </div>
+      ${s.players.length === 0 ? `<div class="note"><p>Vuoi provare i giochi da solo?</p><button class="secondary" data-action="test_start" data-value="sputtanamento">Apri modalità test</button></div>` : ''}
+    </section>
+  </div>`
+}
+
+export function networkSetup() {
+  return `<div class="row"><h2>Rete del Mac</h2><button data-action="close" title="Chiudi">${icon('close')}</button></div>
+    <div class="network-columns">
+      <section id="mac-setup">
+        <h3>1 · Prepara la rete</h3>
+        <div id="mac-status" aria-live="polite"></div>
+        <div id="mac-actions"></div>
+        <details>
+          <summary>Come attivo il Wi-Fi?</summary>
+          <ol>
+            <li>Tieni acceso il Wi-Fi del Mac, scollegato dalle altre reti.</li>
+            <li>In <strong>Generali → Condivisione → Condivisione Internet</strong>, seleziona <strong>SocialGame LAN</strong> come sorgente e <strong>Wi-Fi</strong> come destinazione.</li>
+            <li>Nelle opzioni Wi-Fi imposta nome e password, poi attiva la condivisione. A fine serata spegnila da qui.</li>
+          </ol>
+        </details>
+      </section>
+      <section class="network-invite">
+        <h3>2 · Invita gli amici</h3>
+        <label for="network-ip">Rete per il QR della partita</label>
+        <select id="network-ip"></select>
+        <form id="wifi-form" autocomplete="off">
+          <label for="ssid">Nome della rete Wi-Fi</label>
+          <input id="ssid" required maxlength="32" value="SocialGame" spellcheck="false">
+          <label for="wifi-key">Password della rete Wi-Fi</label>
+          <input id="wifi-key" type="password" required minlength="8" maxlength="63" autocomplete="off">
+          <small>Usa i dati scelti in macOS. La password resta nel browser e viene inclusa nel QR.</small>
+          <button class="primary">Mostra i due QR ${icon('arrow')}</button>
+        </form>
+      </section>
+    </div>
+    <div id="codes" hidden>
+      <div><h3>1 · Collegati al Wi-Fi</h3><canvas></canvas><b id="wifi-name"></b></div>
+      <div><h3>2 · Entra in partita</h3><img alt="QR della partita"><b id="game-address"></b></div>
+    </div>`
+}
+
+export function settings(s: State) {
+  return `<div class="row"><h2>Impostazioni</h2><button data-action="close" title="Chiudi">${icon('close')}</button></div>
+    <h3>${s.title}</h3>
+    <p>Giocatori <b>${s.min} – ${s.max}</b></p>
+    <p>Domande <b>${s.rules.questionsCount}</b></p>
+    <p>Tempo per domanda <b>${s.rules.answerTimeSec} s</b></p>
+    <p>Tempo per rientrare <b>${s.timers.reconnectGraceSec} s</b></p>
+    <p>Risposta corretta <b>${signed(s.rules.quizCorrectPoints)}</b></p>
+    <p>Bonus velocità <b>${signed(s.scoring.speedBonusPoints)}</b></p>
+    <p>Voto per un eletto <b>${signed(s.rules.pollMajorityMatchPoints)}</b></p>
+    <p>Nessuna risposta <b>${signed(s.scoring.afkPenaltyPoints)}</b></p>
+    <small>Il ripristino sovrascrive config.json con i valori iniziali ed è disponibile solo nella lobby.</small>
+    <button class="secondary" data-action="reset" ${s.phase !== 'LOBBY' ? 'disabled' : ''}>Ripristina impostazioni</button>`
+}
+
+export function join(s: State) {
+  const open = s.phase === 'LOBBY' && s.players.length < s.max
+  return `<div class="join">${banner(s)}
+    ${
+      open
+        ? `<form class="panel"><h2>Entra in partita</h2>
+      <label for="name">Come ti chiami?</label>
+      <input id="name" name="name" maxlength="16" required autocomplete="nickname" placeholder="Il tuo nome">
+      <button class="primary">Entra nella lobby ${icon('arrow')}</button></form>`
+        : `<div class="panel"><h2>${s.phase === 'LOBBY' ? 'Stanza piena' : 'Partita in corso'}</h2><p>Aspetta che si liberi un posto nella lobby.</p></div>`
+    }
+  </div>`
+}
+
+function reactions(s: State) {
+  if (!s.reactions.length || s.question?.canAnswer) return ''
+  return `<div class="reactions">${s.reactions
+    .map(
+      (key) =>
+        `<button data-action="react" data-value="${key}" aria-label="${key.replaceAll('_', ' ')}">${emoji[key]}</button>`,
+    )
+    .join('')}</div>`
+}
+const timer = '<span class="timer">' + icon('clock') + ' <b id="seconds"></b></span>'
+function renderDrawing(data: string) {
+  const paths = (JSON.parse(data) as number[][][])
+    .map(
+      (line) =>
+        line.map((p, i) => `${i ? 'L' : 'M'}${Number(p[0])},${Number(p[1])}`).join(' ') +
+        (line.length === 1 ? ' l 0.1 0' : ''),
+    )
+    .join(' ')
+  return `<svg class="art-image" viewBox="0 0 1000 1000" role="img" aria-label="Disegno"><rect width="1000" height="1000" fill="white"/><path d="${paths}" fill="none" stroke="#18181a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+}
+
+function question(s: State, host: boolean) {
+  const q = s.question!
+  const result = q.result
+  const memeImage = q.image
+    ? `<img class="meme-image" src="${esc(q.image)}" alt="Immagine per il meme">`
+    : ''
+  if (q.kind === 'final_bet') {
+    const options = q.options.map((o) => `<option value="${o.id}">${esc(o.label)}</option>`).join('')
+    const controls =
+      !host && q.canAnswer
+        ? `<form id="final-bet-form"><label for="final-amount">Puntata (massimo ${q.maxBet} punti)</label><input id="final-amount" name="amount" type="number" min="0" max="${q.maxBet}" step="1" value="0" required>${q.finalRole === 'spectator' ? `<label for="final-target">Punta sulla risposta corretta di</label><select id="final-target" name="target">${options}</select><label for="final-sabotage">Sabota (dimezza il premio base)</label><select id="final-sabotage" name="sabotage">${options}</select>` : ''}<button class="primary">Conferma puntata</button></form>`
+        : `<div class="note">${host ? `${q.received} / ${q.expected} puntate ricevute` : q.selected ? 'Puntata inviata!' : 'In attesa degli altri.'}</div>`
+    return `<div class="question panel"><div class="row"><span class="tag">Finale · puntate</span>${timer}</div><h1>${esc(q.prompt)}</h1><p>${esc(q.detail ?? '')}</p><p>${q.finalRole === 'finalist' ? 'Rispondi correttamente per vincere la puntata, altrimenti la perdi.' : 'Una puntata indovina se il finalista risponde correttamente. I sabotaggi sullo stesso finalista non si sommano.'}</p>${controls}</div>`
+  }
+  if (q.kind === 'infame') {
+    const special = q.secretRole === 'Guardone' || q.secretRole === 'Scambiaruoli'
+    const controls =
+      !host && q.canAnswer
+        ? special
+          ? `<form id="infame-form"><label for="infame-target">Scegli ${q.secretRole === 'Scambiaruoli' ? 'due persone' : 'una persona'}</label><select id="infame-target" name="target" required>${q.options.map((o) => `<option value="${o.id}">${esc(o.label)}</option>`).join('')}</select>${q.secretRole === 'Scambiaruoli' ? `<select name="target2" required>${q.options.map((o) => `<option value="${o.id}">${esc(o.label)}</option>`).join('')}</select>` : ''}<button class="primary">Conferma</button></form>`
+          : q.prompt.startsWith('Notte')
+            ? `<button class="primary" data-action="answer" data-value="ready">Ho capito</button>`
+            : `<div class="options">${q.options.map((o) => `<button class="option" data-action="answer" data-value="${o.id}">${esc(o.label)}</button>`).join('')}</div>`
+        : ''
+    const personal = s.me && q.result?.outcomes[s.me]
+    return `<div class="question panel"><div class="row"><span class="tag">L’Infame tra Noi</span>${timer}</div><h1>${esc(q.prompt)}</h1>${q.detail ? `<p>${esc(q.detail)}</p>` : ''}${controls}${personal ? `<div class="note">${signed(personal.delta)} punti${personal.afk ? ' · AFK' : ''}</div>` : ''}${host && q.expected ? `<div class="note">${q.received} / ${q.expected} voti ricevuti</div>` : ''}</div>`
+  }
+  if (q.kind === 'meme_write')
+    return `<div class="question panel"><div class="row"><span class="tag">Fabbrica del meme</span>${timer}</div><h1>${esc(q.prompt)}</h1>${memeImage}${!host && q.canAnswer ? (s.memeRules.mode === 'cards' ? `<div class="options">${q.options.map((o) => `<button class="option" data-action="answer" data-value="${o.id}">${esc(o.label)}</button>`).join('')}</div>` : `<form id="meme-form"><label for="reply">La tua didascalia</label><input id="reply" maxlength="180" required autocomplete="off"><button class="primary">Invia didascalia</button></form>`) : `<div class="note">${host ? `${q.received} / ${q.expected} didascalie ricevute` : q.selected ? 'Didascalia inviata!' : 'In attesa degli altri.'}</div>`}</div>`
+  if (q.kind === 'title_write')
+    return `<div class="question panel"><div class="row"><span class="tag">Titolo falso</span>${timer}</div><h1>${esc(q.prompt)}</h1>${q.drawing ? renderDrawing(q.drawing) : ''}${!host && q.canAnswer ? `<form id="title-form"><label for="reply">Il tuo titolo</label><input id="reply" maxlength="180" required autocomplete="off"><button class="primary">Invia titolo</button></form>` : `<div class="note">${host ? `${q.received} / ${q.expected} titoli ricevuti` : q.selected ? 'Titolo inviato!' : 'In attesa degli altri.'}</div>`}</div>`
+  if (q.kind === 'draw')
+    return `<div class="question panel"><div class="row"><span class="tag">Disegno</span>${timer}</div><h1>${esc(q.prompt)}</h1>${!host && q.canAnswer ? `<canvas id="drawing" width="600" height="600" aria-label="Tela per disegnare"></canvas><div class="drawing-tools"><button data-action="clear-drawing" class="secondary">Cancella</button><button data-action="submit-drawing" class="primary">Invia disegno</button></div>` : `<div class="note">${host ? `${q.received} / ${q.expected} disegni ricevuti` : q.selected ? 'Disegno inviato! Aspetta gli altri.' : 'In attesa della prossima fase.'}</div>`}</div>`
+  if (q.kind === 'write')
+    return `<div class="question panel"><div class="row"><span class="tag">Scrittura · ${q.index} / ${q.count}</span>${timer}</div><h1>${esc(q.prompt)}</h1>${!host && q.canAnswer ? `<form id="write-form"><label for="reply">La tua risposta</label><input id="reply" maxlength="180" required autocomplete="off" placeholder="Scrivi qui…"><button class="primary">Invia risposta</button><button type="button" class="secondary" data-action="panic">Tasto panico · metà punti</button></form>` : `<div class="note">${host ? `${q.received} / ${q.expected} risposte ricevute` : q.selected ? 'Risposta inviata! Aspetta gli altri.' : 'In attesa della prossima sfida.'}</div>`}</div>`
+  const prefer = q.kind === 'prefer_vote' || q.kind === 'prefer_speech'
+  const quiz = q.kind === 'quiz' || q.kind === 'final_quiz'
+  const art = q.kind === 'art_vote'
+  const titleVote = q.kind === 'title_vote'
+  const duel = q.kind === 'duel' || art || titleVote || q.kind === 'meme_vote'
+  const personal = s.me && result ? result.outcomes[s.me] : undefined
+  const winners = q.options.filter((o) => result?.winners.includes(o.id))
+  const options = q.options
+    .map((o, i) => {
+      const winner = result?.winners.includes(o.id)
+      const selected = q.selected === o.id
+      const self = duel ? q.ownOption === o.id : s.me === o.id && q.noSelf
+      const count = result?.totals[o.id]
+      const tag = host ? 'div' : 'button'
+      const attrs = host
+        ? ''
+        : `data-action="answer" data-value="${o.id}" ${!q.canAnswer || self ? 'disabled' : ''}`
+      return `<${tag} class="option ${winner ? 'winner' : ''} ${selected ? 'selected' : ''} ${self ? 'self' : ''}" ${attrs}>
+      ${quiz || duel || prefer ? `<b>${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i]}</b>` : avatar(s.players.find((p) => p.id === o.id)!.avatar)}
+      <span>${art ? renderDrawing(q.drawings![o.id]) : ''}${esc(o.label)}${result && q.authors?.[o.id] ? ` · ${esc(q.authors[o.id])}` : self ? ' (tu)' : ''}</span>${winner || (selected && !result) ? icon('check') : ''}
+      ${count !== undefined ? `<small>${count} ${count === 1 ? 'voto' : 'voti'}</small>` : ''}
+    </${tag}>`
+    })
+    .join('')
+  let note = ''
+  if (result) {
+    note = winners.length
+      ? (prefer
+          ? 'Scelta vincente · '
+          : quiz
+            ? 'Risposta corretta · '
+            : duel
+              ? 'Vince · '
+              : 'Eletti · ') + winners.map((o) => esc(o.label)).join(', ')
+      : prefer
+        ? 'Nessuna scelta vincente in questa fase'
+        : 'Nessun voto valido'
+    if (result.forfeit && winners.length) note += ' · Penitenza per chi vince!'
+    if (personal)
+      note = `<strong>${signed(personal.delta)} punti${personal.fast ? ' ⚡' : ''}${personal.streak ? ' 🔥' : ''}</strong> · ${note}`
+    if (host) {
+      const flags = s.players
+        .map((p) => {
+          const outcome = result.outcomes[p.id]
+          const flag = outcome?.afk ? 'AFK' : (outcome?.fast ? '⚡' : '') + (outcome?.streak ? '🔥' : '')
+          return flag ? esc(p.name) + ' ' + flag : ''
+        })
+        .filter(Boolean)
+      if (flags.length) note += '<br>' + flags.join(' · ')
+    }
+  } else if (host) note = `${q.received} / ${q.expected} risposte ricevute`
+  else if (q.selected) note = 'Risposta inviata! Aspetta gli altri.'
+  else if (!q.canAnswer) note = 'Rientrerai alla prossima domanda.'
+  else
+    note = prefer
+      ? 'Scegli un’opzione.'
+      : duel
+        ? titleVote
+          ? 'Scegli il titolo originale.'
+          : 'Vota la risposta migliore. Non puoi votare la tua.'
+        : quiz
+          ? 'Scegli una risposta'
+          : q.noSelf
+            ? 'Vota un amico. Non puoi votarti.'
+            : 'Vota un nome'
+  return `<div class="question panel">
+    <div class="row"><span class="tag">${prefer ? 'Preferiresti' : quiz ? 'Quiz' : duel ? 'Sfida' : 'Sondaggio'} · ${q.index} / ${q.count}</span> ${timer}</div>
+    <h1>${esc(q.prompt)}</h1>
+    ${(prefer || q.kind === 'final_quiz') && q.detail ? `<p>${esc(q.detail)}</p>` : ''}
+    ${prefer && !host && q.canAnswer && q.allIn ? `<label><input id="prefer-allin" type="checkbox"> ALL-IN · vincita ×${s.preferRules.allInMultiplier}, rischi il premio base</label>` : ''}
+    ${titleVote && q.drawing ? renderDrawing(q.drawing) : ''}
+    ${q.kind === 'meme_vote' ? memeImage : ''}
+    <div class="options ${quiz ? 'quiz' : 'poll'} ${q.options.length > 8 ? 'many' : ''}">${options}</div>
+    <div class="note">${note}</div>
+  </div>`
+}
+
+function scoreboard(s: State, host: boolean) {
+  const final = s.phase === 'GAME_OVER'
+  const sorted = [...s.players].sort((a, b) => b.points - a.points)
+  const rank = (p: Player) => sorted.findIndex((m) => m.points === p.points) + 1
+  const top = sorted.filter((p) => rank(p) <= 3)
+  return `<section class="scores panel">
+    <div class="row"><h2>${icon('crown')} ${final ? 'Podio finale' : 'Classifica del round'}</h2>${final ? '' : timer}</div>
+    ${final ? `<div class="podium">${top.map((p) => `<div class="place rank${rank(p)}">${avatar(p.avatar)}<span>${rank(p)}° ${esc(p.name)}</span><b>${p.points} pt</b></div>`).join('')}</div>` : ''}
+    <div class="ranking">${sorted
+      .map(
+        (p) => `<div class="score ${p.id === s.me ? 'mine' : ''}">
+      <b>${rank(p)}°</b> ${avatar(p.avatar)}<div>${esc(p.name)}<small>${p.titles.join(' · ')}</small></div>
+      <strong>${p.points}</strong></div>`,
+      )
+      .join('')}</div>
+    ${final && host ? `<button class="primary" data-action="replay">Torna in lobby ${icon('arrow')}</button>` : ''}
+  </section>`
+}
+
+export function page(s: State, host: boolean) {
+  if (host && s.phase === 'LOBBY') return lobby(s)
+  if (!host && !s.me) return join(s)
+  const me = s.players.find((p) => p.id === s.me)
+  let content = ''
+  if (s.phase === 'LOBBY') {
+    content = `<section class="panel waiting">${avatar(me!.avatar)}<h2>Ci sei, ${esc(me!.name)}!</h2>
+      <p>Aspetta che l’host avvii la partita.</p><div class="row">Giocatori <b>${s.active} / ${s.max}</b></div>
+      ${roster(s)}${s.allowPhotos ? `<label class="photo-upload">Aggiungi una foto per i meme <input id="photo" type="file" accept="image/*"></label><small>${s.photoCount} / 16 foto caricate</small>` : ''}<button class="text" data-action="leave">Esci dalla lobby</button></section>`
+  } else if (s.phase === 'ROUND_INTRO') {
+    content = `<section class="intro">${banner(s)}<div class="panel">
+      <h2>Come si gioca</h2>
+      ${s.title === 'La Ghigliottina' ? `<p>I finalisti puntano e rispondono a un quiz. Gli altri puntano su un finalista e ne sabotano uno.</p><p>Risposta corretta: ${s.finaleRules.correctPoints * s.finaleRules.pointMultiplier} punti, dimezzati se sabotati, più la puntata. Una risposta errata fa perdere la puntata.</p>` : s.title === 'L’Infame tra Noi' ? `<p>Scopri il tuo ruolo segreto, discutete e votate chi giustiziare.</p><p>Vittoria: innocenti ${s.infameRules.innocentWinPoints} punti, infami ${s.infameRules.infameWinPoints}, scemo ${s.infameRules.scemoWinPoints}.</p>` : s.title === 'Preferiresti' ? `<p>Scegli tra due opzioni. Nella Cavia prova a indovinare la sua scelta; se il gruppo si spacca, si passa alle arringhe.</p><p>Maggioranza: ${s.preferRules.majorityPoints} punti; minoranza coraggiosa: ${s.preferRules.braveMinorityPoints}; scelta della Cavia indovinata: ${s.preferRules.caviaGuesserPoints}. Le arringhe assegnano ${s.preferRules.debateWinnerPoints} punti al difensore vincente e ${s.preferRules.debateWinningSidePoints} alla sua squadra.</p>` : s.title === 'Fabbrica del meme' ? `<p>Scrivi una didascalia per l’immagine, poi vota il meme migliore.</p><p>Primo posto: ${s.memeRules.winGroupPoints} punti; secondo posto: ${s.memeRules.secondPlacePoints}, divisi in caso di parità.</p>` : s.title === 'Galleria degli orrori' ? (s.galleryRules.variant === 'duels' ? `<p>Disegna la frase segreta sul telefono. Poi vota il disegno migliore.</p><p>Vittoria: ${s.galleryRules.winDuelPoints} punti, divisi in caso di parità.</p>` : `<p>Disegna, inventa titoli e cerca di riconoscere quello vero.</p><p>Titolo vero indovinato: ${s.galleryRules.guessRealTitlePoints} punti; ogni giocatore ingannato: ${s.galleryRules.trickVoterPoints}.</p>`) : s.title === 'Botta e risposta' ? `<p>Scrivi una risposta alla frase sul tuo telefono. Poi vota la risposta migliore.</p><p>Vittoria: ${s.duelRules.winDuelPoints} punti. Il tasto panico suggerisce una risposta con moltiplicatore ×${s.duelRules.panicCardPointMultiplier}.</p>` : `<p>Nei quiz scegli la risposta giusta: ${s.rules.quizCorrectPoints} punti, più ${s.scoring.speedBonusPoints} al più veloce. Nei sondaggi vota chi pensi che sceglierà il gruppo: ${s.rules.pollMajorityMatchPoints} punti se indovini.</p>`}
+      <p><strong>${s.readyCount} / ${s.active} pronti</strong></p>
+      ${host ? '<p>La partita inizia quando tutti sono pronti.</p>' : s.ready ? '<p>Sei pronto! Aspetta gli altri giocatori.</p>' : '<button class="primary" data-action="ready">Sono pronto</button>'}</div></section>`
+  } else if (s.question) content = question(s, host)
+  else content = scoreboard(s, host)
+  const identity =
+    me && s.phase !== 'LOBBY'
+      ? `<div class="identity">${avatar(me.avatar)} ${esc(me.name)} <b>${me.points} pt</b></div>`
+      : ''
+  return identity + content + (host ? '' : reactions(s))
+}

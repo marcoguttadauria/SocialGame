@@ -1,0 +1,411 @@
+import './style.css'
+import { page, settings, header, emoji, networkSetup, type State } from './views.ts'
+import { syncNetwork, showCodes } from './wifi.ts'
+
+const host = location.pathname === '/host'
+const main = document.querySelector('main')!
+const dialog = document.querySelector('dialog')!
+const toast = document.querySelector<HTMLElement>('#toast')!
+const room = new URLSearchParams(location.search).get('room')
+const roomQuery = room ? '?' + new URLSearchParams({ room }) : ''
+const storageKey = 'socialgame.session' + roomQuery
+let reconnectDelay = 1200
+let socket: WebSocket
+let state: State
+let offset = 0
+let muted = localStorage.getItem('muted') === 'true'
+let audio: AudioContext | undefined
+let noticeTimer = 0
+let joining = false
+let strokes: number[][][] = []
+let drawingActive = false
+let testPlayer = 0
+const testGames: [string, string][] = [
+  ['sputtanamento', 'Sputtanamento'], ['botta_risposta', 'Botta e risposta'],
+  ['galleria_orrori', 'Galleria degli orrori'], ['fabbrica_meme', 'Fabbrica del meme'],
+  ['preferiresti', 'Preferiresti'], ['infame', 'L’Infame tra Noi'], ['finale', 'La Ghigliottina'],
+]
+
+function renderTest() {
+  const views = state.testViews!
+  testPlayer = Math.min(testPlayer, views.length - 1)
+  const personal = { ...state, ...views[testPlayer] }
+  main.innerHTML = `<section class="panel"><h2>Modalità test</h2><p>Controlla ogni giocatore da questa schermata. Le risposte e i ruoli sono visibili solo all’host.</p><label>Minigioco <select id="test-game">${testGames.map(([id, name]) => `<option value="${id}" ${name === state.title ? 'selected' : ''}>${name}</option>`).join('')}</select></label> <button class="secondary" data-action="test-restart">Avvia gioco scelto</button> <button class="secondary" data-action="test_advance" ${state.deadline || state.phase === 'ROUND_INTRO' ? '' : 'disabled'}>Avanza fase</button> <button class="secondary" data-action="test_end">Esci dal test</button><p>Giocatore: ${views.map((v, i) => `<button class="${i === testPlayer ? 'primary' : 'secondary'}" data-action="test-player" data-value="${i}">${v.players.find((p) => p.id === v.me)!.name}</button>`).join(' ')}</p></section>${page(personal, false)}`
+  main.querySelector('.reactions')?.remove()
+}
+
+document.body.className = host ? 'host' : 'phone'
+document.title = host ? 'SocialGame · Host' : 'SocialGame · Gioca'
+function notice(message: string) {
+  toast.textContent = message
+  clearTimeout(noticeTimer)
+  noticeTimer = window.setTimeout(() => {
+    toast.textContent = ''
+  }, 3800)
+}
+function updateHeader() {
+  document.querySelector('header')!.innerHTML = header(host, muted, socket.readyState === WebSocket.OPEN)
+}
+function clock() {
+  if (!state) return
+  const now = Date.now() + offset
+  const timer = document.querySelector('#seconds')
+  if (timer) timer.textContent = String(Math.max(0, Math.ceil((state.deadline - now) / 1000)))
+  document.querySelectorAll<HTMLButtonElement>('.reactions button').forEach((button) => {
+    button.disabled = state.reactionAt > now
+  })
+}
+setInterval(clock, 100)
+
+function effect(key: string) {
+  const item = document.createElement('span')
+  item.textContent = emoji[key]
+  item.style.left = 8 + Math.random() * 76 + '%'
+  document.querySelector('#effects')!.append(item)
+  setTimeout(() => item.remove(), 2200)
+  if (muted || !audio) return
+  const sounds: Record<string, number[]> = {
+    booo: [260, 195, 146, 110],
+    scoreggia: [99, 88, 102, 72, 48],
+    applauso_sarcastico: [560, 840, 1120],
+    clown: [390, 260, 390, 185],
+  }
+  const context = audio
+  sounds[key].forEach((hz, i) => {
+    const tone = context.createOscillator()
+    const gain = context.createGain()
+    const start = context.currentTime + i * 0.105
+    tone.type = key === 'scoreggia' ? 'sawtooth' : 'triangle'
+    tone.frequency.setValueAtTime(hz, start)
+    tone.frequency.exponentialRampToValueAtTime(hz * 0.8, start + 0.16)
+    gain.gain.setValueAtTime(0.14, start)
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24)
+    tone.connect(gain).connect(context.destination)
+    tone.start(start)
+    tone.stop(start + 0.25)
+  })
+}
+function send(type: string, extra = {}) {
+  if (socket.readyState !== WebSocket.OPEN) return notice('Attendi la riconnessione.')
+  if (host && state?.testViews && type === 'ready') {
+    type = 'test_ready'
+    extra = { id: state.testViews[testPlayer].me }
+  }
+  if (host && state?.testViews && type === 'answer') {
+    type = 'test_answer'
+    extra = { ...extra, id: state.testViews[testPlayer].me }
+  }
+  socket.send(JSON.stringify({ type, ...extra }))
+}
+function connect() {
+  const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
+  socket = new WebSocket(protocol + '//' + location.host + (host ? '/ws/host' : '/ws/play') + roomQuery)
+  updateHeader()
+  socket.onopen = () => {
+    reconnectDelay = 1200
+    updateHeader()
+    const token = localStorage.getItem(storageKey)
+    joining = !host && !!token
+    if (joining) send('resume', { token })
+  }
+  socket.onclose = (e) => {
+    updateHeader()
+    if (e.code === 4001) {
+      main.textContent = 'Hai aperto la partita in un’altra scheda.'
+      return
+    }
+    if (e.code === 4002) {
+      main.textContent = 'Partita scaduta.'
+      localStorage.removeItem(storageKey)
+      return
+    }
+    setTimeout(connect, reconnectDelay)
+    if (room) reconnectDelay = Math.min(reconnectDelay * 2, 30000)
+  }
+  socket.onmessage = (event) => {
+    const msg = JSON.parse(event.data)
+    if (msg.type === 'identity') {
+      joining = false
+      if (msg.token) {
+        localStorage.setItem(storageKey, msg.token)
+        localStorage.setItem('playerId', msg.playerId)
+      } else {
+        localStorage.removeItem(storageKey)
+        localStorage.removeItem('playerId')
+      }
+    }
+    if (msg.type === 'notice') notice(msg.message)
+    if (msg.type === 'reaction') effect(msg.button)
+    if (msg.type !== 'state' || joining) return
+    const resetScroll = state?.phase !== msg.phase || state?.question?.id !== msg.question?.id
+    if (resetScroll && state?.question?.id !== msg.question?.id) strokes = []
+    // Un altro voto non deve sostituire i pulsanti sotto il dito del giocatore.
+    const keepChoices = !host && !resetScroll && state?.question?.canAnswer && msg.question?.canAnswer
+    state = msg
+    offset = state.now - Date.now()
+    const keepForm =
+      !host &&
+      !state.me &&
+      state.phase === 'LOBBY' &&
+      state.players.length < state.max &&
+      main.querySelector('form')
+    if (host && state.testViews) renderTest()
+    else if (!keepForm && !keepChoices) main.innerHTML = page(state, host)
+    if (resetScroll) window.scrollTo(0, 0)
+    if (dialog.open) {
+      if (!dialog.classList.contains('network')) dialog.innerHTML = settings(state)
+      else if (state.phase !== 'LOBBY') dialog.close()
+      else syncNetwork(dialog, state)
+    }
+    clock()
+  }
+}
+main.addEventListener('pointerdown', (event) => {
+  const canvas = (event.target as Element).closest<HTMLCanvasElement>('#drawing')
+  if (!canvas || strokes.length >= 100) return
+  event.preventDefault()
+  canvas.setPointerCapture(event.pointerId)
+  drawingActive = true
+  strokes.push([])
+  drawPoint(canvas, event)
+})
+main.addEventListener('pointermove', (event) => {
+  const canvas = (event.target as Element).closest<HTMLCanvasElement>('#drawing')
+  if (canvas && drawingActive) {
+    event.preventDefault()
+    drawPoint(canvas, event)
+  }
+})
+main.addEventListener('pointerup', () => {
+  drawingActive = false
+})
+main.addEventListener('pointercancel', () => {
+  drawingActive = false
+})
+function drawPoint(canvas: HTMLCanvasElement, event: PointerEvent) {
+  if (strokes.reduce((n, line) => n + line.length, 0) >= 3000) return
+  const rect = canvas.getBoundingClientRect()
+  const point = [
+    Math.max(0, Math.min(1000, Math.round(((event.clientX - rect.left) / rect.width) * 1000))),
+    Math.max(0, Math.min(1000, Math.round(((event.clientY - rect.top) / rect.height) * 1000))),
+  ]
+  const line = strokes[strokes.length - 1],
+    prev = line[line.length - 1] ?? point
+  line.push(point)
+  const ctx = canvas.getContext('2d')!
+  ctx.strokeStyle = '#18181a'
+  ctx.lineWidth = 7.2
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  ctx.beginPath()
+  ctx.moveTo(prev[0] * 0.6, prev[1] * 0.6)
+  ctx.lineTo(point[0] * 0.6, point[1] * 0.6)
+  ctx.stroke()
+}
+dialog.addEventListener('close', () => {
+  dialog.replaceChildren()
+  dialog.className = ''
+})
+window.addEventListener('focus', () => {
+  if (
+    host &&
+    dialog.open &&
+    dialog.classList.contains('network') &&
+    !state.configuring &&
+    socket.readyState === WebSocket.OPEN
+  )
+    send('mac', { action: 'inspect' })
+})
+dialog.addEventListener('change', (event) => {
+  const field = event.target as HTMLSelectElement
+  if (field.id === 'network-ip') send('network', { ip: field.value })
+})
+dialog.addEventListener('submit', (event) => {
+  event.preventDefault()
+  void showCodes(dialog)
+})
+main.addEventListener('change', async (event) => {
+  const input = event.target as HTMLInputElement
+  if (input.id !== 'photo' || !input.files?.[0]) return
+  const file = input.files[0]
+  if (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024) {
+    notice('Scegli una foto di massimo 10 MB.')
+    return
+  }
+  try {
+    const bitmap = await createImageBitmap(file)
+    const scale = Math.min(1, 480 / Math.max(bitmap.width, bitmap.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    bitmap.close()
+    let quality = 0.75,
+      photo = canvas.toDataURL('image/jpeg', quality)
+    while (photo.length > 45000 && quality > 0.15) {
+      quality -= 0.1
+      photo = canvas.toDataURL('image/jpeg', quality)
+    }
+    if (photo.length > 45000) throw new Error()
+    send('photo', { photo })
+  } catch {
+    notice('Impossibile elaborare questa foto.')
+  }
+  input.value = ''
+})
+main.addEventListener('submit', (event) => {
+  event.preventDefault()
+  if ((event.target as HTMLFormElement).id === 'final-bet-form') {
+    const data = new FormData(event.target as HTMLFormElement)
+    const bet: { amount: number; target?: string; sabotage?: string } = {
+      amount: Number(data.get('amount')),
+    }
+    if (data.has('target')) {
+      bet.target = String(data.get('target'))
+      bet.sabotage = String(data.get('sabotage'))
+    }
+    send('answer', { choice: JSON.stringify(bet), question: state.question!.id })
+    return
+  }
+  if ((event.target as HTMLFormElement).id === 'infame-form') {
+    const data = new FormData(event.target as HTMLFormElement)
+    const target = String(data.get('target'))
+    const second = data.get('target2')
+    if (second === target) {
+      notice('Scegli due persone diverse.')
+      return
+    }
+    send('answer', { choice: second ? `${target},${second}` : target, question: state.question!.id })
+    return
+  }
+  if (['write-form', 'title-form', 'meme-form'].includes((event.target as HTMLFormElement).id)) {
+    const text = document.querySelector<HTMLInputElement>('#reply')!.value
+    send('answer', { choice: text, question: state.question!.id })
+    return
+  }
+  const data = new FormData(event.target as HTMLFormElement)
+  send('join', { name: data.get('name') })
+})
+document.addEventListener('click', async (event) => {
+  if (host && !muted) {
+    audio ??= new AudioContext()
+    if (audio.state === 'suspended') void audio.resume()
+  }
+  const button = (event.target as Element).closest('button')
+  if (!button || button.disabled) return
+  const { action, value } = button.dataset
+  switch (action) {
+    case 'test_start':
+      send('test_start', { game: value })
+      break
+    case 'test-restart':
+      send('test_start', { game: document.querySelector<HTMLSelectElement>('#test-game')!.value })
+      break
+    case 'test-player':
+      testPlayer = Number(value)
+      strokes = []
+      renderTest()
+      break
+    case 'test_advance':
+    case 'test_end':
+      send(action)
+      break
+    case 'clear-drawing':
+      strokes = []
+      {
+        const canvas = document.querySelector<HTMLCanvasElement>('#drawing')
+        canvas?.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height)
+      }
+      break
+    case 'submit-drawing':
+      if (!strokes.length) {
+        notice('Disegna qualcosa prima di inviare.')
+        break
+      }
+      send('answer', { choice: JSON.stringify(strokes), question: state.question!.id })
+      break
+    case 'panic':
+      send('answer', { choice: '__panic__', question: state.question!.id })
+      break
+    case 'answer':
+      send(action, {
+        choice:
+          value +
+          (state.question!.kind === 'prefer_vote' &&
+          (document.querySelector('#prefer-allin') as HTMLInputElement | null)?.checked
+            ? ':allin'
+            : ''),
+        question: state.question!.id,
+      })
+      break
+    case 'ready':
+      send('ready')
+      break
+    case 'react':
+      send(action, { button: value })
+      break
+    case 'replay':
+    case 'start':
+    case 'leave':
+      send(action)
+      break
+    case 'sound':
+      muted = !muted
+      if (!muted) {
+        audio ??= new AudioContext()
+        void audio.resume()
+      }
+      localStorage.setItem('muted', String(muted))
+      updateHeader()
+      break
+    case 'network':
+      dialog.className = 'network'
+      dialog.innerHTML = networkSetup()
+      syncNetwork(dialog, state)
+      dialog.showModal()
+      send('mac', { action: 'inspect' })
+      break
+    case 'mac':
+      if (
+        value === 'stop' &&
+        !confirm('Disattivare la rete SocialGame? I telefoni collegati verranno disconnessi.')
+      )
+        break
+      if (
+        value === 'remove' &&
+        !confirm(
+          'Rimuovere il servizio SocialGame LAN creato dall’app? Se macOS ne impedisce la rimozione verrà disattivato.',
+        )
+      )
+        break
+      send('mac', { action: value })
+      break
+    case 'settings':
+      if (state) {
+        dialog.innerHTML = settings(state)
+        dialog.showModal()
+      }
+      break
+    case 'close':
+      dialog.close()
+      break
+    case 'reset':
+      if (confirm('Sovrascrivere config.json e ripristinare i valori iniziali?')) {
+        send('reset')
+        dialog.close()
+      }
+      break
+    case 'fullscreen':
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+      break
+    case 'copy':
+      try {
+        await navigator.clipboard.writeText(state.joinUrl)
+        notice('Indirizzo copiato!')
+      } catch {
+        notice(state.joinUrl)
+      }
+  }
+})
+connect()

@@ -1,0 +1,229 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import defaults from '../config.default.json' with { type: 'json' }
+import { Room } from '../src/room.ts'
+import { readyAll } from './helpers.ts'
+import { createDeck, loadConfig, validate } from '../src/config.ts'
+
+function lobby(n = 4) {
+  const room = new Room(structuredClone(defaults))
+  room.cfg.match.roundOrder = ['sputtanamento']
+  for (let i = 0; i < n; i++) room.join('Amico ' + i)
+  room.deck.quiz = () => ({ q: 'Due per due?', options: ['1', '2', '3', '4'], correctIndex: 3 })
+  return room
+}
+function start(room: Room) {
+  room.start(0)
+  assert.equal(room.phase, 'ROUND_INTRO')
+  readyAll(room)
+}
+function vote(room: Room, i: number, choice: string) {
+  room.answer(room.members[i].id, room.view().question!.id, choice, room.deadline - 1)
+}
+
+test('solo ingressi distinti in lobby, fra 4 e 16 per partire', () => {
+  const r = lobby(3)
+  assert.throws(() => r.start(0))
+  assert.throws(() => r.join(' amico  1 '))
+  assert.throws(() => r.join('   '))
+  assert.throws(() => r.join('<img>'))
+  r.join('Èva')
+  start(r)
+  assert.throws(() => r.join('Tardi'))
+  const full = lobby(16)
+  assert.throws(() => full.join('Troppi'))
+  start(full)
+  assert.equal(full.view().question!.expected, 16)
+})
+
+test('scheda segreta, un voto per domanda, niente risposte scadute e penalità AFK', () => {
+  const r = lobby()
+  start(r)
+  const { id, token } = r.members[0]
+  const first = r.view().question!
+  assert.ok(!JSON.stringify(r.view()).includes(token))
+  assert.ok(!('correctIndex' in first))
+  assert.throws(() => vote(r, 0, '10'))
+  vote(r, 0, '3')
+  assert.throws(() => vote(r, 0, '2'))
+  assert.equal(r.view(id).question!.selected, '3')
+  assert.equal(r.view().question!.selected, undefined)
+  assert.equal(r.view().question!.result, undefined)
+  assert.throws(() => r.answer(r.members[1].id, first.id, '3', r.deadline))
+  r.tick(r.deadline)
+  assert.deepEqual(
+    r.members.map((m) => m.points),
+    [200, -100, -100, -100],
+  )
+  r.tick(r.deadline)
+  assert.throws(() => r.answer(id, first.id, r.members[1].id, r.deadline - 1))
+  r.tick(r.deadline)
+  assert.deepEqual(r.view().question!.result!.winners, [])
+  assert.deepEqual(
+    r.members.map((m) => m.points),
+    [100, -200, -200, -200],
+  )
+})
+
+test('tre quiz, tre sondaggi in parità, velocità e serie solo sui quiz, rivincita pulita', () => {
+  const r = lobby()
+  start(r)
+  for (let round = 0; round < 3; round++) {
+    assert.equal(r.view().question!.kind, 'quiz')
+    for (const i of [1, 0, 2, 3]) vote(r, i, i === 2 ? '0' : '3')
+    assert.equal(r.phase, 'PHASE_REVEAL')
+    const result = r.view().question!.result!
+    assert.equal(result.outcomes[r.members[1].id].fast, true)
+    assert.equal(result.outcomes[r.members[0].id].streak, round === 2)
+    r.tick(r.deadline)
+    assert.equal(r.view().question!.kind, 'poll')
+    const [a, b] = r.members.map((m) => m.id)
+    assert.throws(() => vote(r, 0, a))
+    ;[b, a, b, a].forEach((choice, i) => vote(r, i, choice))
+    const poll = r.view().question!.result!
+    assert.deepEqual(new Set(poll.winners), new Set([a, b]))
+    assert.ok(Object.values(poll.outcomes).every((o) => o.delta === 120 && !o.fast))
+    r.tick(r.deadline)
+  }
+  assert.equal(r.phase, 'ROUND_SCOREBOARD')
+  assert.deepEqual(
+    r.members.map((m) => m.points),
+    [910, 1060, 360, 910],
+  )
+  r.tick(r.deadline)
+  assert.equal(r.phase, 'GAME_OVER')
+  r.replay()
+  assert.equal(r.active.length, 4)
+  assert.ok(r.members.every((m) => m.points === 0 && m.titles.length === 0))
+})
+
+test('autovoto bloccato fino a sei e consentito da sette, contano i voti validi', () => {
+  for (const n of [6, 7, 16]) {
+    const r = lobby(n)
+    r.cfg.games.sputtanamento.mixRatioQuizVsPoll = 0
+    start(r)
+    const me = r.members[0].id
+    if (n === 6) assert.throws(() => vote(r, 0, me))
+    else vote(r, 0, me)
+    vote(r, 1, me)
+    vote(r, 2, me)
+    vote(r, 3, r.members[2].id)
+    r.tick(r.deadline)
+    const poll = r.view().question!.result!
+    assert.deepEqual(poll.winners, [me])
+    assert.equal(r.members[3].points, 0)
+    assert.equal(r.members[4].points, -100)
+  }
+})
+
+test('sotto quattro il round prosegue e il rientro attraversa il cambio di domanda', () => {
+  const r = lobby()
+  start(r)
+  const { id, token } = r.members[0]
+  vote(r, 0, '3')
+  r.disconnect(id, 15000)
+  r.tick(r.deadline)
+  r.tick(r.deadline)
+  assert.equal(r.active.length, 3)
+  assert.ok(!r.view().question!.options.some((o) => o.id === id))
+  const player = r.resume(token, 36000)
+  assert.equal(player.id, id)
+  assert.equal(player.points, 200)
+  vote(r, 0, r.members[1].id)
+  r.disconnect(id, 37000)
+  r.resume(token, 38000)
+  assert.throws(() => vote(r, 0, r.members[2].id))
+})
+
+test('il posto in lobby scade a 90 secondi e il token non può essere riutilizzato', () => {
+  const r = lobby()
+  const { id, token } = r.members[0]
+  r.disconnect(id, 0)
+  assert.throws(() => r.start(0))
+  r.resume(token, 89999)
+  r.disconnect(id, 90000)
+  assert.throws(() => r.resume(token, 180000))
+  assert.equal(r.members.length, 3)
+  assert.notEqual(r.join('Amico 0').id, id)
+})
+
+test('il numero minimo è ricontrollato prima del prossimo round', () => {
+  const r = lobby()
+  r.cfg.games.sputtanamento.questionsCount = 1
+  r.cfg.match.roundOrder.push('sputtanamento')
+  start(r)
+  r.disconnect(r.members[0].id, 11000)
+  for (let i = 0; i < 3; i++) r.tick(r.deadline)
+  assert.equal(r.phase, 'GAME_OVER')
+})
+
+test('reazioni disponibili in attesa, cooldown individuale', () => {
+  const r = lobby()
+  const [a, b] = r.members.map((m) => m.id)
+  assert.ok(r.react(a, 'clown', 0))
+  assert.ok(!r.react(a, 'booo', 2999))
+  assert.ok(r.react(b, 'booo', 2999))
+  assert.ok(r.react(a, 'booo', 3000))
+  start(r)
+  assert.ok(!r.react(a, 'booo', 11000))
+  vote(r, 0, '2')
+  assert.ok(r.react(a, 'booo', 12000))
+})
+
+test('mazzi senza ripetizioni e ripristino della configurazione su disco', () => {
+  const deck = createDeck()
+  assert.equal(new Set(Array.from({ length: 12 }, () => deck.quiz().q)).size, 12)
+  assert.equal(new Set(Array.from({ length: 12 }, () => deck.poll())).size, 12)
+  const file = join(mkdtempSync(join(tmpdir(), 'socialgame-')), 'config.json')
+  const cfg = loadConfig(file)
+  cfg.match.maxPlayers = 8
+  writeFileSync(file, JSON.stringify(cfg))
+  assert.equal(loadConfig(file).match.maxPlayers, 8)
+  assert.deepEqual(loadConfig(file, true), defaults)
+  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), defaults)
+  cfg.match.roundOrder = ['inesistente']
+  assert.throws(() => validate(cfg))
+})
+
+test('la schermata delle regole aspetta tutti i giocatori e si azzera a ogni round', () => {
+  const r = lobby()
+  r.cfg.games.sputtanamento.questionsCount = 1
+  r.cfg.match.roundOrder.push('sputtanamento')
+  r.start(0)
+  const [a, b, c, d] = r.members
+  r.tick(60000)
+  assert.equal(r.phase, 'ROUND_INTRO')
+  r.ready(a.id, 60001)
+  r.ready(a.id, 60002)
+  r.ready(b.id, 60003)
+  r.ready(c.id, 60004)
+  assert.equal(r.view(a.id).ready, true)
+  assert.equal(r.view(d.id).ready, false)
+  assert.equal(r.view().readyCount, 3)
+  assert.throws(() => r.ready('estraneo', 60005))
+  r.ready(d.id, 60006)
+  assert.equal(r.phase, 'PHASE_PLAY')
+  assert.equal(r.deadline, 60006 + r.cfg.games.sputtanamento.answerTimeSec * 1000)
+  assert.throws(() => r.ready(a.id, 60007))
+  for (let i = 0; i < 3; i++) r.tick(r.deadline)
+  assert.equal(r.phase, 'ROUND_INTRO')
+  assert.equal(r.view(a.id).ready, false)
+  assert.equal(r.view().readyCount, 0)
+})
+
+test('la disconnessione esclude il giocatore dal conteggio e la riconnessione conserva la conferma', () => {
+  const r = lobby()
+  r.start(0)
+  const [a, b, c, d] = r.members
+  r.ready(a.id, 1)
+  r.disconnect(a.id, 2)
+  r.resume(a.token, 3)
+  assert.equal(r.view(a.id).ready, true)
+  r.ready(b.id, 4)
+  r.ready(c.id, 5)
+  r.disconnect(d.id, 6)
+  assert.equal(r.phase, 'PHASE_PLAY')
+})

@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "drinkingModeEnabled": true,
+    "allowCustomLobbyPhotos": true
+  },
+  "match": {
+    "minPlayers": 4,
+    "maxPlayers": 16,
+    "roundOrder": [
+      "sputtanamento",
+      "botta_risposta",
+      "galleria_orrori",
+      "fabbrica_meme",
+      "preferiresti",
+      "infame",
+      "finale"
+    ],
+    "timers": {
+      "roundIntroSec": 10,
+      "revealPerItemSec": 5,
+      "reconnectGraceSec": 90
+    }
+  },
+  "globalScoring": {
+    "speedBonusPoints": 50,
+    "streakTarget": 3,
+    "streakBonusPoints": 100,
+    "afkPenaltyPoints": -100,
+    "unanimityThresholdRatio": 0.75,
+    "unanimityBonusMultiplier": 1.5,
+    "sniperVoteBonusPoints": 40,
+    "trielloWinMultiplier": 1.5,
+    "zeroVotesPenaltyPoints": -50,
+    "bountyMultiplierOnLeader": 2
+  },
+  "crowdReactions": {
+    "enabled": true,
+    "cooldownSec": 3,
+    "buttons": ["booo", "scoreggia", "applauso_sarcastico", "clown"]
+  },
+  "games": {
+    "sputtanamento": {
+      "questionsCount": 6,
+      "mixRatioQuizVsPoll": 0.5,
+      "answerTimeSec": 20,
+      "quizCorrectPoints": 150,
+      "pollMajorityMatchPoints": 120,
+      "allowSelfVoteMaxPlayersThreshold": 6
+    },
+    "botta_risposta": {
+      "promptsPerPlayerSmallGroup": 2,
+      "promptsPerPlayerLargeGroup": 1,
+      "smallGroupMaxPlayers": 6,
+      "writeTimeSec": 60,
+      "voteTimeSec": 10,
+      "arenaFreeForAllMaxPlayers": 5,
+      "winDuelPoints": 200,
+      "tieSplitPoints": true,
+      "panicCardPointMultiplier": 0.5
+    },
+    "galleria_orrori": {
+      "variant": "duels",
+      "drawTimeSec": 60,
+      "fakeTitleWriteTimeSec": 45,
+      "voteTimeSec": 12,
+      "arenaFreeForAllMaxPlayers": 5,
+      "winDuelPoints": 250,
+      "trickVoterPoints": 100,
+      "guessRealTitlePoints": 120
+    },
+    "fabbrica_meme": {
+      "mode": "free_text",
+      "maxGroupSize": 4,
+      "singleGroupMaxPlayers": 5,
+      "writeTimeSec": 30,
+      "voteTimeSec": 12,
+      "winGroupPoints": 220,
+      "secondPlacePoints": 100
+    },
+    "preferiresti": {
+      "questionsCount": 5,
+      "caviaQuestionsRatio": 0.4,
+      "standardVoteTimeSec": 12,
+      "caviaVoteTimeSec": 10,
+      "debateSpeechPerPlayerSec": 60,
+      "debateRevoteTimeSec": 10,
+      "allInEnabled": true,
+      "allInMultiplier": 2.0,
+      "majorityPoints": 100,
+      "braveMinorityPoints": 250,
+      "braveMinorityMaxRatio": 0.25,
+      "uniqueDissidentPoints": -100,
+      "uniqueDissidentMode": "punish",
+      "largeSplitMaxDiff": 2,
+      "largeSplitStartsAtPlayers": 9,
+      "caviaGuesserPoints": 150,
+      "caviaTargetSweetSpotMin": 0.3,
+      "caviaTargetSweetSpotMax": 0.7,
+      "caviaTargetSweetSpotPoints": 250,
+      "caviaTargetAllGuessedPoints": 0,
+      "caviaTargetNoneGuessedPoints": -50,
+      "debateWinnerPoints": 300,
+      "debateWinningSidePoints": 150
+    },
+    "infame": {
+      "nightActionTimeSec": 30,
+      "discussionTimeSec": 120,
+      "voteTimeSec": 20,
+      "tiebreakerVoteTimeSec": 8,
+      "innocentWinPoints": 250,
+      "infameWinPoints": 300,
+      "scemoWinPoints": 400,
+      "roleTable": {
+        "4": {
+          "infami": 1,
+          "guardoni": 1,
+          "scambiaruoli": 0,
+          "scemi": 0,
+          "executions": 1
+        },
+        "5": {
+          "infami": 1,
+          "guardoni": 1,
+          "scambiaruoli": 1,
+          "scemi": 0,
+          "executions": 1
+        },
+        "6": {
+          "infami": 1,
+          "guardoni": 1,
+          "scambiaruoli": 1,
+          "scemi": 1,
+          "executions": 1
+        },
+        "7": {
+          "infami": 2,
+          "guardoni": 1,
+          "scambiaruoli": 1,
+          "scemi": 1,
+          "executions": 1
+        },
+        "8": {
+          "infami": 2,
+          "guardoni": 1,
+          "scambiaruoli": 1,
+          "scemi": 1,
+          "executions": 2
+        },
+        "9": {
+          "infami": 2,
+          "guardoni": 1,
+          "scambiaruoli": 1,
+          "scemi": 1,
+          "executions": 2
+        },
+        "10": {
+          "infami": 3,
+          "guardoni": 1,
+          "scambiaruoli": 1,
+          "scemi": 1,
+          "executions": 2
+        },
+        "11": {
+          "infami": 3,
+          "guardoni": 1,
+          "scambiaruoli": 1,
+          "scemi": 1,
+          "executions": 2
+        },
+        "12": {
+          "infami": 3,
+          "guardoni": 1,
+          "scambiaruoli": 1,
+          "scemi": 1,
+          "executions": 2
+        },
+        "13": {
+          "infami": 3,
+          "guardoni": 2,
+          "scambiaruoli": 1,
+          "scemi": 1,
+          "executions": 2
+        },
+        "14": {
+          "infami": 3,
+          "guardoni": 2,
+          "scambiaruoli": 1,
+          "scemi": 1,
+          "executions": 2
+        },
+        "15": {
+          "infami": 4,
+          "guardoni": 2,
+          "scambiaruoli": 1,
+          "scemi": 1,
+          "executions": 2
+        },
+        "16": {
+          "infami": 4,
+          "guardoni": 2,
+          "scambiaruoli": 1,
+          "scemi": 1,
+          "executions": 2
+        }
+      }
+    },
+    "finale": {
+      "pointMultiplier": 2,
+      "allPlayMaxPlayers": 6,
+      "top3MaxPlayers": 11,
+      "finalistCountLarge": 4,
+      "maxBetRatio": 0.5,
+      "teamScoringMode": "average",
+      "betTimeSec": 30,
+      "answerTimeSec": 20,
+      "correctPoints": 150
+    }
+  }
+}

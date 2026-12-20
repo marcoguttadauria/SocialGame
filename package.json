@@ -1,0 +1,37 @@
+{
+  "name": "socialgame",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "npm run build && node src/main.ts",
+    "build": "tsc --noEmit && esbuild web/app.ts --bundle --target=safari16,chrome110 --outdir=dist --loader:.woff2=file",
+    "test": "node --test tests/*.test.ts",
+    "test:browser": "npm run build && node tests/browser.ts",
+    "format": "prettier --write src web tests",
+    "build:mac": "npm run build && sh mac/build.sh",
+    "cloudflare": "sh scripts/cloudflare.sh"
+  },
+  "dependencies": {
+    "@fontsource-variable/outfit": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.0",
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/node": "^22.20.8",
+    "@types/qrcode": "^1.5.6",
+    "@types/ws": "^8.18.2",
+    "cf": "^1.2.0",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.63.0",
+    "prettier": "^3.10.3",
+    "typescript": "5.9",
+    "vite": "^8.4.4"
+  }
+}

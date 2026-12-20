@@ -1,0 +1,144 @@
+import { chromium } from 'playwright'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { serve } from '../src/server.ts'
+import type { MacStatus } from '../src/macos.ts'
+import { WebSocket } from 'ws'
+import { once } from 'node:events'
+import defaults from '../config.default.json' with { type: 'json' }
+import assert from 'node:assert/strict'
+
+const folder = mkdtempSync(join(tmpdir(), 'socialgame-'))
+const cfg = structuredClone(defaults)
+cfg.match.roundOrder = ['sputtanamento']
+cfg.match.timers.roundIntroSec = 0.4
+cfg.match.timers.revealPerItemSec = 1
+cfg.games.sputtanamento.answerTimeSec = 10
+const file = join(folder, 'config.json')
+writeFileSync(file, JSON.stringify(cfg))
+let mac: MacStatus = { profile: 'missing' }
+const actions: string[] = []
+const server = await serve(0, file, {
+  inspect: async () => mac,
+  prepare: async () => {
+    actions.push('prepare')
+    mac = { profile: 'ready' }
+  },
+  settings: async () => {
+    actions.push('settings')
+  },
+  stop: async () => {},
+  remove: async () => {
+    actions.push('remove')
+    mac = { profile: 'missing' }
+  },
+})
+const browser = await chromium.launch()
+try {
+  const errors: string[] = []
+  const host = await browser.newPage({ viewport: { width: 1366, height: 768 } })
+  const outbound: string[] = []
+  host.on('request', (req) => outbound.push(req.url(), req.postData() ?? ''))
+  host.on('websocket', (ws) => ws.on('framesent', (frame) => outbound.push(String(frame.payload))))
+  host.on('pageerror', (e) => errors.push(e.message))
+  host.setDefaultTimeout(5000)
+  await host.goto(server.hostUrl)
+  await host.waitForSelector('.lobby')
+  await host.evaluate(() => document.fonts.ready)
+  console.log('Schermate:', folder)
+  await host.screenshot({ path: join(folder, 'lobby.png') })
+  assert.equal(await host.locator('.primary').isEnabled(), false)
+  await host.click('[data-action=network]')
+  await host.waitForSelector('#wifi-form')
+  await host.waitForSelector('[data-value=prepare]')
+  await host.screenshot({ path: join(folder, 'network.png') })
+  const origin = new URL(server.hostUrl).origin
+  const phoneSocket = new WebSocket(origin.replace('http:', 'ws:') + '/ws/play', { origin })
+  const [initial] = await once(phoneSocket, 'message')
+  assert.ok(!('mac' in JSON.parse(initial.toString())))
+  phoneSocket.send(JSON.stringify({ type: 'mac', action: 'prepare' }))
+  const [reply] = await once(phoneSocket, 'message')
+  assert.equal(JSON.parse(reply.toString()).type, 'identity')
+  phoneSocket.close()
+  assert.deepEqual(actions, [])
+  await host.click('[data-value=prepare]')
+  await host.waitForSelector('[data-value=remove]')
+  assert.deepEqual(actions, ['prepare', 'settings'])
+  host.once('dialog', (popup) => popup.accept())
+  await host.click('[data-value=remove]')
+  await host.waitForSelector('[data-value=prepare]')
+  assert.deepEqual(actions, ['prepare', 'settings', 'remove'])
+  const testPassword = 'Test-only-123'
+  await host.selectOption('#network-ip', { index: 1 })
+  await host.fill('#wifi-key', testPassword)
+  await host.click('#wifi-form .primary')
+  await host.waitForSelector('#codes canvas')
+  assert.equal(await host.inputValue('#wifi-key'), '')
+  assert.equal(await host.textContent('#game-address'), new URL(server.joinUrl).host)
+  await host.screenshot({ path: join(folder, 'codes.png') })
+  await host.click('[data-action=close]')
+  await host.waitForSelector('#codes', { state: 'detached' })
+  assert.ok(!outbound.join('').includes(testPassword))
+  const phones = await Promise.all(
+    ['Gio', 'Ali', 'Luca', 'Bea'].map(async (name) => {
+      const phone = await browser.newPage({
+        viewport: { width: 375, height: 812 },
+        isMobile: true,
+        hasTouch: true,
+      })
+      phone.on('pageerror', (e) => errors.push(e.message))
+      phone.setDefaultTimeout(5000)
+      await phone.goto(server.joinUrl)
+      await phone.fill('#name', name)
+      if (name === 'Gio') await phone.screenshot({ path: join(folder, 'phone.png') })
+      await phone.click('form .primary')
+      await phone.waitForSelector('.waiting')
+      return phone
+    }),
+  )
+  await host.waitForSelector('.person:nth-child(4)')
+  await host.screenshot({ path: join(folder, 'ready.png') })
+  await phones[0].click('.reactions button')
+  await host.waitForSelector('#effects span')
+  await host.click('[data-action=start]')
+  for (let i = 1; i <= 6; i++) {
+    await host.getByText(new RegExp('· ' + i + ' / 6')).waitFor()
+    if (i === 1) {
+      await host.screenshot({ path: join(folder, 'quiz.png') })
+      await phones[0].click('.option')
+      await phones[0].reload()
+      await phones[0].waitForSelector('.option.selected:disabled')
+    }
+    const names = ['Ali', 'Gio', 'Ali', 'Gio']
+    await Promise.all(
+      phones.map(async (phone, k) => {
+        if (i === 1 && k === 0) return
+        if (i % 2 === 0) {
+          assert.equal(await phone.locator('.self').isDisabled(), true)
+          await phone.getByRole('button', { name: names[k], exact: true }).click()
+        } else await phone.click('.option')
+      }),
+    )
+    await host.waitForSelector('.winner')
+    if (i % 2 === 0) assert.equal(await host.locator('.winner').count(), 2)
+  }
+  await host.waitForSelector('.ranking')
+  await host.waitForSelector('.podium')
+  await host.screenshot({ path: join(folder, 'podium.png') })
+  await host.click('[data-action=replay]')
+  await host.waitForSelector('.person:nth-child(4)')
+  assert.equal(await host.locator('.primary').isEnabled(), true)
+  host.on('dialog', (popup) => popup.accept())
+  await host.click('[data-action=settings]')
+  await host.click('[data-action=reset]')
+  await host.getByText('20 s a domanda').waitFor()
+  await phones[0].click('[data-action=leave]')
+  await host.waitForSelector('.primary:disabled')
+  await phones[0].waitForSelector('#name')
+  assert.deepEqual(errors, [])
+  console.log('OK · lobby, reazione, 6 domande, rientro, parità, podio, rivincita, reset e uscita')
+} finally {
+  await browser.close()
+  server.close()
+}

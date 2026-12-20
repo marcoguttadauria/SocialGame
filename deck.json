@@ -1,0 +1,177 @@
+{
+  "sputtanamento_quiz": [
+    {
+      "q": "Il conto è di 84 €. Siete in 7 e nessuno è scappato. Quanto paghi?",
+      "options": ["10 €", "12 €", "14 €", "16 €"],
+      "correctIndex": 1
+    },
+    {
+      "q": "Quante volte compare la lettera A in «ABRACADABRA»?",
+      "options": ["3", "4", "5", "6"],
+      "correctIndex": 2
+    },
+    {
+      "q": "Alle 23:48 ordini una pizza. Arriva dopo 37 minuti. Che ore sono?",
+      "options": ["00:25", "00:15", "00:35", "23:85"],
+      "correctIndex": 0
+    },
+    {
+      "q": "Stai correndo e superi chi è al secondo posto. Ora sei…",
+      "options": ["Primo", "Terzo", "Ultimo", "Secondo"],
+      "correctIndex": 3
+    },
+    {
+      "q": "Quale parola si legge uguale anche al contrario?",
+      "options": ["Banana", "Ossesso", "Ananas", "Patata"],
+      "correctIndex": 1
+    },
+    {
+      "q": "Nel gruppo siete in 5. Ognuno manda un messaggio privato a tutti gli altri. Quanti messaggi partono?",
+      "options": ["5", "10", "20", "25"],
+      "correctIndex": 2
+    },
+    {
+      "q": "Sono le 3 di notte. Fra 100 ore che ora sarà?",
+      "options": ["Le 7", "Le 6", "Le 13", "Le 15"],
+      "correctIndex": 0
+    },
+    {
+      "q": "Quanti mesi hanno almeno 28 giorni?",
+      "options": ["1", "2", "11", "12"],
+      "correctIndex": 3
+    },
+    {
+      "q": "Una maglietta da 50 € è scontata del 30%. Quanto sborsi?",
+      "options": ["15 €", "20 €", "35 €", "40 €"],
+      "correctIndex": 2
+    },
+    {
+      "q": "Qual è il prossimo numero della sequenza 1, 4, 9, 16, 25…?",
+      "options": ["30", "36", "42", "49"],
+      "correctIndex": 1
+    },
+    {
+      "q": "Quante facce hanno, in totale, tre dadi cubici?",
+      "options": ["18", "12", "24", "21"],
+      "correctIndex": 0
+    },
+    {
+      "q": "Se ieri era giovedì, che giorno sarà dopodomani?",
+      "options": ["Venerdì", "Sabato", "Lunedì", "Domenica"],
+      "correctIndex": 3
+    }
+  ],
+  "sputtanamento_poll": [
+    "Chi tra voi finirebbe arrestato per primo in vacanza?",
+    "Chi tra voi direbbe «sono sotto casa» mentre è ancora in accappatoio?",
+    "Chi tra voi manderebbe lo screenshot proprio alla persona di cui sta sparlando?",
+    "Chi tra voi si perderebbe anche con il navigatore acceso?",
+    "Chi tra voi fingerebbe un malore per saltare il trasloco di un amico?",
+    "Chi tra voi userebbe la cassa comune per comprarsi una friggitrice ad aria?",
+    "Chi tra voi sopravviverebbe meno a lungo senza il telefono?",
+    "Chi tra voi farebbe amicizia col buttafuori dopo essere stato cacciato?",
+    "Chi tra voi tornerebbe da un primo appuntamento con una proposta di matrimonio?",
+    "Chi tra voi inizierebbe un vocale di otto minuti con «te la faccio breve»?",
+    "Chi tra voi aprirebbe un chiringuito dopo una sola settimana di ferie?",
+    "Chi tra voi chiamerebbe la mamma per chiedere come si fa la pasta in bianco?"
+  ],
+  "botta_risposta": [
+    "Il vero motivo per cui {PLAYER_1} è stato escluso dalla chat: ____",
+    "La nuova scusa per arrivare in ritardo: ____",
+    "Il peggior nome per un ristorante: ____",
+    "Il messaggio più inquietante da ricevere alle tre: ____",
+    "Il talento segreto di {PLAYER_1}: ____",
+    "La cosa che nessuno vorrebbe trovare nel frigo: ____",
+    "Il titolo del film sulla nostra serata: ____",
+    "Un pessimo consiglio per il primo appuntamento: ____",
+    "La frase che rovina subito una festa: ____",
+    "Il regalo meno gradito del mondo: ____",
+    "La nuova regola del gruppo: ____",
+    "Il motivo assurdo per cambiare lavoro: ____"
+  ],
+  "botta_risposta_panic": [
+    "Una telefonata alla mamma.",
+    "Un piccione molto determinato.",
+    "La ricevuta del kebab.",
+    "Un pessimo taglio di capelli.",
+    "Un gruppo WhatsApp infinito.",
+    "La password del Wi-Fi."
+  ],
+  "galleria_orrori": [
+    "Un gatto che gestisce un ristorante",
+    "Un vampiro dal dentista",
+    "Un astronauta al supermercato",
+    "Un drago che soffia candeline",
+    "Un polpo che suona la batteria",
+    "Un pinguino in palestra",
+    "Una pizza che guida un autobus",
+    "Un fantasma in vacanza",
+    "Un pirata che cerca il Wi-Fi",
+    "Una giraffa dal parrucchiere",
+    "Un robot che cucina la pasta",
+    "Una rana in discoteca",
+    "Un coccodrillo sul monopattino",
+    "Un unicorno che fa la spesa",
+    "Un alieno alla fermata del tram",
+    "Un cane che presenta il telegiornale",
+    "Una banana in missione segreta",
+    "Un dinosauro a una festa di compleanno",
+    "Un cactus che balla il tango",
+    "Una lumaca in Formula 1"
+  ],
+  "fabbrica_meme_images": ["/meme-1.svg", "/meme-2.svg", "/meme-3.svg", "/meme-4.svg"],
+  "fabbrica_meme_captions": [
+    "Quando dici «arrivo» ma sei ancora a casa",
+    "Io dopo aver detto che stasera non bevevo",
+    "Il piano sembrava migliore nella chat",
+    "Quando tutti aspettano che tu prenda una decisione",
+    "La mia ultima cellula cerebrale al lavoro",
+    "Io che faccio finta di aver capito",
+    "Quando arriva il conto",
+    "Nessuno: assolutamente nessuno:",
+    "Il gruppo cinque minuti dopo il piano perfetto",
+    "Quando scopri che domani è lunedì"
+  ],
+  "preferiresti": [
+    {
+      "a": "Parlare sempre cantando",
+      "b": "Comunicare solo a gesti"
+    },
+    {
+      "a": "Avere sempre le scarpe bagnate",
+      "b": "Avere sempre le maniche bagnate"
+    },
+    {
+      "a": "Leggere nel pensiero per un giorno",
+      "b": "Diventare invisibile per un giorno"
+    },
+    {
+      "a": "Rivivere ogni lunedì",
+      "b": "Saltare ogni venerdì"
+    },
+    {
+      "a": "Rinunciare alla pizza",
+      "b": "Rinunciare al gelato"
+    },
+    {
+      "a": "Avere un pulsante pausa",
+      "b": "Avere un pulsante riavvolgi"
+    },
+    {
+      "a": "Dire sempre quello che pensi",
+      "b": "Non poter mai dire cosa pensi"
+    },
+    {
+      "a": "Ballare ogni volta che senti musica",
+      "b": "Cantare ogni volta che qualcuno ti saluta"
+    },
+    {
+      "a": "Essere famoso per una figuraccia",
+      "b": "Non essere mai riconosciuto"
+    },
+    {
+      "a": "Viaggiare nel passato",
+      "b": "Viaggiare nel futuro"
+    }
+  ]
+}

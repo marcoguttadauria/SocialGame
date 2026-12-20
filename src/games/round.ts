@@ -1,0 +1,81 @@
+import type { Config, Deck } from '../config.ts'
+
+export interface Player {
+  id: string
+  name: string
+  avatar: number
+  points: number
+  titles: string[]
+  offlineSince: number | null
+  expired: boolean
+}
+
+export interface Choice {
+  id: string
+  label: string
+}
+export interface Outcome {
+  delta: number
+  afk: boolean
+  fast: boolean
+  streak: boolean
+}
+export interface QuestionView {
+  id: string
+  kind:
+    | 'final_bet'
+    | 'final_quiz'
+    | 'infame'
+    | 'prefer_vote'
+    | 'prefer_speech'
+    | 'quiz'
+    | 'poll'
+    | 'write'
+    | 'duel'
+    | 'draw'
+    | 'art_vote'
+    | 'title_write'
+    | 'title_vote'
+    | 'meme_write'
+    | 'meme_vote'
+  prompt: string
+  options: Choice[]
+  index: number
+  count: number
+  received: number
+  expected: number
+  selected?: string
+  canAnswer: boolean
+  noSelf: boolean
+  ownOption?: string
+  authors?: Record<string, string>
+  image?: string
+  drawing?: string
+  drawings?: Record<string, string>
+  captions?: Record<string, string>
+  finalRole?: 'finalist' | 'spectator'
+  maxBet?: number
+  secretRole?: string
+  detail?: string
+  allIn?: boolean
+  result?: {
+    winners: string[]
+    totals: Record<string, number>
+    outcomes: Record<string, Outcome>
+    forfeit: boolean
+  }
+}
+
+export interface Round {
+  duration: number
+  next(): boolean
+  answer(id: string, choice: string): void
+  complete(): boolean
+  reveal(): void
+  view(id?: string): QuestionView
+}
+
+export interface Game {
+  title: string
+  create(cfg: Config, players: Player[], deck: Deck): Round
+}

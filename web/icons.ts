@@ -1,0 +1,35 @@
+const paths = {
+  sound: '<path d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8m3-11q7 7 0 14"/>',
+  muted: '<path d="M11 4 5 9H2v6h3l6 5zM16 9l6 6m0-6-6 6"/>',
+  fullscreen: '<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>',
+  settings:
+    '<path d="M4 7h3m5 0h8M4 17h8m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>',
+  arrow: '<path d="M3 12h17m-7-7 7 7-7 7"/>',
+  people:
+    '<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 6 0 0 1 14 0v1M16 4a4 4 0 0 1 0 8m2 3q4 1 4 6"/>',
+  copy: '<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 16q-1 0-1-2V6q0-3 3-3h8q2 0 2 1"/>',
+  wifi: '<path d="M2 8q10-9 20 0M5 12q7-6 14 0M8 16q4-3 8 0"/><circle cx="12" cy="20" r=".65"/>',
+  clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v5l3 1M9 2h6m3 5 2-2"/>',
+  question:
+    '<path d="M4 3h16q2 0 2 2v11q0 2-2 2H9l-5 4v-4q-2 0-2-2V5q0-2 2-2Z"/><path d="M10 8c0-3 5-3 5 0 0 2-3 2-3 3m0 3v.1"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  check: '<path d="m4 12 5 5L20 6"/>',
+  play: '<path fill="currentColor" d="M6 4v16l14-8Z"/>',
+  bolt: '<path fill="currentColor" d="M14 2 4 14h7l-1 8 10-12h-7z"/>',
+  phone: '<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4"/>',
+  crown: '<path d="m2 6 5 5 5-8 5 8 5-5-3 12H5zM6 21h12"/>',
+}
+export function icon(name: keyof typeof paths) {
+  return `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths[name]}</svg>`
+}
+
+const faces = [
+  '<circle cx="16" cy="19" r="2"/><circle cx="32" cy="19" r="2"/><path d="M14 28q10 14 20 0"/>',
+  '<path d="M12 20q4-9 8 0m8 0q4-9 8 0M15 28h18q-8 16-18 0Z"/>',
+  '<path d="M10 17h28m-27 0q5 14 11 0m4 0q5 14 11 0M20 31q7 5 12-2"/>',
+  '<path d="m13 16 7 6-7 2m22-8-7 6 7 2"/><ellipse cx="24" cy="32" rx="4" ry="5"/>',
+]
+export const hues = ['#d0ff48', '#bba0ff', '#ff875f', '#7ae7ed', '#ff92c9', '#ffd35d']
+export function avatar(i: number, ghost = false) {
+  return `<svg viewBox="0 0 48 48" class="avatar ${ghost ? 'ghost' : ''}" style="--hue:${hues[i % hues.length]}" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${faces[i % faces.length]}</g></svg>`
+}

@@ -1,0 +1,308 @@
+import { DurableObject } from 'cloudflare:workers'
+import defaults from '../config.default.json' with { type: 'json' }
+import { liveRandomness, type GameRandomness } from '../src/config.ts'
+import { Room } from '../src/room.ts'
+import type { Env } from './worker.ts'
+
+type Client = { host: boolean; id?: string; joinUrl?: string }
+type Action =
+  | { type: 'join'; name: string }
+  | { type: 'resume'; token: string }
+  | { type: 'ready' | 'test_ready'; id: string }
+  | { type: 'answer'; id: string; question: string; choice: string }
+  | { type: 'photo'; photo: string }
+  | { type: 'react'; id: string; button: string }
+  | { type: 'leave' | 'disconnect'; id: string }
+  | { type: 'tick' | 'start' | 'replay' | 'reset' }
+  | { type: 'test_start'; game: string }
+  | { type: 'test_advance' | 'test_end' }
+  | { type: 'test_answer'; id: string; question: string; choice: string }
+
+type Event = { action: Action; time: number; draws: (string | number)[] }
+
+export class Match extends DurableObject<Env> {
+  private eventDraws: Event['draws'] = []
+  private readDraw = 0
+  private restoring = false
+  private expires = 0
+  private nextAlarm = 0
+  private room: Room
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env)
+    const randomness: GameRandomness = {
+      uuid: () => this.draw(liveRandomness.uuid),
+      integer: (max) => this.draw(() => liveRandomness.integer(max)),
+      fraction: () => this.draw(liveRandomness.fraction),
+    }
+    const sql = ctx.storage.sql
+    sql.exec('CREATE TABLE IF NOT EXISTS metadata (expires INTEGER NOT NULL)')
+    sql.exec('CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, payload TEXT NOT NULL)')
+    this.expires =
+      sql.exec<{ expires: number }>('SELECT expires FROM metadata').toArray()[0]?.expires ?? 0
+    this.room = new Room(defaults, randomness)
+    this.restoring = true
+    try {
+      // The game rounds use closures. Replay their inputs and original draws after hibernation.
+      for (const { payload } of sql.exec<{ payload: string }>(
+        'SELECT payload FROM events ORDER BY id',
+      )) {
+        const { action, time, draws } = JSON.parse(payload) as Event
+        this.eventDraws = draws
+        this.readDraw = 0
+        this.apply(action, time)
+      }
+    } finally {
+      this.restoring = false
+    }
+  }
+
+  private draw<T extends string | number>(generate: () => T): T {
+    if (this.restoring) return this.eventDraws[this.readDraw++] as T
+    const draw = generate()
+    this.eventDraws.push(draw)
+    return draw
+  }
+
+  private apply(action: Action, now: number) {
+    switch (action.type) {
+      case 'tick':
+        return this.room.tick(now)
+      case 'start':
+        return this.room.start(now)
+      case 'test_start':
+        return this.room.startTest(action.game, now)
+      case 'test_advance':
+        return this.room.advanceTest(now)
+      case 'test_end':
+        return this.room.endTest()
+      case 'test_ready':
+        if (!this.room.testGame) throw new Error('Modalità test non attiva.')
+        return this.room.ready(action.id, now)
+      case 'ready':
+        return this.room.ready(action.id, now)
+      case 'test_answer':
+        if (!this.room.testGame) throw new Error('Modalità test non attiva.')
+        return this.room.answer(action.id, action.question, action.choice, now)
+      case 'replay':
+        return this.room.replay()
+      case 'reset':
+        if (this.room.phase !== 'LOBBY') throw new Error('Ripristino disponibile solo in lobby.')
+        this.room.cfg = defaults
+        return
+      case 'join':
+        return this.room.join(action.name)
+      case 'resume':
+        return this.room.resume(action.token, now)
+      case 'answer':
+        return this.room.answer(action.id, action.question, action.choice, now)
+      case 'photo':
+        return this.room.addPhoto(action.photo)
+      case 'react':
+        return this.room.react(action.id, action.button, now)
+      case 'leave':
+        return this.room.leave(action.id)
+      case 'disconnect':
+        return this.room.disconnect(action.id, now)
+    }
+  }
+
+  private run(action: Action, time: number) {
+    this.eventDraws = []
+    const result = this.apply(action, time)
+    if (result !== false) {
+      const event: Event = { action, time, draws: this.eventDraws }
+      this.ctx.storage.sql.exec('INSERT INTO events (payload) VALUES (?)', JSON.stringify(event))
+    }
+    return result
+  }
+
+  private async schedule() {
+    let next = this.room.deadline ? Math.min(this.expires, this.room.deadline) : this.expires
+    for (const { offlineSince, expired } of this.room.members) {
+      if (offlineSince !== null && !expired) {
+        next = Math.min(next, offlineSince + this.room.cfg.match.timers.reconnectGraceSec * 1000)
+      }
+    }
+    if (this.nextAlarm === next) return
+    this.nextAlarm = next
+    await this.ctx.storage.setAlarm(next)
+  }
+
+  private send(socket: WebSocket, data: object) {
+    if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(data))
+  }
+
+  private state(socket: WebSocket) {
+    const { id, joinUrl, host } = socket.deserializeAttachment() as Client
+    this.send(socket, {
+      type: 'state',
+      now: Date.now(),
+      cloud: true,
+      joinUrl,
+      networks: [],
+      ...this.room.view(id),
+      ...(host && this.room.testGame ? { testViews: this.room.members.map((m) => this.room.view(m.id)) } : {}),
+    })
+  }
+
+  private broadcast() {
+    for (const socket of this.ctx.getWebSockets()) this.state(socket)
+  }
+
+  private tick(now: number) {
+    if (this.run({ type: 'tick' }, now)) this.broadcast()
+  }
+
+  async initialize(expires: number) {
+    this.expires = expires
+    this.ctx.storage.sql.exec('INSERT INTO metadata VALUES (?)', this.expires)
+    await this.schedule()
+  }
+
+  async fetch(request: Request) {
+    const url = new URL(request.url)
+    const host = url.pathname === '/ws/host'
+    const now = Date.now()
+    if (!this.expires || now >= this.expires)
+      return new Response('Partita non disponibile.', { status: 404 })
+    if (this.ctx.getWebSockets().length >= 40)
+      return new Response('Troppe connessioni.', { status: 429 })
+
+    this.tick(now)
+    await this.schedule()
+    const { 0: client, 1: server } = new WebSocketPair()
+    const joinUrl = host ? new URL('/play' + url.search, url).href : undefined
+    this.ctx.acceptWebSocket(server)
+    server.serializeAttachment({ host, joinUrl } satisfies Client)
+    this.state(server)
+    return new Response(null, { status: 101, webSocket: client })
+  }
+
+  async webSocketMessage(socket: WebSocket, raw: string | ArrayBuffer) {
+    if (socket.readyState !== WebSocket.OPEN) return
+    if (typeof raw !== 'string' || new TextEncoder().encode(raw).byteLength > 65536) {
+      socket.close(1009, 'Messaggio troppo grande')
+      return
+    }
+
+    const now = Date.now()
+    if (now >= this.expires) {
+      await this.alarm()
+      return
+    }
+    this.tick(now)
+    const client = socket.deserializeAttachment() as Client
+    try {
+      const msg = JSON.parse(raw)
+      if (client.host) {
+        if (msg.type === 'test_start' && typeof msg.game === 'string')
+          this.run({ type: 'test_start', game: msg.game }, now)
+        else if (msg.type === 'test_ready' && typeof msg.id === 'string')
+          this.run({ type: 'test_ready', id: msg.id }, now)
+        else if (msg.type === 'test_answer' && typeof msg.id === 'string' && typeof msg.question === 'string' && typeof msg.choice === 'string')
+          this.run({ type: 'test_answer', id: msg.id, question: msg.question, choice: msg.choice }, now)
+        else if (['start', 'replay', 'reset', 'test_advance', 'test_end'].includes(msg.type))
+          this.run({ type: msg.type } as Action, now)
+        else throw new Error('Comando host sconosciuto.')
+        if (msg.type === 'reset')
+          this.send(socket, { type: 'notice', message: 'Impostazioni ripristinate.' })
+      } else if (!client.id) {
+        const action =
+          msg.type === 'join' && typeof msg.name === 'string'
+            ? ({ type: 'join', name: msg.name } as const)
+            : msg.type === 'resume' && typeof msg.token === 'string'
+              ? ({ type: 'resume', token: msg.token } as const)
+              : undefined
+        if (!action) throw new Error('Entra nella lobby.')
+        const member = this.run(action, now)
+        if (!member || typeof member !== 'object') throw new Error('Sessione non disponibile.')
+        for (const other of this.ctx.getWebSockets()) {
+          const peer = other.deserializeAttachment() as Client
+          if (peer.id !== member.id) continue
+          other.serializeAttachment({ ...peer, id: undefined })
+          other.close(4001, 'Sessione aperta altrove')
+        }
+        client.id = member.id
+        socket.serializeAttachment(client)
+        this.send(socket, { type: 'identity', token: member.token, playerId: member.id })
+      } else {
+        const { id } = client
+        switch (msg.type) {
+          case 'ready':
+            this.run({ type: 'ready', id }, now)
+            break
+          case 'answer':
+            if (typeof msg.question !== 'string' || typeof msg.choice !== 'string')
+              throw new Error('Risposta non valida.')
+            this.run({ type: 'answer', id, question: msg.question, choice: msg.choice }, now)
+            break
+          case 'photo':
+            this.run({ type: 'photo', photo: msg.photo }, now)
+            this.send(socket, { type: 'notice', message: 'Foto aggiunta!' })
+            break
+          case 'leave':
+            this.run({ type: 'leave', id }, now)
+            socket.serializeAttachment({ ...client, id: undefined })
+            this.send(socket, { type: 'identity', token: null })
+            break
+          case 'react':
+            if (
+              typeof msg.button !== 'string' ||
+              !this.run({ type: 'react', id, button: msg.button }, now)
+            )
+              return
+            for (const other of this.ctx.getWebSockets()) {
+              if ((other.deserializeAttachment() as Client).host)
+                this.send(other, { type: 'reaction', button: msg.button })
+            }
+            this.state(socket)
+            return
+          default:
+            throw new Error('Comando non valido.')
+        }
+      }
+      this.broadcast()
+    } catch (error) {
+      if (!client.host && !client.id) this.send(socket, { type: 'identity', token: null })
+      this.send(socket, {
+        type: 'notice',
+        message:
+          error instanceof Error && error.constructor === Error
+            ? error.message
+            : 'Richiesta non valida.',
+      })
+      this.state(socket)
+    } finally {
+      await this.schedule()
+    }
+  }
+
+  async webSocketClose(socket: WebSocket) {
+    const client = socket.deserializeAttachment() as Client
+    if (!client.id || !this.expires) return
+    socket.serializeAttachment({ ...client, id: undefined })
+    this.run({ type: 'disconnect', id: client.id }, Date.now())
+    this.broadcast()
+    await this.schedule()
+  }
+
+  async webSocketError(socket: WebSocket) {
+    await this.webSocketClose(socket)
+    socket.close(1011)
+  }
+
+  async alarm() {
+    this.nextAlarm = 0
+    const now = Date.now()
+    if (!this.expires || now >= this.expires) {
+      this.expires = 0
+      for (const socket of this.ctx.getWebSockets()) socket.close(4002, 'Partita scaduta')
+      await this.ctx.storage.deleteAll()
+      this.room = new Room(defaults)
+      return
+    }
+    this.tick(now)
+    await this.schedule()
+  }
+}
