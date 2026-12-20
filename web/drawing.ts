@@ -1,4 +1,4 @@
-import { drawingColor, drawingLimits, drawingTools } from '../src/drawing.ts'
+import { drawingColor, drawingLimits, drawingSize, drawingTools } from '../src/drawing.ts'
 import type { Drawing, DrawingPoint, DrawingStroke, DrawingTool } from '../src/drawing.ts'
 
 function paintStroke(ctx: CanvasRenderingContext2D, stroke: DrawingStroke) {
@@ -26,21 +26,33 @@ function paintStroke(ctx: CanvasRenderingContext2D, stroke: DrawingStroke) {
   ctx.restore()
 }
 
+function readStrokes(drawing: Drawing): DrawingStroke[] {
+  return Array.isArray(drawing)
+    ? drawing.map((points) => ({ tool: 'marker', color: drawingColor, width: 12, points }))
+    : drawing.strokes
+}
+
+export function paintDrawing(canvas: HTMLCanvasElement, value?: string) {
+  const drawing = value ? (JSON.parse(value) as Drawing) : []
+  const height = value && Array.isArray(drawing) ? canvas.width : drawingSize.height
+  if (canvas.height !== height) canvas.height = height
+  const ctx = canvas.getContext('2d')!
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  for (const stroke of readStrokes(drawing)) paintStroke(ctx, stroke)
+}
+
 export function paintDrawingPreviews(root: ParentNode) {
   for (const canvas of root.querySelectorAll<HTMLCanvasElement>('canvas[data-drawing]')) {
-    const drawing = JSON.parse(canvas.dataset.drawing!) as Drawing
-    const ctx = canvas.getContext('2d')!
-    if (Array.isArray(drawing)) {
-      canvas.height = canvas.width
-      for (const points of drawing) paintStroke(ctx, { tool: 'marker', color: drawingColor, width: 12, points })
-    } else {
-      for (const stroke of drawing.strokes) paintStroke(ctx, stroke)
-    }
+    paintDrawing(canvas, canvas.dataset.drawing)
     delete canvas.dataset.drawing
   }
 }
 
-export function mountDrawingEditor(root: ParentNode, submit: (value: string) => void) {
+export function mountDrawingEditor(
+  root: ParentNode,
+  submit: (value: string) => void,
+  live?: { initial?: string; update: (value: string) => void },
+) {
   const editor = root.querySelector<HTMLElement>('.drawing-editor')
   if (!editor || editor.dataset.mounted) return
   editor.dataset.mounted = 'true'
@@ -61,11 +73,15 @@ export function mountDrawingEditor(root: ParentNode, submit: (value: string) => 
   saved.width = canvas.width
   saved.height = canvas.height
   const savedCtx = saved.getContext('2d', { willReadFrequently: true })!
-  const strokes: DrawingStroke[] = []
+  const strokes = live?.initial ? readStrokes(JSON.parse(live.initial)) : []
   let current: DrawingStroke | undefined
   let pointer: number | undefined
-  let pointCount = 0
+  let pointCount = strokes.reduce((count, stroke) => count + stroke.points.length, 0)
   let frame = 0
+  let pending = 0
+  let lastPublished = live?.initial ?? '[]'
+  for (const stroke of strokes) paintStroke(savedCtx, stroke)
+  ctx.drawImage(saved, 0, 0)
 
   function paintEditor() {
     cancelAnimationFrame(frame)
@@ -73,11 +89,25 @@ export function mountDrawingEditor(root: ParentNode, submit: (value: string) => 
     ctx.clearRect(0, 0, canvas.width, canvas.height)
     ctx.drawImage(saved, 0, 0)
     if (current?.points.length) paintStroke(ctx, current)
+    if (live && !pending)
+      pending = window.setTimeout(() => {
+        pending = 0
+        if (!canvas.isConnected) return
+        const visibleStrokes = current?.points.length ? [...strokes, current] : strokes
+        const value = visibleStrokes.length
+          ? JSON.stringify({ version: 1, strokes: visibleStrokes } satisfies Drawing)
+          : '[]'
+        if (value !== lastPublished) {
+          live.update(value)
+          lastPublished = value
+        }
+      }, 300)
   }
 
   function updateButtons() {
     undo.disabled = clear.disabled = strokes.length === 0
   }
+  updateButtons()
 
   function addPoint(event: PointerEvent) {
     if (!current || pointCount >= drawingLimits.points) return

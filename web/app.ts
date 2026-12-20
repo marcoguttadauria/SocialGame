@@ -1,7 +1,7 @@
 import './style.css'
-import { page, settings, header, emoji, matchSettings, networkSetup, roundFields, roundTimers, type State } from './views.ts'
+import { page, settings, header, emoji, liveDrawing, matchSettings, networkSetup, roundFields, roundTimers, type State } from './views.ts'
 import { syncNetwork, showCodes } from './wifi.ts'
-import { mountDrawingEditor, paintDrawingPreviews } from './drawing.ts'
+import { mountDrawingEditor, paintDrawing, paintDrawingPreviews } from './drawing.ts'
 
 const host = location.pathname === '/host'
 const main = document.querySelector('main')!
@@ -21,13 +21,23 @@ let joining = false
 let testPlayer = 0
 const testGames: [string, string][] = [
   ['sputtanamento', 'Sputtanamento'], ['botta_risposta', 'Botta e risposta'],
-  ['galleria_orrori', 'Galleria degli orrori'], ['fabbrica_meme', 'Fabbrica del meme'],
+  ['galleria_orrori', 'Galleria degli orrori'], ['indovina_parola', 'Indovina la parola'],
+  ['catena_disegni', 'Catena di disegni'], ['fabbrica_meme', 'Fabbrica del meme'],
   ['bunny_hops', 'Bunny Hops'], ['preferiresti', 'Preferiresti'], ['infame', 'L’Infame tra Noi'], ['finale', 'La Ghigliottina'],
 ]
 
-function renderDrawings() {
+function refreshLiveDrawing() {
+  const preview = main.querySelector<HTMLCanvasElement>('canvas[data-live-drawing]')
+  if (preview) paintDrawing(preview, state.question?.drawing)
+}
+
+function mountGameView(personalQuestion = state.question) {
   paintDrawingPreviews(main)
-  mountDrawingEditor(main, (choice) => send('answer', { choice, question: state.question!.id }))
+  refreshLiveDrawing()
+  const submit = (choice: string) => send('answer', { choice, question: personalQuestion!.id })
+  mountDrawingEditor(main, submit, personalQuestion?.kind === 'guess_draw'
+    ? { initial: personalQuestion.drawing, update: submit }
+    : undefined)
 }
 
 function renderTest() {
@@ -36,7 +46,9 @@ function renderTest() {
   const personal = { ...state, ...views[testPlayer] }
   main.innerHTML = `<section class="panel"><h2>Modalità test</h2><p>Controlla ogni giocatore da questa schermata. Le risposte e i ruoli sono visibili solo all’host.</p><label>Minigioco <select id="test-game">${testGames.map(([id, name]) => `<option value="${id}" ${name === state.title ? 'selected' : ''}>${name}</option>`).join('')}</select></label> <button class="secondary" data-action="test-restart">Avvia gioco scelto</button> <button class="secondary" data-action="test_advance" ${state.deadline || state.phase === 'ROUND_INTRO' ? '' : 'disabled'}>Avanza fase</button> <button class="secondary" data-action="test_end">Esci dal test</button><p>Giocatore: ${views.map((v, i) => `<button class="${i === testPlayer ? 'primary' : 'secondary'}" data-action="test-player" data-value="${i}">${v.players.find((p) => p.id === v.me)!.name}</button>`).join(' ')}</p></section>${page(personal, false)}`
   main.querySelector('.reactions')?.remove()
-  renderDrawings()
+  if (personal.question?.kind === 'guess_draw' && !personal.question.result && !personal.question.guessArtist)
+    main.insertAdjacentHTML('beforeend', liveDrawing())
+  mountGameView(personal.question)
 }
 
 document.body.className = host ? 'host' : 'phone'
@@ -156,6 +168,9 @@ function connect() {
     const rulesWereOpen = !resetScroll && main.querySelector('.game-rules[open]')
     // Un altro voto non deve sostituire i pulsanti sotto il dito del giocatore.
     const keepChoices = msg.question?.kind !== 'bunny' && !host && !resetScroll && state?.question?.canAnswer && msg.question?.canAnswer
+    const keepLiveDrawing = host && !resetScroll && msg.question?.kind === 'guess_draw' &&
+      !msg.question.result && msg.question.received === state.question?.received &&
+      msg.question.expected === state.question?.expected && main.querySelector('[data-live-drawing]')
     state = msg
     offset = state.now - Date.now()
     const keepForm =
@@ -166,10 +181,13 @@ function connect() {
       main.querySelector('form')
     if (host && state.testViews) {
       const keepDrawing = !resetScroll && state.testViews[testPlayer]?.question?.canAnswer && main.querySelector('.drawing-editor')
-      if (!keepDrawing) renderTest()
+      if (keepLiveDrawing) refreshLiveDrawing()
+      else if (!keepDrawing) renderTest()
+    } else if (keepLiveDrawing) {
+      refreshLiveDrawing()
     } else if (!keepForm && !keepChoices) {
       main.innerHTML = page(state, host)
-      renderDrawings()
+      mountGameView()
     }
     if (rulesWereOpen) main.querySelector<HTMLDetailsElement>('details.game-rules')?.setAttribute('open', '')
     if (resetScroll) window.scrollTo(0, 0)
@@ -267,6 +285,12 @@ main.addEventListener('change', async (event) => {
 })
 main.addEventListener('submit', (event) => {
   event.preventDefault()
+  if (['guess-form', 'chain-form'].includes((event.target as HTMLFormElement).id)) {
+    const reply = (event.target as HTMLFormElement).querySelector<HTMLInputElement>('#reply')!
+    send('answer', { choice: reply.value, question: state.question!.id })
+    if ((event.target as HTMLFormElement).id === 'guess-form') reply.select()
+    return
+  }
   if ((event.target as HTMLFormElement).id === 'final-bet-form') {
     const data = new FormData(event.target as HTMLFormElement)
     const bet: { amount: number; target?: string; sabotage?: string } = {

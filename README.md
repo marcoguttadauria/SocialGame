@@ -71,9 +71,21 @@ La scrittura dura 60 secondi e ogni votazione 10 secondi. Il premio base è 200 
 
 ## Galleria degli orrori
 
-Ogni giocatore disegna sul telefono una frase diversa. Nella variante predefinita `duels`, l'arena, i duelli o il triello confrontano i disegni in forma anonima, con voto, punteggi e rivelazione degli autori. Ogni disegno viene mostrato con la propria frase. Sono disponibili cancella e invia, e la tela vuota è considerata una mancata risposta.
+Ogni giocatore ha 120 secondi per disegnare sul telefono una frase diversa. Nella variante predefinita `duels`, l'arena, i duelli o il triello confrontano i disegni in forma anonima, con voto, punteggi e rivelazione degli autori. Ogni disegno viene mostrato con la propria frase. Sono disponibili cancella e invia, e la tela vuota è considerata una mancata risposta.
 
 Per usare la variante `fake_titles`, modifica `games.galleria_orrori.variant` in `config.json` a server fermo. Ognuno inventa un titolo falso per un disegno altrui, poi il gruppo cerca il titolo originale. Per ogni disegno votano i giocatori diversi dall'autore del disegno e dall'autore del titolo falso. Questa scelta mantiene le risposte imparziali quando ogni giocatore scrive un solo titolo falso. I punteggi per chi indovina o inganna sono configurabili.
+
+## Indovina la parola
+
+A turno, ogni giocatore sceglie sul telefono una delle tre parole segrete e la disegna senza lettere o numeri. Il disegno appare in diretta sullo schermo comune. Gli altri inviano tentativi privati per 105 secondi, o finché tutti indovinano. Il primo a indovinare prende 100 punti, gli altri 50 e chi disegna prende 50 punti se qualcuno indovina. Allo scadere dei 10 secondi per la scelta, il gioco seleziona la prima parola.
+
+## Catena di disegni
+
+Ognuno scrive una frase. Le catene avanzano in parallelo e ogni giocatore vede solo l’ultimo contributo della catena ricevuta. Con quattro giocatori si fa un passaggio di disegno e uno di descrizione. Da cinque in su si aggiunge un altro passaggio per tipo. Si scrive in 25 secondi e si disegna in 105. Se manca un contributo si passa avanti l’ultimo disponibile. Quando nella stessa fase ci sono attività diverse, vale il tempo più lungo tra quelle assegnate.
+
+Il gruppo vede le catene con almeno un disegno, una alla volta, poi vota la più divertente tra quelle partite dalle frasi altrui. Il premio di 150 punti va a chi ha scritto la frase iniziale ed è diviso in parti intere uguali in caso di parità.
+
+Entrambi i minigiochi sono disponibili in **Impostazioni partita**, dove l’host può aggiungerli e regolare i tempi.
 
 ## Fabbrica del meme
 
@@ -113,7 +125,7 @@ I finalisti rispondono allo stesso quiz: una risposta corretta assegna 300 punti
 
 - Al primo avvio il server crea `config.json` da [config.default.json](./config.default.json). Modifica la copia locale a server fermo. Nella lobby vuota, **Impostazioni → Ripristina impostazioni** sullo schermo comune sovrascrive la copia e ricarica i valori iniziali. Dal controller, **Usa i valori iniziali** ripropone le impostazioni della stanza per la prossima partita.
 - [deck.json](./deck.json) contiene 12 quiz, 12 sondaggi e i dilemmi di Preferiresti. Il server pesca senza ripetizioni fino a esaurimento di ciascun mazzo, anche fra rivincite. Ogni quiz ha quattro opzioni e un indice corretto da 0 a 3.
-- I giochi attivi in `match.roundOrder` sono `sputtanamento`, `botta_risposta`, `galleria_orrori`, `fabbrica_meme`, `preferiresti`, `bunny_hops`, `infame` e `finale`. Gli altri minigiochi, i prompt personalizzati e il negozio restano fuori da questa versione.
+- `match.roundOrder` definisce la sequenza predefinita. L’host può aggiungere `indovina_parola` e `catena_disegni` dalle impostazioni in lobby.
 
 ## Sviluppo
 

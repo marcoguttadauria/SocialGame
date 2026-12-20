@@ -1677,6 +1677,32 @@ body:has(.drawing-expanded[open]) {
   border-radius: 12px;
   margin: 0 auto 10px;
 }
+.live-drawing {
+  width: min(100%, 440px, 42vh);
+}
+.chain-entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.chain-entries li {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.chain-entries small {
+  display: block;
+  margin-bottom: 8px;
+}
+.chain-entries .art-image {
+  max-width: 230px;
+  margin: 4px auto 0;
+}
 .option:has(.art-image) {
   align-items: flex-start;
 }

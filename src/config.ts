@@ -13,6 +13,8 @@ export function validate(cfg: Config) {
   const { questionsCount, mixRatioQuizVsPoll: ratio, answerTimeSec, ...points } = games.sputtanamento
   const duel = games.botta_risposta
   const gallery = games.galleria_orrori
+  const guessing = games.indovina_parola
+  const chain = games.catena_disegni
   const meme = games.fabbrica_meme
   const pref = games.preferiresti
   const infame = games.infame
@@ -27,6 +29,12 @@ export function validate(cfg: Config) {
     !Array.isArray(match.roundOrder) ||
     !match.roundOrder.length ||
     !match.roundOrder.every(isGameId) ||
+    !guessing ||
+    !chain ||
+    ![guessing.chooseTimeSec, guessing.guessTimeSec, chain.writeTimeSec, chain.drawTimeSec,
+      chain.showTimeSec, chain.voteTimeSec].every((n) => Number.isFinite(n) && n > 0) ||
+    ![guessing.firstGuessPoints, guessing.guessPoints, guessing.artistPoints, chain.winPoints]
+      .every((n) => Number.isSafeInteger(n) && n >= 0) ||
     !games.bunny_hops ||
     ![games.bunny_hops.turnTimeSec, games.bunny_hops.prepareTimeSec].every((n) => Number.isFinite(n) && n > 0) ||
     ![games.bunny_hops.winPoints, games.bunny_hops.losePoints, games.bunny_hops.tiePoints].every((n) => Number.isFinite(n) && n >= 0) ||
@@ -242,6 +250,8 @@ export function loadConfig(file = 'config.json', reset = false): Config {
 const nonempty = (s: string) => typeof s === 'string' && s.trim().length > 0
 if (
   !Object.values(bunnyCards).every((cards) => cards.length >= 2 && cards.every(nonempty)) ||
+  new Set(deck.indovina_parola).size < 3 ||
+  !deck.indovina_parola.every(nonempty) ||
   !deck.preferiresti.length ||
   !deck.preferiresti.every((card) => nonempty(card.a) && nonempty(card.b)) ||
   !deck.fabbrica_meme_images.length ||
@@ -311,6 +321,7 @@ export function createDeck(randomness = liveRandomness) {
     quiz: pile(deck.sputtanamento_quiz, () => randomness.fraction()),
     poll: pile(deck.sputtanamento_poll, () => randomness.fraction()),
     drawing: pile(deck.galleria_orrori, () => randomness.fraction()),
+    drawingWord: pile(deck.indovina_parola, () => randomness.fraction()),
     prompt: pile(deck.botta_risposta, () => randomness.fraction()),
     panic: pile(deck.botta_risposta_panic, () => randomness.fraction()),
   }

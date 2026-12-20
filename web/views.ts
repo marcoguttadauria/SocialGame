@@ -27,7 +27,11 @@ const esc = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const signed = (n: number) => (n > 0 ? '+' + n : String(n))
 const stats = (s: State) =>
-  s.title === 'Bunny Hops'
+  s.title === 'Indovina la parola'
+    ? `<div class="stats"><span>${icon('question')} Disegno in diretta</span><span>${icon('clock')} ${s.drawingGuessRules.guessTimeSec} s per turno</span></div>`
+    : s.title === 'Catena di disegni'
+    ? `<div class="stats"><span>${icon('question')} Frasi, disegni e descrizioni</span></div>`
+    : s.title === 'Bunny Hops'
     ? `<div class="stats"><span>${icon('question')} Mimo, descrizione e canzoni</span><span>${icon('clock')} ${s.bunnyRules.turnTimeSec} s per turno</span></div>`
     : s.title === 'La Ghigliottina'
     ? `<div class="stats"><span>${icon('question')} Quiz, puntate e sabotaggi</span></div>`
@@ -264,7 +268,11 @@ function renderDrawing(data: string) {
   return `<canvas class="art-image" width="${drawingSize.width}" height="${drawingSize.height}" data-drawing="${esc(data)}" role="img" aria-label="Disegno"></canvas>`
 }
 
-function drawingEditor(prompt: string) {
+export function liveDrawing() {
+  return `<canvas class="art-image live-drawing" width="${drawingSize.width}" height="${drawingSize.height}" data-live-drawing role="img" aria-label="Disegno in diretta"></canvas>`
+}
+
+function drawingEditor(prompt: string, live = false) {
   const width = drawingTools.pencil.width
   const tools = Object.entries(drawingTools).map(([id, tool]) => `<option value="${id}">${tool.label}</option>`).join('')
   return `<div class="drawing-editor">
@@ -285,7 +293,7 @@ function drawingEditor(prompt: string) {
           <div class="drawing-actions">
             <button type="button" data-action="undo-drawing" class="secondary" aria-label="Annulla ultimo tratto" disabled>${icon('undo')} Annulla</button>
             <button type="button" data-action="clear-drawing" class="secondary" disabled>Svuota</button>
-            <button type="button" data-action="submit-drawing" class="primary">Invia disegno</button>
+            ${live ? '' : '<button type="button" data-action="submit-drawing" class="primary">Invia disegno</button>'}
           </div>
           <p class="drawing-message" role="status"></p>
         </div>
@@ -310,6 +318,63 @@ function question(s: State, host: boolean) {
     ? `<div class="question panel"><div class="row"><span class="tag">${phase}</span>${timer}</div><h1>${esc(q.prompt)}</h1>${hostContext}${actions}</div>`
     : playerQuestion(s.title, phase, q.prompt, actions, options)
 
+  if (q.kind === 'guess_choose' || q.kind === 'guess_draw') {
+    const phase = `Turno ${q.index} di ${q.count}`
+    const tally = `<div class="note">${q.received} / ${q.expected} hanno indovinato</div>`
+    if (q.kind === 'guess_choose') {
+      const options = q.canAnswer ? `<div class="options">${q.options.map((o) =>
+        `<button class="option" data-action="answer" data-value="${o.id}">${esc(o.label)}</button>`,
+      ).join('')}</div>` : ''
+      return render(phase, options, { subtitle: q.detail }, q.detail ? `<p>${esc(q.detail)}</p>` : '')
+    }
+    if (result) {
+      const first = s.players.find((p) => p.id === result.winners[0])
+      const points = s.me ? result.outcomes[s.me]?.delta : undefined
+      return render(phase, `<div class="note">${first ? `${esc(first.name)} ha indovinato per primo.` : 'Nessuno ha indovinato.'}${points === undefined ? '' : ` · ${signed(points)} punti`}</div>`, {
+        caption: 'La parola era',
+        media: q.drawing ? renderDrawing(q.drawing) : '',
+      })
+    }
+    if (host) return render(phase, tally, {}, `<p>${esc(q.detail ?? '')}</p>${liveDrawing()}`)
+    if (q.guessArtist && q.canAnswer)
+      return playerQuestion(s.title, phase, 'Disegna la parola', drawingEditor(q.prompt, true), {
+        instruction: 'Il disegno appare in diretta sullo schermo comune. Niente lettere o numeri.',
+      })
+    const controls = q.canAnswer
+      ? `<form id="guess-form"><label for="reply">Il tuo tentativo</label><input id="reply" name="reply" maxlength="80" required autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary">Prova</button></form>`
+      : `<div class="note">${q.selected ? 'Hai indovinato! Aspetta gli altri.' : 'Aspetta il prossimo turno.'}</div>`
+    return render(phase, controls, { subtitle: q.detail, instruction: q.canAnswer ? 'Guarda il disegno sullo schermo comune.' : '' })
+  }
+  if (q.kind === 'chain_write' || q.kind === 'chain_draw') {
+    const phase = `Passaggio ${q.index} di ${q.count}`
+    if (host) return render(phase, `<div class="note">${q.received} / ${q.expected} contributi ricevuti</div>`)
+    const media = q.drawing ? renderDrawing(q.drawing) : ''
+    if (!q.canAnswer) return render(phase, `<div class="note">${q.selected ? 'Contributo inviato.' : 'Aspetta il prossimo passaggio.'}</div>`, {}, '')
+    if (q.kind === 'chain_draw') return playerQuestion(s.title, phase, 'Disegna la frase', drawingEditor(q.prompt))
+    return render(phase, `<form id="chain-form"><label for="reply">${q.drawing ? 'La tua descrizione' : 'La tua frase'}</label><input id="reply" name="reply" maxlength="180" required autocomplete="off"><button class="primary">Invia</button></form>`, { media })
+  }
+  if (q.kind === 'chain_show') {
+    const entries = q.chainSteps!.map(({ author, kind, value }) =>
+      `<li><strong>${kind === 'phrase' ? 'Frase iniziale' : kind === 'drawing' ? 'Disegno' : 'Descrizione'}</strong><small>${esc(author)}</small>${kind === 'drawing' ? renderDrawing(value) : `<p>${esc(value)}</p>`}</li>`,
+    ).join('')
+    return render(`Catena ${q.index} di ${q.count}`, `<ol class="chain-entries">${entries}</ol>`)
+  }
+  if (q.kind === 'chain_vote') {
+    const options = q.options.map((o) => {
+      const self = q.ownOption === o.id
+      const winner = result?.winners.includes(o.id)
+      const tag = host ? 'div' : 'button'
+      const action = host ? '' : `data-action="answer" data-value="${esc(o.id)}" ${self || !q.canAnswer ? 'disabled' : ''}`
+      return `<${tag} class="option ${winner ? 'winner' : ''} ${q.selected === o.id ? 'selected' : ''}" ${action}><span>${esc(o.label)}${self ? ' (la tua)' : ''}</span>${result ? `<small>${result.totals[o.id]} voti</small>` : ''}</${tag}>`
+    }).join('')
+    const winners = s.players.filter((p) => result?.winners.includes(p.id))
+    const points = s.me && result?.outcomes[s.me]
+    const status = result
+      ? winners.length ? `Vince: ${winners.map((p) => esc(p.name)).join(', ')}${points ? ` · ${signed(points.delta)} punti` : ''}` : 'Nessun voto ricevuto.'
+      : host ? `${q.received} / ${q.expected} voti ricevuti`
+      : q.selected ? 'Voto inviato.' : 'Scegli una catena diversa dalla tua.'
+    return render('Voto', `<div class="options ${q.options.length > 8 ? 'many' : ''}">${options}</div><div class="note">${status}</div>`)
+  }
   if (q.kind === 'bunny') {
     const personal = s.me && q.result?.outcomes[s.me]
     const outcome = personal ? `<div class="note">${signed(personal.delta)} punti</div>` : ''
@@ -520,6 +585,17 @@ function scoreboard(s: State, sharedScreen: boolean) {
   </section>`
 }
 
+function drawingIntro(s: State) {
+  if (s.title === 'Indovina la parola') {
+    const rules = s.drawingGuessRules
+    return `<p>A turno, scegli una parola e disegnala sul telefono senza lettere né numeri. Il gruppo vede il disegno in diretta e ha ${rules.guessTimeSec} secondi per indovinare.</p><p>Il primo a indovinare guadagna ${rules.firstGuessPoints} punti, gli altri ${rules.guessPoints}. Chi disegna guadagna ${rules.artistPoints} punti se qualcuno indovina.</p>`
+  }
+  if (s.title === 'Catena di disegni') {
+    const rules = s.drawingChainRules
+    return `<p>Scrivi una frase, poi disegna o descrivi ciò che ricevi. Ogni catena ha ${s.active >= 5 ? 'due disegni e due descrizioni' : 'un disegno e una descrizione'} dopo la frase iniziale.</p><p>Alla fine vedrete tutte le catene e voterete la più divertente. Chi ha scritto la frase iniziale della catena vincente guadagna ${rules.winPoints} punti, divisi in caso di parità.</p>`
+  }
+}
+
 export function page(s: State, host: boolean) {
   if (host && s.phase === 'LOBBY') return lobby(s)
   if (!host && !s.me) return join(s)
@@ -537,7 +613,7 @@ export function page(s: State, host: boolean) {
   } else if (s.phase === 'ROUND_INTRO') {
     content = `<section class="intro">${banner(s)}<div class="panel">
       <div class="row"><h2>Come si gioca</h2><span>Round ${s.roundNumber} / ${s.roundTitles.length}</span></div>
-      ${s.title === 'Bunny Hops' ? `<p>Due squadre, tre prove: mimo, descrizione e canzoni. Un suggeritore diverso per prova fa indovinare la squadra. Le parole possono essere volgari.</p><p>Ogni prova: 3 punti squadra alla vincitrice, 1 ciascuna in caso di parità con risposte. Premi individuali: ${s.bunnyRules.winPoints} vittoria, ${s.bunnyRules.losePoints} sconfitta con almeno una risposta, ${s.bunnyRules.tiePoints} parità con risposte.</p><p>Niente lettere o indizi sulla forma delle parole. Mimo: solo gesti, senza suoni o oggetti. Descrizione: niente soluzione, parti o derivati, gesti e suoni. Canzoni: canticchia senza parole, gesti o registrazioni. Si può passare; il gruppo può annullare l'ultima risposta contestata.</p>` : s.title === 'La Ghigliottina' ? `<p>I finalisti puntano e rispondono a un quiz. Gli altri puntano su un finalista e ne sabotano uno.</p><p>Risposta corretta: ${s.finaleRules.correctPoints * s.finaleRules.pointMultiplier} punti, dimezzati se sabotati, più la puntata. Una risposta errata fa perdere la puntata.</p>` : s.title === 'L’Infame tra Noi' ? `<p>Scopri il tuo ruolo segreto, discutete e votate chi giustiziare.</p><p>Vittoria: innocenti ${s.infameRules.innocentWinPoints} punti, infami ${s.infameRules.infameWinPoints}, scemo ${s.infameRules.scemoWinPoints}.</p>` : s.title === 'Preferiresti' ? `<p>Scegli tra due opzioni. Nella Cavia prova a indovinare la sua scelta; se il gruppo si spacca, si passa alle arringhe.</p><p>Maggioranza: ${s.preferRules.majorityPoints} punti; minoranza coraggiosa: ${s.preferRules.braveMinorityPoints}; scelta della Cavia indovinata: ${s.preferRules.caviaGuesserPoints}. Le arringhe assegnano ${s.preferRules.debateWinnerPoints} punti al difensore vincente e ${s.preferRules.debateWinningSidePoints} alla sua squadra.</p>` : s.title === 'Fabbrica del meme' ? `<p>Scrivi una didascalia per l’immagine, poi vota il meme migliore.</p><p>Primo posto: ${s.memeRules.winGroupPoints} punti; secondo posto: ${s.memeRules.secondPlacePoints}, divisi in caso di parità.</p>` : s.title === 'Galleria degli orrori' ? (s.galleryRules.variant === 'duels' ? `<p>Disegna la frase segreta sul telefono. Poi vota il disegno migliore.</p><p>Vittoria: ${s.galleryRules.winDuelPoints} punti, divisi in caso di parità.</p>` : `<p>Disegna, inventa titoli e cerca di riconoscere quello vero.</p><p>Titolo vero indovinato: ${s.galleryRules.guessRealTitlePoints} punti; ogni giocatore ingannato: ${s.galleryRules.trickVoterPoints}.</p>`) : s.title === 'Botta e risposta' ? `<p>Scrivi una risposta alla frase sul tuo telefono. Poi vota la risposta migliore.</p><p>Vittoria: ${s.duelRules.winDuelPoints} punti. Il tasto panico suggerisce una risposta con moltiplicatore ×${s.duelRules.panicCardPointMultiplier}.</p>` : `<p>Nei quiz scegli la risposta giusta: ${s.rules.quizCorrectPoints} punti, più ${s.scoring.speedBonusPoints} al più veloce. Nei sondaggi vota chi pensi che sceglierà il gruppo: ${s.rules.pollMajorityMatchPoints} punti se indovini.</p>`}
+      ${drawingIntro(s) ?? (s.title === 'Bunny Hops' ? `<p>Due squadre, tre prove: mimo, descrizione e canzoni. Un suggeritore diverso per prova fa indovinare la squadra. Le parole possono essere volgari.</p><p>Ogni prova: 3 punti squadra alla vincitrice, 1 ciascuna in caso di parità con risposte. Premi individuali: ${s.bunnyRules.winPoints} vittoria, ${s.bunnyRules.losePoints} sconfitta con almeno una risposta, ${s.bunnyRules.tiePoints} parità con risposte.</p><p>Niente lettere o indizi sulla forma delle parole. Mimo: solo gesti, senza suoni o oggetti. Descrizione: niente soluzione, parti o derivati, gesti e suoni. Canzoni: canticchia senza parole, gesti o registrazioni. Si può passare; il gruppo può annullare l'ultima risposta contestata.</p>` : s.title === 'La Ghigliottina' ? `<p>I finalisti puntano e rispondono a un quiz. Gli altri puntano su un finalista e ne sabotano uno.</p><p>Risposta corretta: ${s.finaleRules.correctPoints * s.finaleRules.pointMultiplier} punti, dimezzati se sabotati, più la puntata. Una risposta errata fa perdere la puntata.</p>` : s.title === 'L’Infame tra Noi' ? `<p>Scopri il tuo ruolo segreto, discutete e votate chi giustiziare.</p><p>Vittoria: innocenti ${s.infameRules.innocentWinPoints} punti, infami ${s.infameRules.infameWinPoints}, scemo ${s.infameRules.scemoWinPoints}.</p>` : s.title === 'Preferiresti' ? `<p>Scegli tra due opzioni. Nella Cavia prova a indovinare la sua scelta; se il gruppo si spacca, si passa alle arringhe.</p><p>Maggioranza: ${s.preferRules.majorityPoints} punti; minoranza coraggiosa: ${s.preferRules.braveMinorityPoints}; scelta della Cavia indovinata: ${s.preferRules.caviaGuesserPoints}. Le arringhe assegnano ${s.preferRules.debateWinnerPoints} punti al difensore vincente e ${s.preferRules.debateWinningSidePoints} alla sua squadra.</p>` : s.title === 'Fabbrica del meme' ? `<p>Scrivi una didascalia per l’immagine, poi vota il meme migliore.</p><p>Primo posto: ${s.memeRules.winGroupPoints} punti; secondo posto: ${s.memeRules.secondPlacePoints}, divisi in caso di parità.</p>` : s.title === 'Galleria degli orrori' ? (s.galleryRules.variant === 'duels' ? `<p>Disegna la frase segreta sul telefono. Poi vota il disegno migliore.</p><p>Vittoria: ${s.galleryRules.winDuelPoints} punti, divisi in caso di parità.</p>` : `<p>Disegna, inventa titoli e cerca di riconoscere quello vero.</p><p>Titolo vero indovinato: ${s.galleryRules.guessRealTitlePoints} punti; ogni giocatore ingannato: ${s.galleryRules.trickVoterPoints}.</p>`) : s.title === 'Botta e risposta' ? `<p>Scrivi una risposta alla frase sul tuo telefono. Poi vota la risposta migliore.</p><p>Vittoria: ${s.duelRules.winDuelPoints} punti. Il tasto panico suggerisce una risposta con moltiplicatore ×${s.duelRules.panicCardPointMultiplier}.</p>` : `<p>Nei quiz scegli la risposta giusta: ${s.rules.quizCorrectPoints} punti, più ${s.scoring.speedBonusPoints} al più veloce. Nei sondaggi vota chi pensi che sceglierà il gruppo: ${s.rules.pollMajorityMatchPoints} punti se indovini.</p>`)}
       <p><strong>${s.readyCount} / ${s.active} pronti</strong></p>
       ${host ? '<p>La partita inizia quando tutti sono pronti.</p>' : s.ready ? '<p>Sei pronto! Aspetta gli altri giocatori.</p>' : '<button class="primary" data-action="ready">Sono pronto</button>'}</div></section>`
   } else if (s.question) content = question(s, host)

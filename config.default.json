@@ -66,13 +66,27 @@
     },
     "galleria_orrori": {
       "variant": "duels",
-      "drawTimeSec": 60,
+      "drawTimeSec": 120,
       "fakeTitleWriteTimeSec": 45,
       "voteTimeSec": 12,
       "arenaFreeForAllMaxPlayers": 5,
       "winDuelPoints": 250,
       "trickVoterPoints": 100,
       "guessRealTitlePoints": 120
+    },
+    "indovina_parola": {
+      "chooseTimeSec": 10,
+      "guessTimeSec": 105,
+      "firstGuessPoints": 100,
+      "guessPoints": 50,
+      "artistPoints": 50
+    },
+    "catena_disegni": {
+      "writeTimeSec": 25,
+      "drawTimeSec": 105,
+      "showTimeSec": 12,
+      "voteTimeSec": 20,
+      "winPoints": 150
     },
     "fabbrica_meme": {
       "mode": "free_text",

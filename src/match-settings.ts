@@ -9,6 +9,13 @@ const timerLabels: { [K in keyof Config['games']]: Partial<Record<keyof Config['
       fakeTitleWriteTimeSec: 'Titolo falso',
       voteTimeSec: 'Voto',
     },
+    indovina_parola: { chooseTimeSec: 'Scelta della parola', guessTimeSec: 'Disegno e tentativi' },
+    catena_disegni: {
+      writeTimeSec: 'Scrittura',
+      drawTimeSec: 'Disegno',
+      showTimeSec: 'Presentazione di ogni catena',
+      voteTimeSec: 'Voto',
+    },
     fabbrica_meme: { writeTimeSec: 'Didascalia', voteTimeSec: 'Voto' },
     preferiresti: {
       standardVoteTimeSec: 'Scelta',

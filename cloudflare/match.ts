@@ -149,8 +149,9 @@ export class Match extends DurableObject<Env> {
     })
   }
 
-  private broadcast() {
-    for (const socket of this.ctx.getWebSockets()) this.state(socket)
+  private broadcast(screenOnly = false) {
+    for (const socket of this.ctx.getWebSockets())
+      if (!screenOnly || (socket.deserializeAttachment() as Client).host) this.state(socket)
   }
 
   private tick(now: number) {
@@ -198,13 +199,14 @@ export class Match extends DurableObject<Env> {
     const client = socket.deserializeAttachment() as Client
     try {
       const msg = JSON.parse(raw)
+      let screenOnly = false
       if (client.host) {
         if (msg.type === 'test_start' && typeof msg.game === 'string')
           this.run({ type: 'test_start', game: msg.game }, now)
         else if (msg.type === 'test_ready' && typeof msg.id === 'string')
           this.run({ type: 'test_ready', id: msg.id }, now)
         else if (msg.type === 'test_answer' && typeof msg.id === 'string' && typeof msg.question === 'string' && typeof msg.choice === 'string')
-          this.run({ type: 'test_answer', id: msg.id, question: msg.question, choice: msg.choice }, now)
+          screenOnly = this.run({ type: 'test_answer', id: msg.id, question: msg.question, choice: msg.choice }, now) === 'screen'
         else if (msg.type === 'reset') {
           if (this.room.phase !== 'LOBBY' || this.room.members.length)
             throw new Error('Ripristino disponibile solo nella lobby vuota.')
@@ -251,7 +253,7 @@ export class Match extends DurableObject<Env> {
           case 'answer':
             if (typeof msg.question !== 'string' || typeof msg.choice !== 'string')
               throw new Error('Risposta non valida.')
-            this.run({ type: 'answer', id, question: msg.question, choice: msg.choice }, now)
+            screenOnly = this.run({ type: 'answer', id, question: msg.question, choice: msg.choice }, now) === 'screen'
             break
           case 'photo':
             this.run({ type: 'photo', photo: msg.photo }, now)
@@ -278,7 +280,7 @@ export class Match extends DurableObject<Env> {
             throw new Error('Comando non valido.')
         }
       }
-      this.broadcast()
+      this.broadcast(screenOnly)
     } catch (error) {
       if (!client.host && !client.id) this.send(socket, { type: 'identity', token: null })
       this.send(socket, {

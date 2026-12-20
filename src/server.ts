@@ -83,8 +83,9 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
     send(ws, { type: 'state', now: Date.now(), ...invite, ...room.view(client.id),
       ...(client.host && room.testGame ? { testViews: room.members.map((m) => room.view(m.id)) } : {}) })
   }
-  function broadcast() {
-    for (const [ws, client] of clients) state(ws, client)
+  function broadcast(screenOnly = false) {
+    for (const [ws, client] of clients)
+      if (!screenOnly || client.host) state(ws, client)
   }
   function updateInvite() {
     networks = listNetworks()
@@ -140,6 +141,7 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
         if (room.tick(now)) broadcast()
         try {
           const msg = JSON.parse(raw.toString())
+          let screenOnly = false
           if (host) {
             switch (msg.type) {
               case 'test_start':
@@ -158,7 +160,7 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
                 break
               case 'test_answer':
                 if (!room.testGame || typeof msg.id !== 'string' || typeof msg.question !== 'string' || typeof msg.choice !== 'string') throw new Error('Risposta non valida.')
-                room.answer(msg.id, msg.question, msg.choice, now)
+                screenOnly = room.answer(msg.id, msg.question, msg.choice, now) === 'screen'
                 break
               case 'mac':
                 if (
@@ -219,7 +221,7 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
                 room.ready(client.id, now)
                 break
               case 'answer':
-                room.answer(client.id, msg.question, msg.choice, now)
+                screenOnly = room.answer(client.id, msg.question, msg.choice, now) === 'screen'
                 break
               case 'leave':
                 room.leave(client.id)
@@ -237,7 +239,7 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
                 throw new Error('Comando non valido.')
             }
           }
-          broadcast()
+          broadcast(screenOnly)
         } catch (error) {
           if (!host && !client.id) send(ws, { type: 'identity', token: null })
           send(ws, {

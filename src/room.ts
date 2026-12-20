@@ -6,6 +6,8 @@ import { createDeck, liveRandomness, type Config, type GameRandomness } from './
 import type { Game, Player, Round } from './games/round.ts'
 import { fabbricaMeme } from './games/fabbrica_meme.ts'
 import { galleria } from './games/galleria.ts'
+import { indovinaParola } from './games/indovina_parola.ts'
+import { catenaDisegni } from './games/catena_disegni.ts'
 import { bottaRisposta } from './games/botta_risposta.ts'
 import { sputtanamento } from './games/sputtanamento.ts'
 import { gameTimers, isGameId, parseMatchSettings, type GameId, type MatchSettings } from './match-settings.ts'
@@ -14,6 +16,8 @@ const games: Record<GameId, Game> = {
   sputtanamento,
   botta_risposta: bottaRisposta,
   galleria_orrori: galleria,
+  indovina_parola: indovinaParola,
+  catena_disegni: catenaDisegni,
   fabbrica_meme: fabbricaMeme,
   preferiresti,
   bunny_hops: bunnyHops,
@@ -223,7 +227,8 @@ export class Room {
 
   private reveal(now: number) {
     this.round!.reveal()
-    this.enter('PHASE_REVEAL', now, this.revealSec)
+    if (this.round!.skipReveal) this.beginRound(now)
+    else this.enter('PHASE_REVEAL', now, this.revealSec)
   }
 
   tick(now: number) {
@@ -245,8 +250,7 @@ export class Room {
     if (!this.deadline || now < this.deadline) return changed
     switch (this.phase) {
       case 'PHASE_REVEAL':
-        if (this.round!.next()) this.enter('PHASE_PLAY', now, this.round!.duration)
-        else this.enter('ROUND_SCOREBOARD', now, this.revealSec)
+        this.beginRound(now)
         break
       case 'PHASE_PLAY':
         this.reveal(now)
@@ -272,8 +276,9 @@ export class Room {
       !this.active.some((m) => m.id === id)
     )
       throw new Error('Votazione chiusa.')
-    this.round!.answer(id, choice)
+    const audience = this.round!.answer(id, choice)
     if (this.round!.complete()) this.reveal(now)
+    else return audience
   }
 
   react(id: string, button: string, now: number) {
@@ -332,6 +337,8 @@ export class Room {
       rules: rules.sputtanamento,
       duelRules: rules.botta_risposta,
       galleryRules: rules.galleria_orrori,
+      drawingGuessRules: rules.indovina_parola,
+      drawingChainRules: rules.catena_disegni,
       memeRules: rules.fabbrica_meme,
       preferRules: rules.preferiresti,
       infameRules: rules.infame,

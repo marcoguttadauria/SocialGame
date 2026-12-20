@@ -97,6 +97,17 @@
     "Un gruppo WhatsApp infinito.",
     "La password del Wi-Fi."
   ],
+  "indovina_parola": [
+    "aeroplano", "ago", "albero", "altalena", "ancora", "aquilone", "arcobaleno", "ascensore",
+    "balena", "banana", "batteria", "bicicletta", "binocolo", "bussola", "cactus", "camaleonte",
+    "campana", "candela", "cannocchiale", "castello", "cavatappi", "coccodrillo", "cometa", "coniglio",
+    "cravatta", "dinosauro", "elefante", "farfalla", "faro", "fisarmonica", "forbici", "formica",
+    "fungo", "giraffa", "granchio", "imbuto", "libreria", "martello", "medusa", "mongolfiera",
+    "mulino", "occhiali", "ombrello", "orologio", "palloncino", "panchina", "panda", "pattino",
+    "pavone", "pinguino", "pirata", "pizza", "polpo", "ponte", "portafoglio", "ragno",
+    "razzo", "repellente", "robot", "rubinetto", "scacchiera", "scala", "scoiattolo", "semaforo",
+    "squalo", "tartaruga", "telefono", "tenda", "trattore", "treno", "tromba", "vulcano", "zaino"
+  ],
   "galleria_orrori": [
     "Un gatto che gestisce un ristorante",
     "Un vampiro dal dentista",

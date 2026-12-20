@@ -92,7 +92,7 @@ Ogni regola descritta nelle sezioni successive fa riferimento esclusivamente a q
     },
     "galleria_orrori": {
       "variant": "duels",
-      "drawTimeSec": 60,
+      "drawTimeSec": 120,
       "fakeTitleWriteTimeSec": 45,
       "voteTimeSec": 12,
       "arenaFreeForAllMaxPlayers": 5,

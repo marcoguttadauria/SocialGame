@@ -58,3 +58,13 @@ Un voto dato a sé stessi in un **sondaggio**.
 
 **Serie**  
 Una sequenza di **quiz** a cui lo stesso **giocatore** ha risposto correttamente. I **sondaggi** non la interrompono e non la allungano.
+
+## Giochi di disegno
+
+**Disegnatore**
+
+In **Indovina la parola**, il **giocatore** che conosce la parola segreta e la disegna.
+
+**Catena**
+
+In **Catena di disegni**, una frase iniziale seguita da disegni e descrizioni che si alternano. Ogni contributo interpreta quello precedente.

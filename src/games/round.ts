@@ -34,6 +34,12 @@ export interface QuestionView {
     | 'write'
     | 'duel'
     | 'draw'
+    | 'guess_choose'
+    | 'guess_draw'
+    | 'chain_write'
+    | 'chain_draw'
+    | 'chain_show'
+    | 'chain_vote'
     | 'art_vote'
     | 'title_write'
     | 'title_vote'
@@ -53,6 +59,8 @@ export interface QuestionView {
   image?: string
   drawing?: string
   drawings?: Record<string, string>
+  guessArtist?: boolean
+  chainSteps?: ChainEntry[]
   captions?: Record<string, string>
   finalRole?: 'finalist' | 'spectator'
   maxBet?: number
@@ -81,10 +89,17 @@ export interface QuestionView {
   }
 }
 
+export type ChainEntry = {
+  author: string
+  kind: 'phrase' | 'drawing' | 'description'
+  value: string
+}
+
 export interface Round {
   duration: number
+  skipReveal?: boolean
   next(): boolean
-  answer(id: string, choice: string): void
+  answer(id: string, choice: string): void | 'screen'
   complete(): boolean
   reveal(): void
   view(id?: string): QuestionView
