@@ -23,7 +23,7 @@ let testPlayer = 0
 const testGames: [string, string][] = [
   ['sputtanamento', 'Sputtanamento'], ['botta_risposta', 'Botta e risposta'],
   ['galleria_orrori', 'Galleria degli orrori'], ['fabbrica_meme', 'Fabbrica del meme'],
-  ['preferiresti', 'Preferiresti'], ['infame', 'L’Infame tra Noi'], ['finale', 'La Ghigliottina'],
+  ['bunny_hops', 'Bunny Hops'], ['preferiresti', 'Preferiresti'], ['infame', 'L’Infame tra Noi'], ['finale', 'La Ghigliottina'],
 ]
 
 function renderTest() {
@@ -35,7 +35,7 @@ function renderTest() {
 }
 
 document.body.className = host ? 'host' : 'phone'
-document.title = host ? 'SocialGame · Host' : 'SocialGame · Gioca'
+document.title = host ? 'ZeroChiacchiere · Host' : 'ZeroChiacchiere · Gioca'
 function notice(message: string) {
   toast.textContent = message
   clearTimeout(noticeTimer)
@@ -140,7 +140,7 @@ function connect() {
     const resetScroll = state?.phase !== msg.phase || state?.question?.id !== msg.question?.id
     if (resetScroll && state?.question?.id !== msg.question?.id) strokes = []
     // Un altro voto non deve sostituire i pulsanti sotto il dito del giocatore.
-    const keepChoices = !host && !resetScroll && state?.question?.canAnswer && msg.question?.canAnswer
+    const keepChoices = msg.question?.kind !== 'bunny' && !host && !resetScroll && state?.question?.canAnswer && msg.question?.canAnswer
     state = msg
     offset = state.now - Date.now()
     const keepForm =
@@ -368,7 +368,7 @@ document.addEventListener('click', async (event) => {
     case 'mac':
       if (
         value === 'stop' &&
-        !confirm('Disattivare la rete SocialGame? I telefoni collegati verranno disconnessi.')
+        !confirm('Disattivare la rete ZeroChiacchiere? I telefoni collegati verranno disconnessi.')
       )
         break
       if (

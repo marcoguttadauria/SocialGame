@@ -115,10 +115,10 @@ const stop = `/usr/bin/defaults write /Library/Preferences/SystemConfiguration/c
 async function authorize(command: string, stopping = false) {
   const prompt =
     command === remove
-      ? 'SocialGame vuole rimuovere la rete virtuale SocialGame LAN.'
+      ? 'ZeroChiacchiere vuole rimuovere la rete virtuale SocialGame LAN.'
       : stopping
-        ? 'SocialGame vuole disattivare la condivisione Internet della partita.'
-        : 'SocialGame vuole configurare la rete virtuale SocialGame LAN per giocare offline.'
+        ? 'ZeroChiacchiere vuole disattivare la condivisione Internet della partita.'
+        : 'ZeroChiacchiere vuole configurare la rete virtuale SocialGame LAN per giocare offline.'
   const script =
     'do shell script ' +
     JSON.stringify(command) +

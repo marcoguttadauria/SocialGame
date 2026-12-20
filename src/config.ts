@@ -2,6 +2,7 @@ import { randomInt, randomUUID } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import defaults from '../config.default.json' with { type: 'json' }
 import deck from '../deck.json' with { type: 'json' }
+import bunnyCards from '../bunny-decks.json' with { type: 'json' }
 
 export type Config = typeof defaults
 export const reactions = ['booo', 'scoreggia', 'applauso_sarcastico', 'clown']
@@ -33,8 +34,12 @@ export function validate(cfg: Config) {
         'preferiresti',
         'infame',
         'finale',
+        'bunny_hops',
       ].includes(id),
     ) ||
+    !games.bunny_hops ||
+    ![games.bunny_hops.turnTimeSec, games.bunny_hops.prepareTimeSec].every((n) => Number.isFinite(n) && n > 0) ||
+    ![games.bunny_hops.winPoints, games.bunny_hops.losePoints, games.bunny_hops.tiePoints].every((n) => Number.isFinite(n) && n >= 0) ||
     !finale ||
     ![finale.pointMultiplier, finale.betTimeSec, finale.answerTimeSec].every(
       (n) => Number.isFinite(n) && n > 0,
@@ -237,12 +242,16 @@ export function loadConfig(file = 'config.json', reset = false): Config {
       ])
   )
     migrated.match.roundOrder = defaults.match.roundOrder
+  if (!saved.games?.bunny_hops && JSON.stringify(saved.match.roundOrder) === JSON.stringify([
+    'sputtanamento', 'botta_risposta', 'galleria_orrori', 'fabbrica_meme', 'preferiresti', 'infame', 'finale',
+  ])) migrated.match.roundOrder = defaults.match.roundOrder
   migrated.meta = { ...defaults.meta, ...saved.meta }
   return validate(migrated)
 }
 
 const nonempty = (s: string) => typeof s === 'string' && s.trim().length > 0
 if (
+  !Object.values(bunnyCards).every((cards) => cards.length >= 2 && cards.every(nonempty)) ||
   !deck.preferiresti.length ||
   !deck.preferiresti.every((card) => nonempty(card.a) && nonempty(card.b)) ||
   !deck.fabbrica_meme_images.length ||
@@ -294,6 +303,7 @@ export function createDeck(randomness = liveRandomness) {
   let images: string[] = []
   return {
     randomness,
+    bunnyCards,
     addPhoto: (photo: string) => {
       photos.push(photo)
       images = []

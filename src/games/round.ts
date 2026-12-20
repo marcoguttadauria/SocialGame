@@ -23,6 +23,7 @@ export interface Outcome {
 export interface QuestionView {
   id: string
   kind:
+    | 'bunny'
     | 'final_bet'
     | 'final_quiz'
     | 'infame'

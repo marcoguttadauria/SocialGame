@@ -49,8 +49,8 @@ function login(message = '', status = 200) {
   return new Response(
     `<!doctype html><html lang="it"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SocialGame · Crea partita</title><link rel="stylesheet" href="/app.css">
-<body class="host"><main class="panel"><h1>SocialGame</h1>
+<title>ZeroChiacchiere · Crea partita</title><link rel="stylesheet" href="/app.css">
+<body class="host"><main class="panel"><h1>ZeroChiacchiere</h1>
 <form action="/host" method="post"><label for="password">Password host</label>
 <input id="password" name="password" type="password" autocomplete="current-password" maxlength="48" required>
 <button class="primary">Crea partita</button></form>

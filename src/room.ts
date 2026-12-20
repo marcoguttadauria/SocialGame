@@ -1,3 +1,4 @@
+import { bunnyHops } from './games/bunny_hops.ts'
 import { finale } from './games/finale.ts'
 import { infame } from './games/infame.ts'
 import { preferiresti } from './games/preferiresti.ts'
@@ -10,6 +11,7 @@ import { sputtanamento } from './games/sputtanamento.ts'
 
 const games: Record<string, Game> = {
   sputtanamento,
+  bunny_hops: bunnyHops,
   finale,
   infame,
   preferiresti,
@@ -272,6 +274,7 @@ export class Room {
       preferRules: games.preferiresti,
       infameRules: games.infame,
       finaleRules: games.finale,
+      bunnyRules: games.bunny_hops,
       allowPhotos: this.cfg.meta.allowCustomLobbyPhotos,
       photoCount: this.photoCount,
       scoring: this.cfg.globalScoring,

@@ -26,7 +26,7 @@ function showMacSetup(dialog: HTMLDialogElement, s: State) {
   if (address || mac.sharingOurs) {
     status.textContent = address
       ? 'Hotspot Wi-Fi rilevato su ' + address + '. Controlla che il telefono veda la rete.'
-      : 'Condivisione Internet di SocialGame attiva.'
+      : 'Condivisione Internet di ZeroChiacchiere attiva.'
     if (mac.sharingOurs && profile === 'ready') button('stop', 'Disattiva rete', 'primary')
     button('settings', 'Apri Condivisione')
   } else if (profile === 'missing' || profile === 'disabled') {

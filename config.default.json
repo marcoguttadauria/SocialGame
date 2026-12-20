@@ -12,6 +12,7 @@
       "galleria_orrori",
       "fabbrica_meme",
       "preferiresti",
+      "bunny_hops",
       "infame",
       "finale"
     ],
@@ -36,7 +37,12 @@
   "crowdReactions": {
     "enabled": true,
     "cooldownSec": 3,
-    "buttons": ["booo", "scoreggia", "applauso_sarcastico", "clown"]
+    "buttons": [
+      "booo",
+      "scoreggia",
+      "applauso_sarcastico",
+      "clown"
+    ]
   },
   "games": {
     "sputtanamento": {
@@ -214,6 +220,13 @@
       "betTimeSec": 30,
       "answerTimeSec": 20,
       "correctPoints": 150
+    },
+    "bunny_hops": {
+      "turnTimeSec": 60,
+      "prepareTimeSec": 10,
+      "winPoints": 300,
+      "losePoints": 125,
+      "tiePoints": 200
     }
   }
 }

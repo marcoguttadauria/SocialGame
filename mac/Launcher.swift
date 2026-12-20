@@ -1,7 +1,7 @@
 import AppKit
 
 // L'app rimane accanto al progetto. Il server è un processo utente, senza privilegi.
-final class SocialGame: NSObject, NSApplicationDelegate {
+final class ZeroChiacchiere: NSObject, NSApplicationDelegate {
     private var server: Process?
     private var item: NSStatusItem!
     private let host = URL(string: "http://127.0.0.1:3000/host")!
@@ -9,12 +9,12 @@ final class SocialGame: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        item.button?.image = NSImage(systemSymbolName: "gamecontroller.fill", accessibilityDescription: "SocialGame")
-        item.button?.toolTip = "SocialGame"
+        item.button?.image = NSImage(systemSymbolName: "gamecontroller.fill", accessibilityDescription: "ZeroChiacchiere")
+        item.button?.toolTip = "ZeroChiacchiere"
         let menu = NSMenu()
-        menu.addItem(withTitle: "Apri SocialGame", action: #selector(openLobby), keyEquivalent: "o").target = self
+        menu.addItem(withTitle: "Apri ZeroChiacchiere", action: #selector(openLobby), keyEquivalent: "o").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Esci da SocialGame", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: "Esci da ZeroChiacchiere", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         item.menu = menu
         checkServer(remaining: 25)
     }
@@ -53,7 +53,7 @@ final class SocialGame: NSObject, NSApplicationDelegate {
         guard ["src/main.ts","dist/app.js","node_modules/ws"].allSatisfy({
             files.fileExists(atPath: folder.appendingPathComponent($0).path)
         }) else {
-            fail("Mantieni SocialGame.app dentro la cartella del progetto con i file di gioco.")
+            fail("Mantieni ZeroChiacchiere.app dentro la cartella del progetto con i file di gioco.")
             return
         }
         let paths = ["/opt/homebrew/bin/node", "/usr/local/bin/node"]
@@ -82,7 +82,7 @@ final class SocialGame: NSObject, NSApplicationDelegate {
         quitting = true
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
-        alert.messageText = "SocialGame non si è avviato"
+        alert.messageText = "ZeroChiacchiere non si è avviato"
         alert.informativeText = message
         alert.runModal()
         NSApp.terminate(nil)
@@ -95,7 +95,7 @@ final class SocialGame: NSObject, NSApplicationDelegate {
 }
 
 let app = NSApplication.shared
-let delegate = SocialGame()
+let delegate = ZeroChiacchiere()
 app.delegate = delegate
 app.setActivationPolicy(.accessory)
 app.run()

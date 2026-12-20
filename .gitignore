@@ -6,6 +6,7 @@ config.json
 
 .socialgame-lan-id
 SocialGame.app/
+ZeroChiacchiere.app/
 
 .cloudflare/
 .dev.vars

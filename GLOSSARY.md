@@ -1,4 +1,4 @@
-# SocialGame
+# ZeroChiacchiere
 
 Un gruppo di amici gioca nella stessa stanza. Tutti guardano lo schermo comune e ciascuno partecipa dal proprio telefono.
 
