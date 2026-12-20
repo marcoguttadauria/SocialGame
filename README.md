@@ -26,12 +26,14 @@ I file statici sono serviti dalla rete Cloudflare. Un Durable Object SQLite per 
 
 Sul Mac già configurato fai doppio clic su **ZeroChiacchiere.app** nella cartella del progetto. L'app avvia il server e apre la lobby nel browser. Dall'icona del controller nella barra dei menu puoi riaprire la lobby o uscire. Lascia l'app accanto ai file di gioco. Se il primo avvio tarda per le richieste di accesso del Mac, completa le autorizzazioni e riapri ZeroChiacchiere.
 
-1. Apri [lo schermo host](http://127.0.0.1:3000/host) sul Mac. Se macOS chiede di accettare connessioni in ingresso, consentile per Node sulla rete locale.
+1. Apri [lo schermo comune](http://127.0.0.1:3000/host) sul Mac. Se macOS chiede di accettare connessioni in ingresso, consentile per Node sulla rete locale. Un clic nella pagina abilita la riproduzione audio.
 2. Collega i telefoni alla rete locale del Mac oppure alla rete Wi-Fi che il Mac crea seguendo le istruzioni qui sotto. Inquadra il QR della partita o digita l’indirizzo mostrato sotto il codice. Ogni giocatore sceglie un nome diverso.
-3. Con almeno quattro giocatori connessi premi **Inizia partita**. Un clic nella pagina host abilita la riproduzione audio nel browser.
-4. Al podio premi **Torna in lobby** per rigiocare con gli stessi partecipanti. Per fermare il server avviato dall'app scegli **Esci da ZeroChiacchiere** nella barra dei menu.
+3. Il primo giocatore che entra in lobby diventa l’host. Dal suo controller apre **Impostazioni partita**, sceglie quanti round giocare, il minigioco di ogni round e i tempi delle relative fasi. Può includere lo stesso minigioco più volte. Dopo aver salvato, preme **Inizia partita** quando ci sono almeno quattro giocatori connessi.
+4. Al podio l’host preme **Torna in lobby** per rigiocare con i partecipanti e le impostazioni della partita precedente. Per fermare il server avviato dall'app scegli **Esci da ZeroChiacchiere** nella barra dei menu.
 
-Il server tiene in memoria una sola stanza. Se lo riavvii, la partita termina e tutti devono rientrare. Usa una rete locale fidata, senza esporre la porta a Internet. I comandi dell’host sono disponibili solo sul Mac tramite l’indirizzo locale indicato sopra.
+Il ruolo di host passa al primo giocatore ancora connesso quando l’host lascia la lobby o quando scade il suo tempo di riconnessione. Le stesse opzioni di partita sono disponibili su Cloudflare.
+
+Il server tiene in memoria una sola stanza. Se lo riavvii, la partita termina e tutti devono rientrare. Usa una rete locale fidata, senza esporre la porta a Internet.
 
 Se il Mac ha più interfacce di rete, puoi indicare l’IPv4 del Wi-Fi tramite `LAN_IP`. Per esempio, con `LAN_IP=192.168.1.9 PORT=3001 npm start` l’host si apre su `http://127.0.0.1:3001/host`. Se il QR non funziona, verifica l’indirizzo, il firewall e che il router consenta ai dispositivi di comunicare fra loro. Per provare tutto sul Mac apri [il controller](http://127.0.0.1:3000/play) in quattro profili browser separati. Schede dello stesso profilo condividono l’identità.
 
@@ -109,7 +111,7 @@ I finalisti rispondono allo stesso quiz: una risposta corretta assegna 300 punti
 
 ## Configurazione e contenuti
 
-- Al primo avvio il server crea `config.json` da [config.default.json](./config.default.json). Modifica la copia locale a server fermo. In lobby, **Impostazioni → Ripristina impostazioni** sovrascrive la copia e ricarica i valori iniziali immediatamente.
+- Al primo avvio il server crea `config.json` da [config.default.json](./config.default.json). Modifica la copia locale a server fermo. Nella lobby vuota, **Impostazioni → Ripristina impostazioni** sullo schermo comune sovrascrive la copia e ricarica i valori iniziali. Dal controller, **Usa i valori iniziali** ripropone le impostazioni della stanza per la prossima partita.
 - [deck.json](./deck.json) contiene 12 quiz, 12 sondaggi e i dilemmi di Preferiresti. Il server pesca senza ripetizioni fino a esaurimento di ciascun mazzo, anche fra rivincite. Ogni quiz ha quattro opzioni e un indice corretto da 0 a 3.
 - I giochi attivi in `match.roundOrder` sono `sputtanamento`, `botta_risposta`, `galleria_orrori`, `fabbrica_meme`, `preferiresti`, `bunny_hops`, `infame` e `finale`. Gli altri minigiochi, i prompt personalizzati e il negozio restano fuori da questa versione.
 

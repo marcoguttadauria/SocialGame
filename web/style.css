@@ -450,6 +450,113 @@ dialog small {
   color: var(--dim);
   margin: 24px 0 16px;
 }
+.round-plan summary,
+.round-settings summary {
+  color: var(--violet);
+  cursor: pointer;
+}
+.round-plan ol {
+  margin: 8px 0 0;
+  padding-inline-start: 1.6em;
+}
+.match-lobby {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+  padding-block: 16px;
+  border-block: 1px solid var(--border);
+}
+.phone .match-lobby p {
+  margin: 0;
+}
+dialog.match-settings {
+  width: min(600px, 94vw);
+  max-height: 90dvh;
+  padding: clamp(16px, 4vw, 28px);
+}
+dialog.match-settings[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+#match-settings-form {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  min-height: 0;
+  gap: 12px;
+}
+.match-settings label {
+  margin: 0;
+}
+.match-settings-top,
+.round-timers {
+  display: grid;
+  gap: 8px 12px;
+}
+.match-settings-top {
+  grid-template-columns: minmax(0, 1fr) 92px;
+  align-items: center;
+}
+.match-settings select,
+.match-settings input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--cream);
+  font: inherit;
+}
+#round-settings-list {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+}
+.round-settings {
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.round-settings legend {
+  padding-inline: 5px;
+  font-weight: 750;
+}
+.round-settings details,
+.round-timers {
+  margin-top: 10px;
+}
+.time-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px;
+  align-items: center;
+  gap: 12px;
+}
+.time-field span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.phone .match-settings-error {
+  color: #ffad95;
+  margin: 0;
+}
+.match-settings-error:empty {
+  display: none;
+}
+.match-settings-actions {
+  display: grid;
+  gap: 8px;
+}
+.phone .match-settings-actions .primary {
+  margin: 0;
+}
 #toast:not(:empty) {
   position: fixed;
   bottom: 20px;

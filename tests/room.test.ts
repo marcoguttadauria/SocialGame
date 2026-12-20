@@ -227,3 +227,73 @@ test('la disconnessione esclude il giocatore dal conteggio e la riconnessione co
   r.disconnect(d.id, 6)
   assert.equal(r.phase, 'PHASE_PLAY')
 })
+
+test('l’host configura i minigiochi e i tempi di ogni round prima di avviare la partita', () => {
+  const room = lobby()
+  room.cfg.games.sputtanamento.questionsCount = 1
+  const [host, guest] = room.active
+  const settings = { type: 'match_settings', settings: {
+    rounds: [
+      { game: 'sputtanamento', seconds: { answerTimeSec: 8 } },
+      { game: 'finale', seconds: { betTimeSec: 6, answerTimeSec: 9 } },
+      { game: 'sputtanamento', seconds: { answerTimeSec: 12 } },
+    ],
+    revealSec: 2,
+  } } as const
+  assert.throws(() => room.manage(guest.id, settings, 0), /Solo l’host/)
+  assert.throws(() => room.manage(guest.id, { type: 'start' }, 0), /Solo l’host/)
+  assert.throws(() => room.manage(host.id, { type: 'match_settings', settings: { rounds: [] } }, 0))
+  room.manage(host.id, settings, 0)
+  assert.throws(() => room.manage(host.id, {
+    ...settings,
+    settings: { ...settings.settings, rounds: [{ game: 'sputtanamento', seconds: { answerTimeSec: 0 } }] },
+  }, 0))
+  assert.deepEqual(room.view(guest.id).roundTitles, ['Sputtanamento', 'La Ghigliottina', 'Sputtanamento'])
+  assert.equal(room.view(guest.id).lobbySettings, undefined)
+  room.manage(host.id, { type: 'start' }, 0)
+  assert.throws(() => room.manage(host.id, settings, 0), /solo in lobby/)
+  readyAll(room)
+  assert.equal(room.deadline, 18000)
+  room.tick(18000)
+  assert.equal(room.deadline, 20000)
+  room.tick(20000)
+  room.tick(22000)
+  assert.equal(room.view().title, 'La Ghigliottina')
+  readyAll(room, 23000)
+  assert.equal(room.deadline, 29000)
+  room.tick(29000)
+  room.tick(31000)
+  assert.equal(room.deadline, 40000)
+  room.tick(40000)
+  room.tick(42000)
+  room.tick(44000)
+  assert.equal(room.view().roundNumber, 3)
+  readyAll(room, 45000)
+  assert.equal(room.deadline, 57000)
+  room.tick(57000)
+  room.tick(59000)
+  room.tick(61000)
+  assert.equal(room.phase, 'GAME_OVER')
+  room.manage(host.id, { type: 'replay' }, 62000)
+  assert.equal(room.view(host.id).lobbySettings?.current.rounds.length, 3)
+  assert.equal(room.cfg.games.sputtanamento.answerTimeSec, 20)
+})
+
+test('l’host mantiene il ruolo al rientro e lo passa al primo giocatore connesso quando lascia o scade', () => {
+  const room = lobby()
+  const [first, second, third, fourth] = room.active
+  assert.equal(room.view(first.id).isHost, true)
+  room.disconnect(first.id, 0)
+  assert.equal(room.view(second.id).isHost, false)
+  room.resume(first.token, 1)
+  assert.equal(room.view(first.id).isHost, true)
+  room.disconnect(second.id, 2)
+  room.leave(first.id)
+  assert.equal(room.view(third.id).isHost, true)
+  room.resume(second.token, 3)
+  assert.equal(room.view(second.id).isHost, false)
+  room.disconnect(second.id, 4)
+  room.disconnect(third.id, 4)
+  room.tick(90004)
+  assert.equal(room.view(fourth.id).isHost, true)
+})

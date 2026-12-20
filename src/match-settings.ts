@@ -1,0 +1,81 @@
+import type { Config } from './config.ts'
+
+const timerLabels: { [K in keyof Config['games']]: Partial<Record<keyof Config['games'][K], string>> } =
+  {
+    sputtanamento: { answerTimeSec: 'Risposta' },
+    botta_risposta: { writeTimeSec: 'Scrittura', voteTimeSec: 'Voto' },
+    galleria_orrori: {
+      drawTimeSec: 'Disegno',
+      fakeTitleWriteTimeSec: 'Titolo falso',
+      voteTimeSec: 'Voto',
+    },
+    fabbrica_meme: { writeTimeSec: 'Didascalia', voteTimeSec: 'Voto' },
+    preferiresti: {
+      standardVoteTimeSec: 'Scelta',
+      caviaVoteTimeSec: 'Voto per la Cavia',
+      debateSpeechPerPlayerSec: 'Arringa per giocatore',
+      debateRevoteTimeSec: 'Voto dopo le arringhe',
+    },
+    bunny_hops: { prepareTimeSec: 'Preparazione', turnTimeSec: 'Turno' },
+    infame: {
+      nightActionTimeSec: 'Azioni notturne',
+      discussionTimeSec: 'Discussione',
+      voteTimeSec: 'Voto',
+      tiebreakerVoteTimeSec: 'Spareggio',
+    },
+    finale: { betTimeSec: 'Puntata', answerTimeSec: 'Risposta' },
+  }
+
+export type GameId = keyof typeof timerLabels
+export type RoundSettings = { game: GameId; seconds: Record<string, number> }
+export type MatchSettings = { rounds: RoundSettings[]; revealSec: number }
+export type GameSettings = {
+  id: GameId
+  title: string
+  timers: { key: string; label: string; seconds: number }[]
+}
+
+export function isGameId(value: unknown): value is GameId {
+  return typeof value === 'string' && Object.hasOwn(timerLabels, value)
+}
+
+export function gameTimers(cfg: Config, game: GameId): GameSettings['timers'] {
+  const rules: Record<string, unknown> = cfg.games[game]
+  return Object.entries(timerLabels[game])
+    .filter(
+      ([key]) => key !== 'fakeTitleWriteTimeSec' || cfg.games.galleria_orrori.variant === 'fake_titles',
+    )
+    .map(([key, label]) => ({ key, label, seconds: rules[key] as number }))
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === 'object' && !Array.isArray(value)
+}
+
+function isDuration(value: unknown): value is number {
+  return typeof value === 'number' && value > 0 && value * 1000 <= Number.MAX_SAFE_INTEGER
+}
+
+export function parseMatchSettings(input: unknown, cfg: Config, maxRounds: number): MatchSettings {
+  if (
+    !isRecord(input) ||
+    !Array.isArray(input.rounds) ||
+    input.rounds.length < 1 ||
+    input.rounds.length > maxRounds
+  )
+    throw new Error(`Scegli da 1 a ${maxRounds} round.`)
+  if (!isDuration(input.revealSec))
+    throw new Error('Inserisci un tempo positivo per risultati e classifiche.')
+  const rounds = input.rounds.map((round: unknown): RoundSettings => {
+    if (!isRecord(round) || !isGameId(round.game) || !isRecord(round.seconds))
+      throw new Error('Minigioco non valido.')
+    const seconds: Record<string, number> = {}
+    for (const { key } of gameTimers(cfg, round.game)) {
+      const duration = round.seconds[key]
+      if (!isDuration(duration)) throw new Error('Inserisci tempi positivi per tutte le fasi dei round.')
+      seconds[key] = duration
+    }
+    return { game: round.game, seconds }
+  })
+  return { rounds, revealSec: input.revealSec }
+}

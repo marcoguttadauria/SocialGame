@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers'
 import defaults from '../config.default.json' with { type: 'json' }
 import { liveRandomness, type GameRandomness } from '../src/config.ts'
-import { Room } from '../src/room.ts'
+import { Room, type HostCommand } from '../src/room.ts'
 import type { Env } from './worker.ts'
 
 type Client = { host: boolean; id?: string; joinUrl?: string }
@@ -13,7 +13,8 @@ type Action =
   | { type: 'photo'; photo: string }
   | { type: 'react'; id: string; button: string }
   | { type: 'leave' | 'disconnect'; id: string }
-  | { type: 'tick' | 'start' | 'replay' | 'reset' }
+  | { type: 'tick' | 'start' | 'replay' | 'reset' | 'reopen_without_host' }
+  | { type: 'manage'; id: string; command: HostCommand }
   | { type: 'test_start'; game: string }
   | { type: 'test_advance' | 'test_end' }
   | { type: 'test_answer'; id: string; question: string; choice: string }
@@ -86,10 +87,12 @@ export class Match extends DurableObject<Env> {
         return this.room.answer(action.id, action.question, action.choice, now)
       case 'replay':
         return this.room.replay()
+      case 'reopen_without_host':
+        return this.room.reopenWithoutHost()
       case 'reset':
-        if (this.room.phase !== 'LOBBY') throw new Error('Ripristino disponibile solo in lobby.')
-        this.room.cfg = defaults
-        return
+        return this.room.resetConfig(defaults)
+      case 'manage':
+        return this.room.manage(action.id, action.command, now)
       case 'join':
         return this.room.join(action.name)
       case 'resume':
@@ -202,11 +205,16 @@ export class Match extends DurableObject<Env> {
           this.run({ type: 'test_ready', id: msg.id }, now)
         else if (msg.type === 'test_answer' && typeof msg.id === 'string' && typeof msg.question === 'string' && typeof msg.choice === 'string')
           this.run({ type: 'test_answer', id: msg.id, question: msg.question, choice: msg.choice }, now)
-        else if (['start', 'replay', 'reset', 'test_advance', 'test_end'].includes(msg.type))
+        else if (msg.type === 'reset') {
+          if (this.room.phase !== 'LOBBY' || this.room.members.length)
+            throw new Error('Ripristino disponibile solo nella lobby vuota.')
+          this.run({ type: 'reset' }, now)
+          this.send(socket, { type: 'notice', message: 'Impostazioni ripristinate.' })
+        } else if (msg.type === 'replay')
+          this.run({ type: 'reopen_without_host' }, now)
+        else if (msg.type === 'test_advance' || msg.type === 'test_end')
           this.run({ type: msg.type } as Action, now)
         else throw new Error('Comando host sconosciuto.')
-        if (msg.type === 'reset')
-          this.send(socket, { type: 'notice', message: 'Impostazioni ripristinate.' })
       } else if (!client.id) {
         const action =
           msg.type === 'join' && typeof msg.name === 'string'
@@ -229,6 +237,14 @@ export class Match extends DurableObject<Env> {
       } else {
         const { id } = client
         switch (msg.type) {
+          case 'start':
+          case 'replay':
+            this.run({ type: 'manage', id, command: { type: msg.type } }, now)
+            break
+          case 'match_settings':
+            this.run({ type: 'manage', id, command: { type: 'match_settings', settings: msg.settings } }, now)
+            this.send(socket, { type: 'settings_saved' })
+            break
           case 'ready':
             this.run({ type: 'ready', id }, now)
             break

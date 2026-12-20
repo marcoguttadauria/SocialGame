@@ -5,7 +5,11 @@ Un gruppo di amici gioca nella stessa stanza. Tutti guardano lo schermo comune e
 ## Linguaggio
 
 **Host**  
-Lo schermo comune su cui il gruppo segue la **partita**, vede gli esiti e sente le reazioni.
+Il primo **giocatore** che entra in lobby. Gestisce i **round** e avvia la **partita**.
+
+**Schermo comune**
+
+Mostra la **partita** al gruppo e riproduce le reazioni.
 
 **Lobby**  
 Lo spazio in cui i **giocatori** si radunano prima di una **partita**.

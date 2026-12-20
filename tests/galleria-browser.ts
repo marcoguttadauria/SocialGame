@@ -5,6 +5,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
+import { startMatch } from './helpers.ts'
 const browser = await chromium.launch()
 try {
   for (const variant of ['duels', 'fake_titles']) {
@@ -34,7 +35,7 @@ try {
         }),
       )
       await host.waitForSelector('.person:nth-child(4)')
-      await host.click('[data-action=start]')
+      await startMatch(phones)
       for (const p of phones) {
         await p.waitForSelector('#drawing')
         const box = await p.locator('#drawing').boundingBox()

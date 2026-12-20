@@ -6,6 +6,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
+import { readyRound, startMatch } from './helpers.ts'
 
 const cfg = structuredClone(defaults)
 cfg.match.roundOrder = ['sputtanamento', 'finale']
@@ -52,7 +53,7 @@ try {
     phones.push(phone)
   }
   await host.waitForSelector('.person:nth-child(7)')
-  await host.click('[data-action=start]')
+  await startMatch(phones)
   for (let question = 1; question <= 2; question++) {
     await host.getByText(`Quiz · ${question} / 2`).waitFor()
     const prompt = (await host.locator('.question h1').textContent())!.trim()
@@ -64,6 +65,7 @@ try {
     }
     await host.waitForSelector('.option.winner')
   }
+  await readyRound(phones)
   await host.waitForSelector('text=Finale · puntate')
   await Promise.all(phones.map((p) => p.waitForSelector('#final-bet-form')))
   for (let i = 0; i < 3; i++) {
@@ -102,7 +104,7 @@ try {
   assert.equal(ranking.length, 7)
   assert.match(ranking[0], /Carlo/)
   await host.screenshot({ path: join(folder, 'podio.png') })
-  await host.click('[data-action=replay]')
+  await phones[0].click('[data-action=replay]')
   await host.waitForSelector('.person:nth-child(7)')
   assert.deepEqual(errors, [])
   console.log(

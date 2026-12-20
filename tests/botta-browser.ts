@@ -5,6 +5,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
+import { startMatch } from './helpers.ts'
 const cfg = structuredClone(defaults)
 cfg.match.roundOrder = ['botta_risposta']
 cfg.match.timers.roundIntroSec = 0.2
@@ -30,7 +31,7 @@ try {
     }),
   )
   await host.waitForSelector('.person:nth-child(4)')
-  await host.click('[data-action=start]')
+  await startMatch(phones)
   for (let c = 0; c < 2; c++) {
     await Promise.all(phones.map((p) => p.waitForSelector('#reply')))
     for (const [i, p] of phones.entries()) {

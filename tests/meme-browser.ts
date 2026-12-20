@@ -5,6 +5,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
+import { startMatch } from './helpers.ts'
 const cfg = structuredClone(defaults)
 cfg.match.roundOrder = ['fabbrica_meme']
 cfg.match.timers.roundIntroSec = 0.2
@@ -41,7 +42,7 @@ try {
   )
   await phones[0].setInputFiles('#photo', { name: 'foto.png', mimeType: 'image/png', buffer: png })
   await phones[0].getByText('1 / 16 foto caricate').waitFor()
-  await host.click('[data-action=start]')
+  await startMatch(phones)
   await Promise.all(phones.map((p) => p.waitForSelector('#meme-form')))
   assert.ok(await phones[0].locator('.meme-image').count())
   for (const [i, p] of phones.entries()) {

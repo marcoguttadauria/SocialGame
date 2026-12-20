@@ -174,17 +174,14 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
                 selected = msg.ip || undefined
                 updateInvite()
                 break
-              case 'start':
-                if (configuring) throw new Error('Attendi il completamento della configurazione.')
-                room.start(now)
+              case 'reset':
+                if (room.phase !== 'LOBBY' || room.members.length)
+                  throw new Error('Ripristino disponibile solo nella lobby vuota.')
+                room.resetConfig(loadConfig(configFile, true))
+                send(ws, { type: 'notice', message: 'Impostazioni ripristinate.' })
                 break
               case 'replay':
-                room.replay()
-                break
-              case 'reset':
-                if (room.phase !== 'LOBBY') throw new Error('Ripristino disponibile solo in lobby.')
-                room.cfg = loadConfig(configFile, true)
-                send(ws, { type: 'notice', message: 'Impostazioni ripristinate.' })
+                room.reopenWithoutHost()
                 break
               default:
                 throw new Error('Comando host sconosciuto.')
@@ -203,6 +200,17 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
             } else throw new Error('Entra nella lobby.')
           } else {
             switch (msg.type) {
+              case 'start':
+                if (configuring) throw new Error('Attendi il completamento della configurazione.')
+                room.manage(client.id, { type: 'start' }, now)
+                break
+              case 'replay':
+                room.manage(client.id, { type: 'replay' }, now)
+                break
+              case 'match_settings':
+                room.manage(client.id, { type: 'match_settings', settings: msg.settings }, now)
+                send(ws, { type: 'settings_saved' })
+                break
               case 'photo':
                 room.addPhoto(msg.photo)
                 send(ws, { type: 'notice', message: 'Foto aggiunta!' })

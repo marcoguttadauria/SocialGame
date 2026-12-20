@@ -10,7 +10,7 @@ export interface Env {
 }
 
 const inviteFormat = /^([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})\.(\d{13})\.([a-zA-Z0-9_-]{43})$/
-export const lifetime = 12 * 60 * 60 * 1000
+const lifetime = 12 * 60 * 60 * 1000
 const passwordFormat = /^[a-f0-9]{48}$/
 const headers = {
   'Cache-Control': 'no-store',

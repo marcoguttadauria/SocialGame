@@ -8,6 +8,7 @@ import { WebSocket } from 'ws'
 import { once } from 'node:events'
 import defaults from '../config.default.json' with { type: 'json' }
 import assert from 'node:assert/strict'
+import { readyRound } from './helpers.ts'
 
 const folder = mkdtempSync(join(tmpdir(), 'socialgame-'))
 const cfg = structuredClone(defaults)
@@ -48,7 +49,7 @@ try {
   await host.evaluate(() => document.fonts.ready)
   console.log('Schermate:', folder)
   await host.screenshot({ path: join(folder, 'lobby.png') })
-  assert.equal(await host.locator('.primary').isEnabled(), false)
+  assert.equal(await host.locator('[data-action=start]').count(), 0)
   await host.click('[data-action=network]')
   await host.waitForSelector('#wifi-form')
   await host.waitForSelector('[data-value=prepare]')
@@ -80,28 +81,48 @@ try {
   await host.click('[data-action=close]')
   await host.waitForSelector('#codes', { state: 'detached' })
   assert.ok(!outbound.join('').includes(testPassword))
-  const phones = await Promise.all(
-    ['Gio', 'Ali', 'Luca', 'Bea'].map(async (name) => {
-      const phone = await browser.newPage({
-        viewport: { width: 375, height: 812 },
-        isMobile: true,
-        hasTouch: true,
-      })
-      phone.on('pageerror', (e) => errors.push(e.message))
-      phone.setDefaultTimeout(5000)
-      await phone.goto(server.joinUrl)
-      await phone.fill('#name', name)
-      if (name === 'Gio') await phone.screenshot({ path: join(folder, 'phone.png') })
-      await phone.click('form .primary')
-      await phone.waitForSelector('.waiting')
-      return phone
-    }),
-  )
+  async function joinPhone(name: string) {
+    const phone = await browser.newPage({
+      viewport: { width: 375, height: 812 },
+      isMobile: true,
+      hasTouch: true,
+    })
+    phone.on('pageerror', (e) => errors.push(e.message))
+    phone.setDefaultTimeout(5000)
+    await phone.goto(server.joinUrl)
+    await phone.fill('#name', name)
+    if (name === 'Gio') await phone.screenshot({ path: join(folder, 'phone.png') })
+    await phone.click('form .primary')
+    await phone.waitForSelector('.waiting')
+    return phone
+  }
+  const captain = await joinPhone('Gio')
+  assert.equal(await captain.locator('[data-action=start]').isDisabled(), true)
+  await captain.click('[data-action=match-settings]')
+  await captain.selectOption('#round-count', '2')
+  await captain.selectOption('#round-game-1', 'botta_risposta')
+  await captain.locator('.round-settings').nth(1).locator('summary').click()
+  await captain.locator('input[name=time-1-writeTimeSec]').fill('43')
+  const others = await Promise.all(['Ali', 'Luca', 'Bea'].map(joinPhone))
+  const phones = [captain, ...others]
+  assert.equal(await captain.inputValue('input[name=time-1-writeTimeSec]'), '43')
+  await captain.screenshot({ path: join(folder, 'impostazioni.png') })
+  await captain.click('#match-settings-form .primary')
+  await host.getByText('2 round in programma').waitFor()
+  await others[0].getByText('2 round in programma').waitFor()
+  assert.equal(await others[0].locator('[data-action=match-settings]').count(), 0)
+  await captain.click('[data-action=match-settings]')
+  await captain.selectOption('#round-count', '1')
+  await captain.locator('.round-settings summary').click()
+  await captain.locator('input[name=time-0-answerTimeSec]').fill('14')
+  await captain.click('#match-settings-form .primary')
+  await host.getByText('14 s a domanda').waitFor()
   await host.waitForSelector('.person:nth-child(4)')
   await host.screenshot({ path: join(folder, 'ready.png') })
   await phones[0].click('.reactions button')
   await host.waitForSelector('#effects span')
-  await host.click('[data-action=start]')
+  await captain.click('[data-action=start]')
+  await readyRound(phones)
   for (let i = 1; i <= 6; i++) {
     await host.getByText(new RegExp('· ' + i + ' / 6')).waitFor()
     if (i === 1) {
@@ -126,16 +147,22 @@ try {
   await host.waitForSelector('.ranking')
   await host.waitForSelector('.podium')
   await host.screenshot({ path: join(folder, 'podium.png') })
-  await host.click('[data-action=replay]')
+  await captain.click('[data-action=replay]')
   await host.waitForSelector('.person:nth-child(4)')
-  assert.equal(await host.locator('.primary').isEnabled(), true)
+  assert.equal(await captain.locator('[data-action=start]').isEnabled(), true)
+  await captain.click('[data-action=leave]')
+  await captain.waitForSelector('#name')
+  assert.ok(await Promise.any(others.map(async (phone) => {
+    const start = phone.locator('[data-action=start]')
+    await start.waitFor({ timeout: 1000 })
+    return start.isDisabled()
+  })))
+  await Promise.all(others.map((phone) => phone.click('[data-action=leave]')))
+  await host.waitForSelector('.lobby .empty')
   host.on('dialog', (popup) => popup.accept())
   await host.click('[data-action=settings]')
   await host.click('[data-action=reset]')
   await host.getByText('20 s a domanda').waitFor()
-  await phones[0].click('[data-action=leave]')
-  await host.waitForSelector('.primary:disabled')
-  await phones[0].waitForSelector('#name')
   assert.deepEqual(errors, [])
   console.log('OK · lobby, reazione, 6 domande, rientro, parità, podio, rivincita, reset e uscita')
 } finally {

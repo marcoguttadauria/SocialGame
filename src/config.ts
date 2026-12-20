@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import defaults from '../config.default.json' with { type: 'json' }
 import deck from '../deck.json' with { type: 'json' }
 import bunnyCards from '../bunny-decks.json' with { type: 'json' }
+import { isGameId } from './match-settings.ts'
 
 export type Config = typeof defaults
 export const reactions = ['booo', 'scoreggia', 'applauso_sarcastico', 'clown']
@@ -25,18 +26,7 @@ export function validate(cfg: Config) {
     match.maxPlayers < match.minPlayers ||
     !Array.isArray(match.roundOrder) ||
     !match.roundOrder.length ||
-    !match.roundOrder.every((id) =>
-      [
-        'sputtanamento',
-        'botta_risposta',
-        'galleria_orrori',
-        'fabbrica_meme',
-        'preferiresti',
-        'infame',
-        'finale',
-        'bunny_hops',
-      ].includes(id),
-    ) ||
+    !match.roundOrder.every(isGameId) ||
     !games.bunny_hops ||
     ![games.bunny_hops.turnTimeSec, games.bunny_hops.prepareTimeSec].every((n) => Number.isFinite(n) && n > 0) ||
     ![games.bunny_hops.winPoints, games.bunny_hops.losePoints, games.bunny_hops.tiePoints].every((n) => Number.isFinite(n) && n >= 0) ||

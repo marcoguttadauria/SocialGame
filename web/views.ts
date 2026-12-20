@@ -2,6 +2,7 @@ import type { MacStatus } from '../src/macos.ts'
 import { avatar, icon } from './icons.ts'
 import type { Snapshot } from '../src/room.ts'
 import type { Network } from '../src/network.ts'
+import type { GameSettings, RoundSettings } from '../src/match-settings.ts'
 
 export type State = Snapshot & {
   cloud?: boolean
@@ -64,13 +65,26 @@ function roster(s: State) {
   return `<div class="roster ${s.players.length > 9 ? 'crowded' : ''}">${s.players
     .map(
       (p) =>
-        `<div class="person ${p.online ? '' : 'absent'}">${avatar(p.avatar)}<span>${esc(p.name)}${p.id === s.me ? ' (tu)' : ''}${p.online ? '' : ' · offline'}</span></div>`,
+        `<div class="person ${p.online ? '' : 'absent'}">${avatar(p.avatar)}<span>${esc(p.name)}${p.id === s.me ? ' (tu)' : ''}${p.id === s.hostId ? ' · Host' : ''}${p.online ? '' : ' · offline'}</span></div>`,
     )
     .join('')}</div>`
 }
 
+function roundPlan(s: State) {
+  return `<details class="round-plan"><summary>${s.roundTitles.length} round in programma</summary>
+    <ol>${s.roundTitles.map((title) => `<li>${esc(title)}</li>`).join('')}</ol></details>`
+}
+
+function lobbyStatus(s: State) {
+  if (s.active < s.min) return `Minimo <strong>${s.min} giocatori</strong> per iniziare.`
+  if (s.isHost) return 'Tutti i round sono pronti.'
+  const host = s.players.find((player) => player.id === s.hostId)
+  return host?.online
+    ? `In attesa che ${esc(host.name)} avvii la partita.`
+    : 'In attesa che l’host si riconnetta.'
+}
+
 function lobby(s: State) {
-  const missing = s.min - s.active
   const url = new URL(s.joinUrl)
   const canInvite = s.cloud || s.networks.length > 0
   const qrQuery = s.cloud ? url.search : '?ip=' + url.hostname
@@ -87,10 +101,7 @@ function lobby(s: State) {
     <section class="players panel">
       <div class="row"><h2>${icon('people')} Giocatori</h2><b class="count">${s.active} <em>/ ${s.max}</em></b></div>
       ${s.players.length ? roster(s) : `<div class="empty"><div>${[0, 1, 2, 3].map((i) => avatar(i, true)).join('')}</div>In attesa dei giocatori…</div>`}
-      <div class="bottom">
-        <span>${missing > 0 ? `Minimo <strong>${s.min} giocatori</strong> per iniziare` : 'Ci siamo, si parte!'}</span>
-        <button class="primary" data-action="start" ${missing > 0 ? 'disabled' : ''}>Inizia partita ${icon('arrow')}</button>
-      </div>
+      <div class="bottom"><span>${lobbyStatus(s)}</span>${roundPlan(s)}</div>
       ${s.players.length === 0 ? `<div class="note"><p>Vuoi provare i giochi da solo?</p><button class="secondary" data-action="test_start" data-value="sputtanamento">Apri modalità test</button></div>` : ''}
     </section>
   </div>`
@@ -143,8 +154,46 @@ export function settings(s: State) {
     <p>Bonus velocità <b>${signed(s.scoring.speedBonusPoints)}</b></p>
     <p>Voto per un eletto <b>${signed(s.rules.pollMajorityMatchPoints)}</b></p>
     <p>Nessuna risposta <b>${signed(s.scoring.afkPenaltyPoints)}</b></p>
-    <small>Il ripristino sovrascrive config.json con i valori iniziali ed è disponibile solo nella lobby.</small>
-    <button class="secondary" data-action="reset" ${s.phase !== 'LOBBY' ? 'disabled' : ''}>Ripristina impostazioni</button>`
+    <small>${s.cloud ? 'Il ripristino è disponibile nella lobby vuota.' : 'Il ripristino sovrascrive config.json con i valori iniziali ed è disponibile nella lobby vuota.'}</small>
+    <button class="secondary" data-action="reset" ${s.phase !== 'LOBBY' || s.players.length ? 'disabled' : ''}>Ripristina impostazioni</button>`
+}
+
+export function roundTimers(game: GameSettings, index: number, durations?: RoundSettings['seconds']) {
+  return game.timers.map(({ key, label, seconds }) => `<label class="time-field">${esc(label)}
+    <span><input type="number" name="time-${index}-${key}" value="${durations?.[key] ?? seconds}" min="0" step="any" required> s</span>
+  </label>`).join('')
+}
+
+export function roundFields(catalog: GameSettings[], round: RoundSettings, index: number) {
+  const game = catalog.find(({ id }) => id === round.game)!
+  return `<fieldset class="round-settings" data-round="${index}">
+    <legend>Round ${index + 1}</legend>
+    <label for="round-game-${index}">Minigioco</label>
+    <select name="game" id="round-game-${index}">${catalog.map(({ id, title }) =>
+      `<option value="${id}" ${id === game.id ? 'selected' : ''}>${esc(title)}</option>`).join('')}</select>
+    <details><summary>Tempi delle fasi</summary><div class="round-timers">${roundTimers(game, index, round.seconds)}</div></details>
+  </fieldset>`
+}
+
+export function matchSettings(s: State, reset = false) {
+  const { current, defaults, catalog, maxRounds } = s.lobbySettings!
+  const { rounds, revealSec } = reset ? defaults : current
+  return `<div class="row"><h2>Impostazioni partita</h2><button data-action="close" title="Chiudi">${icon('close')}</button></div>
+    <form id="match-settings-form">
+      <div class="match-settings-top">
+        <label for="round-count">Numero di round</label>
+        <select id="round-count">${Array.from({ length: maxRounds }, (_, i) =>
+          `<option ${i + 1 === rounds.length ? 'selected' : ''}>${i + 1}</option>`).join('')}</select>
+        <label for="reveal-sec">Risultati e classifiche (s)</label>
+        <input id="reveal-sec" name="revealSec" type="number" value="${revealSec}" min="0" step="any" required>
+      </div>
+      <div id="round-settings-list">${rounds.map((round, index) => roundFields(catalog, round, index)).join('')}</div>
+      <p class="match-settings-error" role="alert"></p>
+      <div class="match-settings-actions">
+        <button type="button" class="secondary" data-action="match-defaults">Usa i valori iniziali</button>
+        <button class="primary">Salva impostazioni</button>
+      </div>
+    </form>`
 }
 
 export function join(s: State) {
@@ -300,7 +349,7 @@ function question(s: State, host: boolean) {
   </div>`
 }
 
-function scoreboard(s: State, host: boolean) {
+function scoreboard(s: State, sharedScreen: boolean) {
   const final = s.phase === 'GAME_OVER'
   const sorted = [...s.players].sort((a, b) => b.points - a.points)
   const rank = (p: Player) => sorted.findIndex((m) => m.points === p.points) + 1
@@ -315,7 +364,7 @@ function scoreboard(s: State, host: boolean) {
       <strong>${p.points}</strong></div>`,
       )
       .join('')}</div>
-    ${final && host ? `<button class="primary" data-action="replay">Torna in lobby ${icon('arrow')}</button>` : ''}
+    ${final && (s.isHost || (sharedScreen && !s.hostId)) ? `<button class="primary" data-action="replay">Torna in lobby ${icon('arrow')}</button>` : ''}
   </section>`
 }
 
@@ -326,11 +375,16 @@ export function page(s: State, host: boolean) {
   let content = ''
   if (s.phase === 'LOBBY') {
     content = `<section class="panel waiting">${avatar(me!.avatar)}<h2>Ci sei, ${esc(me!.name)}!</h2>
-      <p>Aspetta che l’host avvii la partita.</p><div class="row">Giocatori <b>${s.active} / ${s.max}</b></div>
-      ${roster(s)}${s.allowPhotos ? `<label class="photo-upload">Aggiungi una foto per i meme <input id="photo" type="file" accept="image/*"></label><small>${s.photoCount} / 16 foto caricate</small>` : ''}<button class="text" data-action="leave">Esci dalla lobby</button></section>`
+      ${s.isHost ? '<p>Sei l’host della partita.</p>' : ''}
+      <div class="row">Giocatori <b>${s.active} / ${s.max}</b></div>
+      ${roster(s)}
+      <div class="match-lobby">${roundPlan(s)}<p>${lobbyStatus(s)}</p>
+      ${s.isHost ? `<button class="secondary" data-action="match-settings">Impostazioni partita</button>
+        <button class="primary" data-action="start" ${s.active < s.min ? 'disabled' : ''}>Inizia partita ${icon('arrow')}</button>` : ''}</div>
+      ${s.allowPhotos ? `<label class="photo-upload">Aggiungi una foto per i meme <input id="photo" type="file" accept="image/*"></label><small>${s.photoCount} / 16 foto caricate</small>` : ''}<button class="text" data-action="leave">Esci dalla lobby</button></section>`
   } else if (s.phase === 'ROUND_INTRO') {
     content = `<section class="intro">${banner(s)}<div class="panel">
-      <h2>Come si gioca</h2>
+      <div class="row"><h2>Come si gioca</h2><span>Round ${s.roundNumber} / ${s.roundTitles.length}</span></div>
       ${s.title === 'Bunny Hops' ? `<p>Due squadre, tre prove: mimo, descrizione e canzoni. Un suggeritore diverso per prova fa indovinare la squadra. Le parole possono essere volgari.</p><p>Ogni prova: 3 punti squadra alla vincitrice, 1 ciascuna in caso di parità con risposte. Premi individuali: ${s.bunnyRules.winPoints} vittoria, ${s.bunnyRules.losePoints} sconfitta con almeno una risposta, ${s.bunnyRules.tiePoints} parità con risposte.</p><p>Niente lettere o indizi sulla forma delle parole. Mimo: solo gesti, senza suoni o oggetti. Descrizione: niente soluzione, parti o derivati, gesti e suoni. Canzoni: canticchia senza parole, gesti o registrazioni. Si può passare; il gruppo può annullare l'ultima risposta contestata.</p>` : s.title === 'La Ghigliottina' ? `<p>I finalisti puntano e rispondono a un quiz. Gli altri puntano su un finalista e ne sabotano uno.</p><p>Risposta corretta: ${s.finaleRules.correctPoints * s.finaleRules.pointMultiplier} punti, dimezzati se sabotati, più la puntata. Una risposta errata fa perdere la puntata.</p>` : s.title === 'L’Infame tra Noi' ? `<p>Scopri il tuo ruolo segreto, discutete e votate chi giustiziare.</p><p>Vittoria: innocenti ${s.infameRules.innocentWinPoints} punti, infami ${s.infameRules.infameWinPoints}, scemo ${s.infameRules.scemoWinPoints}.</p>` : s.title === 'Preferiresti' ? `<p>Scegli tra due opzioni. Nella Cavia prova a indovinare la sua scelta; se il gruppo si spacca, si passa alle arringhe.</p><p>Maggioranza: ${s.preferRules.majorityPoints} punti; minoranza coraggiosa: ${s.preferRules.braveMinorityPoints}; scelta della Cavia indovinata: ${s.preferRules.caviaGuesserPoints}. Le arringhe assegnano ${s.preferRules.debateWinnerPoints} punti al difensore vincente e ${s.preferRules.debateWinningSidePoints} alla sua squadra.</p>` : s.title === 'Fabbrica del meme' ? `<p>Scrivi una didascalia per l’immagine, poi vota il meme migliore.</p><p>Primo posto: ${s.memeRules.winGroupPoints} punti; secondo posto: ${s.memeRules.secondPlacePoints}, divisi in caso di parità.</p>` : s.title === 'Galleria degli orrori' ? (s.galleryRules.variant === 'duels' ? `<p>Disegna la frase segreta sul telefono. Poi vota il disegno migliore.</p><p>Vittoria: ${s.galleryRules.winDuelPoints} punti, divisi in caso di parità.</p>` : `<p>Disegna, inventa titoli e cerca di riconoscere quello vero.</p><p>Titolo vero indovinato: ${s.galleryRules.guessRealTitlePoints} punti; ogni giocatore ingannato: ${s.galleryRules.trickVoterPoints}.</p>`) : s.title === 'Botta e risposta' ? `<p>Scrivi una risposta alla frase sul tuo telefono. Poi vota la risposta migliore.</p><p>Vittoria: ${s.duelRules.winDuelPoints} punti. Il tasto panico suggerisce una risposta con moltiplicatore ×${s.duelRules.panicCardPointMultiplier}.</p>` : `<p>Nei quiz scegli la risposta giusta: ${s.rules.quizCorrectPoints} punti, più ${s.scoring.speedBonusPoints} al più veloce. Nei sondaggi vota chi pensi che sceglierà il gruppo: ${s.rules.pollMajorityMatchPoints} punti se indovini.</p>`}
       <p><strong>${s.readyCount} / ${s.active} pronti</strong></p>
       ${host ? '<p>La partita inizia quando tutti sono pronti.</p>' : s.ready ? '<p>Sei pronto! Aspetta gli altri giocatori.</p>' : '<button class="primary" data-action="ready">Sono pronto</button>'}</div></section>`

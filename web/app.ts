@@ -1,5 +1,5 @@
 import './style.css'
-import { page, settings, header, emoji, networkSetup, type State } from './views.ts'
+import { page, settings, header, emoji, matchSettings, networkSetup, roundFields, roundTimers, type State } from './views.ts'
 import { syncNetwork, showCodes } from './wifi.ts'
 
 const host = location.pathname === '/host'
@@ -37,6 +37,11 @@ function renderTest() {
 document.body.className = host ? 'host' : 'phone'
 document.title = host ? 'ZeroChiacchiere · Host' : 'ZeroChiacchiere · Gioca'
 function notice(message: string) {
+  const settingsError = dialog.open && dialog.querySelector('.match-settings-error')
+  if (settingsError) {
+    settingsError.textContent = message
+    return
+  }
   toast.textContent = message
   clearTimeout(noticeTimer)
   noticeTimer = window.setTimeout(() => {
@@ -135,6 +140,10 @@ function connect() {
       }
     }
     if (msg.type === 'notice') notice(msg.message)
+    if (msg.type === 'settings_saved') {
+      if (dialog.open && dialog.classList.contains('match-settings')) dialog.close()
+      notice('Impostazioni salvate.')
+    }
     if (msg.type === 'reaction') effect(msg.button)
     if (msg.type !== 'state' || joining) return
     const resetScroll = state?.phase !== msg.phase || state?.question?.id !== msg.question?.id
@@ -153,7 +162,9 @@ function connect() {
     else if (!keepForm && !keepChoices) main.innerHTML = page(state, host)
     if (resetScroll) window.scrollTo(0, 0)
     if (dialog.open) {
-      if (!dialog.classList.contains('network')) dialog.innerHTML = settings(state)
+      if (dialog.classList.contains('match-settings')) {
+        if (!state.lobbySettings) dialog.close()
+      } else if (!dialog.classList.contains('network')) dialog.innerHTML = settings(state)
       else if (state.phase !== 'LOBBY') dialog.close()
       else syncNetwork(dialog, state)
     }
@@ -219,10 +230,41 @@ window.addEventListener('focus', () => {
 dialog.addEventListener('change', (event) => {
   const field = event.target as HTMLSelectElement
   if (field.id === 'network-ip') send('network', { ip: field.value })
+  if (!state.lobbySettings) return
+  const { catalog, defaults } = state.lobbySettings
+  if (field.id === 'round-count') {
+    const list = dialog.querySelector('#round-settings-list')!
+    const count = Number(field.value)
+    while (list.childElementCount > count) list.lastElementChild!.remove()
+    for (let index = list.childElementCount; index < count; index++) {
+      const round = defaults.rounds[index] ?? defaults.rounds[0]
+      list.insertAdjacentHTML('beforeend', roundFields(catalog, round, index))
+    }
+  }
+  if (field.name === 'game') {
+    const round = field.closest<HTMLElement>('.round-settings')!
+    const game = catalog.find(({ id }) => id === field.value)!
+    round.querySelector('.round-timers')!.innerHTML = roundTimers(game, Number(round.dataset.round))
+  }
 })
 dialog.addEventListener('submit', (event) => {
   event.preventDefault()
-  void showCodes(dialog)
+  const form = event.target as HTMLFormElement
+  if (form.id === 'wifi-form') {
+    void showCodes(dialog)
+    return
+  }
+  if (form.id !== 'match-settings-form' || !state.lobbySettings) return
+  const data = new FormData(form)
+  const rounds = data.getAll('game').map((id, index) => {
+    const game = state.lobbySettings!.catalog.find((game) => game.id === id)!
+    return {
+      game: game.id,
+      seconds: Object.fromEntries(game.timers.map(({ key }) => [key, Number(data.get(`time-${index}-${key}`))])),
+    }
+  })
+  form.querySelector('.match-settings-error')!.textContent = ''
+  send('match_settings', { settings: { rounds, revealSec: Number(data.get('revealSec')) } })
 })
 main.addEventListener('change', async (event) => {
   const input = event.target as HTMLInputElement
@@ -386,11 +428,22 @@ document.addEventListener('click', async (event) => {
         dialog.showModal()
       }
       break
+    case 'match-settings':
+      if (state.lobbySettings) {
+        dialog.className = 'match-settings'
+        dialog.innerHTML = matchSettings(state)
+        dialog.showModal()
+      }
+      break
+    case 'match-defaults':
+      dialog.innerHTML = matchSettings(state, true)
+      dialog.querySelector<HTMLSelectElement>('#round-count')!.focus()
+      break
     case 'close':
       dialog.close()
       break
     case 'reset':
-      if (confirm('Sovrascrivere config.json e ripristinare i valori iniziali?')) {
+      if (confirm(state.cloud ? 'Ripristinare i valori iniziali?' : 'Sovrascrivere config.json e ripristinare i valori iniziali?')) {
         send('reset')
         dialog.close()
       }

@@ -8,20 +8,23 @@ import { fabbricaMeme } from './games/fabbrica_meme.ts'
 import { galleria } from './games/galleria.ts'
 import { bottaRisposta } from './games/botta_risposta.ts'
 import { sputtanamento } from './games/sputtanamento.ts'
+import { gameTimers, isGameId, parseMatchSettings, type GameId, type MatchSettings } from './match-settings.ts'
 
-const games: Record<string, Game> = {
+const games: Record<GameId, Game> = {
   sputtanamento,
-  bunny_hops: bunnyHops,
-  finale,
-  infame,
-  preferiresti,
   botta_risposta: bottaRisposta,
   galleria_orrori: galleria,
   fabbrica_meme: fabbricaMeme,
+  preferiresti,
+  bunny_hops: bunnyHops,
+  infame,
+  finale,
 }
 type Phase = 'LOBBY' | 'ROUND_INTRO' | 'PHASE_PLAY' | 'PHASE_REVEAL' | 'ROUND_SCOREBOARD' | 'GAME_OVER'
 
 type Member = Player & { token: string; reactionAt: number }
+export type HostCommand = { type: 'start' | 'replay' } | { type: 'match_settings'; settings: unknown }
+
 export class Room {
   cfg: Config
   members: Member[] = []
@@ -31,8 +34,10 @@ export class Room {
   round?: Round
   deck: ReturnType<typeof createDeck>
   photoCount = 0
-  testGame?: string
+  testGame?: GameId
   readyPlayers = new Set<string>()
+  private hostId?: string
+  private settings?: MatchSettings
 
   constructor(cfg: Config, randomness: GameRandomness = liveRandomness) {
     this.cfg = cfg
@@ -43,7 +48,44 @@ export class Room {
     return this.members.filter((m) => m.offlineSince === null)
   }
   get game() {
-    return games[this.testGame ?? this.cfg.match.roundOrder[this.roundIndex]]
+    return games[this.testGame ?? this.roundOrder[this.roundIndex]]
+  }
+  private get roundOrder() {
+    return this.settings?.rounds.map((round) => round.game) ?? (this.cfg.match.roundOrder as GameId[])
+  }
+  private get maxRounds() {
+    return Math.max(32, this.cfg.match.roundOrder.length)
+  }
+  private get revealSec() {
+    return (!this.testGame ? this.settings?.revealSec : undefined) ?? this.cfg.match.timers.revealPerItemSec
+  }
+  private get roundConfig(): Config {
+    const round = this.settings?.rounds[this.roundIndex]
+    if (!round || this.testGame) return this.cfg
+    return {
+      ...this.cfg,
+      games: { ...this.cfg.games, [round.game]: { ...this.cfg.games[round.game], ...round.seconds } },
+    }
+  }
+
+  manage(id: string, command: HostCommand, now: number) {
+    if (this.testGame || id !== this.hostId || !this.active.some((member) => member.id === id))
+      throw new Error('Solo l’host può gestire la partita.')
+    switch (command.type) {
+      case 'start':
+        return this.start(now)
+      case 'replay':
+        return this.replay()
+      case 'match_settings':
+        if (this.phase !== 'LOBBY') throw new Error('Le impostazioni si possono cambiare solo in lobby.')
+        this.settings = parseMatchSettings(command.settings, this.cfg, this.maxRounds)
+    }
+  }
+
+  resetConfig(cfg: Config) {
+    if (this.phase !== 'LOBBY') throw new Error('Ripristino disponibile solo in lobby.')
+    this.cfg = cfg
+    this.settings = undefined
   }
 
   join(input: string) {
@@ -70,6 +112,7 @@ export class Room {
       expired: false,
     }
     this.members.push(member)
+    this.hostId ??= member.id
     return member
   }
 
@@ -78,6 +121,7 @@ export class Room {
     const member = this.members.find((m) => !m.expired && m.token === token)
     if (!member) throw new Error('Sessione scaduta. Rientra dalla lobby.')
     member.offlineSince = null
+    this.hostId ??= member.id
     return member
   }
 
@@ -92,6 +136,7 @@ export class Room {
   leave(id: string) {
     if (this.phase !== 'LOBBY') throw new Error('La partita è già iniziata.')
     this.members = this.members.filter((m) => m.id !== id)
+    if (id === this.hostId) this.hostId = this.active[0]?.id
   }
 
   addPhoto(photo: unknown) {
@@ -120,7 +165,7 @@ export class Room {
   }
 
   startTest(game: string, now: number) {
-    if (!Object.hasOwn(games, game)) throw new Error('Minigioco non valido.')
+    if (!isGameId(game)) throw new Error('Minigioco non valido.')
     if (!this.testGame && (this.phase !== 'LOBBY' || this.members.length))
       throw new Error('La modalità test richiede una lobby vuota.')
     if (!this.testGame) {
@@ -147,20 +192,21 @@ export class Room {
     if (!this.testGame) throw new Error('Modalità test non attiva.')
     this.testGame = undefined
     this.members = []
+    this.hostId = undefined
     this.round = undefined
     this.roundIndex = 0
     this.enter('LOBBY', 0)
   }
 
   private intro(now: number) {
-    this.round = this.game.create(this.cfg, this.active, this.deck)
+    this.round = this.game.create(this.roundConfig, this.active, this.deck)
     this.readyPlayers.clear()
     this.enter('ROUND_INTRO', now)
   }
 
   private beginRound(now: number) {
     if (this.round!.next()) this.enter('PHASE_PLAY', now, this.round!.duration)
-    else this.enter('ROUND_SCOREBOARD', now, this.cfg.match.timers.revealPerItemSec)
+    else this.enter('ROUND_SCOREBOARD', now, this.revealSec)
   }
 
   private startIfReady(now: number) {
@@ -177,7 +223,7 @@ export class Room {
 
   private reveal(now: number) {
     this.round!.reveal()
-    this.enter('PHASE_REVEAL', now, this.cfg.match.timers.revealPerItemSec)
+    this.enter('PHASE_REVEAL', now, this.revealSec)
   }
 
   tick(now: number) {
@@ -192,19 +238,22 @@ export class Room {
         changed = true
       }
     }
-    if (changed && this.phase === 'LOBBY') this.members = this.members.filter((m) => !m.expired)
+    if (changed) {
+      if (this.phase === 'LOBBY') this.members = this.members.filter((m) => !m.expired)
+      if (!this.members.some((m) => m.id === this.hostId && !m.expired)) this.hostId = this.active[0]?.id
+    }
     if (!this.deadline || now < this.deadline) return changed
     switch (this.phase) {
       case 'PHASE_REVEAL':
         if (this.round!.next()) this.enter('PHASE_PLAY', now, this.round!.duration)
-        else this.enter('ROUND_SCOREBOARD', now, this.cfg.match.timers.revealPerItemSec)
+        else this.enter('ROUND_SCOREBOARD', now, this.revealSec)
         break
       case 'PHASE_PLAY':
         this.reveal(now)
         break
       case 'ROUND_SCOREBOARD':
         if (
-          !this.testGame && this.roundIndex + 1 < this.cfg.match.roundOrder.length &&
+          !this.testGame && this.roundIndex + 1 < this.roundOrder.length &&
           this.active.length >= this.cfg.match.minPlayers
         ) {
           this.roundIndex++
@@ -254,9 +303,17 @@ export class Room {
     this.enter('LOBBY', 0)
   }
 
+  reopenWithoutHost() {
+    if (this.hostId) throw new Error('Solo l’host può tornare in lobby.')
+    this.replay()
+  }
+
   view(id?: string) {
-    const { match, crowdReactions, games } = this.cfg
+    const { match, crowdReactions, games: rules } = this.roundConfig
     const me = this.members.find((m) => m.id === id)
+    const hostId = this.testGame ? undefined : this.hostId
+    const isHost = !!me && me.id === hostId && me.offlineSince === null
+    const lobbySettings = this.phase === 'LOBBY' && isHost ? this.lobbySettings() : undefined
     return {
       phase: this.phase,
       ready: this.phase === 'ROUND_INTRO' && !!id && this.readyPlayers.has(id),
@@ -266,15 +323,20 @@ export class Room {
       min: match.minPlayers,
       max: match.maxPlayers,
       active: this.active.length,
-      timers: match.timers,
-      rules: games.sputtanamento,
-      duelRules: games.botta_risposta,
-      galleryRules: games.galleria_orrori,
-      memeRules: games.fabbrica_meme,
-      preferRules: games.preferiresti,
-      infameRules: games.infame,
-      finaleRules: games.finale,
-      bunnyRules: games.bunny_hops,
+      hostId,
+      isHost,
+      lobbySettings,
+      roundTitles: this.testGame ? [this.game.title] : this.roundOrder.map((game) => games[game].title),
+      roundNumber: this.roundIndex + 1,
+      timers: { ...match.timers, revealPerItemSec: this.revealSec },
+      rules: rules.sputtanamento,
+      duelRules: rules.botta_risposta,
+      galleryRules: rules.galleria_orrori,
+      memeRules: rules.fabbrica_meme,
+      preferRules: rules.preferiresti,
+      infameRules: rules.infame,
+      finaleRules: rules.finale,
+      bunnyRules: rules.bunny_hops,
       allowPhotos: this.cfg.meta.allowCustomLobbyPhotos,
       photoCount: this.photoCount,
       scoring: this.cfg.globalScoring,
@@ -292,6 +354,22 @@ export class Room {
       question:
         this.phase === 'PHASE_PLAY' || this.phase === 'PHASE_REVEAL' ? this.round!.view(id) : undefined,
     }
+  }
+
+  private lobbySettings() {
+    const catalog = Object.keys(games).filter(isGameId).map((id) => ({
+      id,
+      title: games[id].title,
+      timers: gameTimers(this.cfg, id),
+    }))
+    const defaults: MatchSettings = {
+      rounds: this.cfg.match.roundOrder.filter(isGameId).map((game) => ({
+        game,
+        seconds: Object.fromEntries(gameTimers(this.cfg, game).map(({ key, seconds }) => [key, seconds])),
+      })),
+      revealSec: this.cfg.match.timers.revealPerItemSec,
+    }
+    return { current: this.settings ?? defaults, defaults, catalog, maxRounds: this.maxRounds }
   }
 }
 
