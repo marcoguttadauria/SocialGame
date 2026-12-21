@@ -10,10 +10,13 @@ import { indovinaParola } from './games/indovina_parola.ts'
 import { catenaDisegni } from './games/catena_disegni.ts'
 import { bottaRisposta } from './games/botta_risposta.ts'
 import { sputtanamento } from './games/sputtanamento.ts'
+import { trivia } from './games/trivia.ts'
+import { triviaOptions, triviaQuestionCount } from './trivia-cards.ts'
 import { gameTimers, isGameId, parseMatchSettings, type GameId, type MatchSettings } from './match-settings.ts'
 
 const games: Record<GameId, Game> = {
   sputtanamento,
+  trivia,
   botta_risposta: bottaRisposta,
   galleria_orrori: galleria,
   indovina_parola: indovinaParola,
@@ -80,7 +83,10 @@ export class Room {
     if (!round || this.testGame) return this.cfg
     return {
       ...this.cfg,
-      games: { ...this.cfg.games, [round.game]: { ...this.cfg.games[round.game], ...round.seconds } },
+      games: {
+        ...this.cfg.games,
+        [round.game]: { ...this.cfg.games[round.game], ...round.seconds, ...round.trivia },
+      },
     }
   }
 
@@ -428,6 +434,11 @@ export class Room {
       roundNumber: this.roundIndex + 1,
       timers: { ...match.timers, revealPerItemSec: this.revealSec, transitionSec: this.transitionSec },
       rules: rules.sputtanamento,
+      triviaRules: {
+        questionsCount: triviaQuestionCount,
+        answerTimeSec: rules.trivia.answerTimeSec,
+        correctPoints: rules.trivia.correctPoints,
+      },
       duelRules: rules.botta_risposta,
       galleryRules: rules.galleria_orrori,
       drawingGuessRules: rules.indovina_parola,
@@ -456,6 +467,8 @@ export class Room {
   }
 
   private lobbySettings() {
+    const { decks, categories } = this.cfg.games.trivia
+    const triviaDefaults = { decks, categories }
     const catalog = Object.keys(games).filter(isGameId).map((id) => ({
       id,
       title: games[id].title,
@@ -465,12 +478,13 @@ export class Room {
       rounds: this.cfg.match.roundOrder.filter(isGameId).map((game) => ({
         game,
         seconds: Object.fromEntries(gameTimers(this.cfg, game).map(({ key, seconds }) => [key, seconds])),
+        ...(game === 'trivia' ? { trivia: triviaDefaults } : {}),
       })),
       revealSec: this.cfg.match.timers.revealPerItemSec,
       transitionSec: this.cfg.match.timers.transitionSec,
     }
     const current = { ...(this.settings ?? defaults), transitionSec: this.transitionSec }
-    return { current, defaults, catalog, maxRounds: this.maxRounds }
+    return { current, defaults, catalog, maxRounds: this.maxRounds, triviaOptions, triviaDefaults }
   }
 }
 

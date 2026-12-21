@@ -16,6 +16,13 @@ const art: Record<GameId, GameArt> = {
       <path fill="currentColor" d="m17 35 19-4 5 24-20 5Q8 51 17 35Z"/>
       <path d="m78 26 7-7m-4 18 9-2m-7 12 7 3M47 36l10-7"/>`,
   },
+  trivia: {
+    color: '#79e9c2',
+    motif: 'M15 13a5 5 0 1 1 8 4c-3 2-3 3-3 6m0 5v1',
+    logo: `<rect x="14" y="12" width="57" height="66" rx="8" fill="currentColor" transform="rotate(-12 42 45)"/>
+      <rect x="28" y="17" width="55" height="66" rx="8"/>
+      <path fill="none" d="M46 39a10 10 0 1 1 15 9q-5 3-5 9m0 9v1"/>`,
+  },
   botta_risposta: {
     color: '#ff91b9',
     motif: 'M6 9h27v17H19l-8 7v-7H6Z',

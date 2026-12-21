@@ -60,6 +60,7 @@ Il servizio su `lo0` con indirizzo `10.10.10.1/32` usa una [tecnica della commun
 La [guida alle regole](./regole.md) descrive svolgimento, tempi e punteggi iniziali di ogni minigioco:
 
 - [Sputtanamento](./regole.md#sputtanamento)
+- [Trivia](./regole.md#trivia)
 - [Botta e risposta](./regole.md#botta-e-risposta)
 - [Galleria degli orrori](./regole.md#galleria-degli-orrori)
 - [Indovina la parola](./regole.md#indovina-la-parola)
@@ -75,7 +76,7 @@ La [guida alle regole](./regole.md) descrive svolgimento, tempi e punteggi inizi
 - Al primo avvio il server crea `config.json` da [config.default.json](./config.default.json). Modifica la copia locale a server fermo. Nella lobby vuota, **Impostazioni → Ripristina impostazioni** sullo schermo comune sovrascrive la copia e ricarica i valori iniziali. Dal controller, **Usa i valori iniziali** ripropone le impostazioni della stanza per la prossima partita.
 - [deck.json](./deck.json) contiene 12 quiz, 12 sondaggi e i dilemmi di Preferiresti. Il server pesca senza ripetizioni fino a esaurimento di ciascun mazzo, anche fra rivincite. Ogni quiz ha quattro opzioni e un indice corretto da 0 a 3.
 - `match.timers.transitionSec` imposta il conto alla rovescia prima di ogni fase di gioco successiva alla prima. Il valore predefinito è 3 secondi. In **Impostazioni partita** l’host può modificare **Conto alla rovescia tra le fasi** per tutti i minigiochi o inserire 0 per disattivarlo. La modalità test salta il conto alla rovescia.
-- `match.roundOrder` definisce la sequenza predefinita. L’host può aggiungere `indovina_parola` e `catena_disegni` dalle impostazioni in lobby.
+- `match.roundOrder` definisce la sequenza predefinita. L’host può aggiungere Trivia, Indovina la parola e Catena di disegni dalle impostazioni in lobby.
 
 ## Sviluppo
 

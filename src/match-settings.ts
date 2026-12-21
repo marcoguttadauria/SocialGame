@@ -1,8 +1,10 @@
 import type { Config } from './config.ts'
+import { parseTriviaSelection, type TriviaSelection } from './trivia-cards.ts'
 
 const timerLabels: { [K in keyof Config['games']]: Partial<Record<keyof Config['games'][K], string>> } =
   {
     sputtanamento: { answerTimeSec: 'Risposta' },
+    trivia: { answerTimeSec: 'Risposta' },
     botta_risposta: { writeTimeSec: 'Scrittura', voteTimeSec: 'Voto' },
     galleria_orrori: {
       drawTimeSec: 'Disegno',
@@ -34,7 +36,7 @@ const timerLabels: { [K in keyof Config['games']]: Partial<Record<keyof Config['
   }
 
 export type GameId = keyof typeof timerLabels
-export type RoundSettings = { game: GameId; seconds: Record<string, number> }
+export type RoundSettings = { game: GameId; seconds: Record<string, number>; trivia?: TriviaSelection }
 export type MatchSettings = { rounds: RoundSettings[]; revealSec: number; transitionSec?: number }
 export type GameSettings = {
   id: GameId
@@ -85,7 +87,9 @@ export function parseMatchSettings(input: unknown, cfg: Config, maxRounds: numbe
       if (!isDuration(duration)) throw new Error('Inserisci tempi positivi per tutte le fasi dei round.')
       seconds[key] = duration
     }
-    return { game: round.game, seconds }
+    return round.game === 'trivia'
+      ? { game: round.game, seconds, trivia: parseTriviaSelection(round.trivia) }
+      : { game: round.game, seconds }
   })
   return { rounds, revealSec: input.revealSec, transitionSec }
 }

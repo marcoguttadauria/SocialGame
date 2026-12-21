@@ -46,6 +46,12 @@
     ]
   },
   "games": {
+    "trivia": {
+      "answerTimeSec": 20,
+      "correctPoints": 150,
+      "decks": ["facile", "medio", "difficile", "divertenti"],
+      "categories": ["storia", "geografia", "scienza-natura", "sport-giochi", "cinema-serie-tv", "musica"]
+    },
     "sputtanamento": {
       "questionsCount": 6,
       "mixRatioQuizVsPoll": 0.5,

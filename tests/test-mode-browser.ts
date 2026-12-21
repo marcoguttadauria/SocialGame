@@ -74,7 +74,7 @@ try {
   await page.getByText('Esci dal test').click()
   await page.getByText('Apri modalità test').waitFor()
   assert.deepEqual(errors, [])
-  console.log('Modalità test: dieci minigiochi e controlli di Bunny Hops verificati.')
+  console.log('Modalità test: tutti i minigiochi e i controlli di Bunny Hops verificati.')
 } finally {
   await browser.close()
   server.close()

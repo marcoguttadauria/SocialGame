@@ -35,11 +35,11 @@ function stats(s: State) {
     ${duration ? `<span>${icon('clock')} ${esc(duration)}</span>` : ''}</div>`
 }
 
-export function header(host: boolean, muted: boolean, online: boolean, managing = false, inRound = false, paused = false) {
+export function header(host: boolean, muted: boolean, online: boolean, managing = false, inRound = false, paused = false, inLobby = false) {
   return `<div class="brand"><svg viewBox="0 0 48 40" aria-hidden="true"><path fill="currentColor" d="M11 3h29q8 0 6 8l-4 17q-1 5-7 5H20L8 40l2-7H7q-8 0-6-8L5 9q1-6 6-6"/><path stroke="#18181a" stroke-width="4" stroke-linecap="round" d="M11 18h10m-4-5-2 10m15-3v.2m6-6v.2"/></svg>Zero<span>Chiacchiere</span></div>
   <div class="tools">
     <span role="status" class="status ${online ? '' : 'off'}"><i></i>${online ? (host ? 'Server online' : 'Online') : 'Riconnessione…'}</span>
-    ${inRound ? `<button class="round-tool" data-action="rules">${icon('book')}Regole</button>` : ''}
+    ${inRound || inLobby ? `<button class="${inLobby ? 'lobby-rules' : 'round-tool'}" data-action="rules">${icon('book')}Regole</button>` : ''}
     ${inRound && managing ? `<button class="round-tool pause" data-action="${paused ? 'unpause' : 'pause'}">${icon(paused ? 'play' : 'pause')}${paused ? 'Riprendi' : 'Pausa'}</button>` : ''}
     ${managing ? `<button class="end-game" data-action="end-match" aria-label="Chiudi partita">${icon('close')} <span>Chiudi partita</span></button>` : ''}
     ${
@@ -141,9 +141,44 @@ export function networkSetup() {
 }
 
 export function rulesDialog(s: State) {
+  const inLobby = s.phase === 'LOBBY'
+  const heading = `<div class="row"><h2 id="dialog-title">${inLobby ? 'Regole generali' : 'Regole'}</h2><button data-action="close" aria-label="Chiudi">${icon('close')}</button></div>`
+  if (inLobby)
+    return `${heading}
+    <h3>Entrare e iniziare</h3>
+    <p>Entra dal telefono con il QR o il link di invito. L’host avvia la partita quando ci sono abbastanza giocatori. Prima di ogni round, tutti i giocatori connessi devono premere «Sono pronto».</p>
+    <h3>Giocare</h3>
+    <p>Segui le istruzioni sullo schermo comune e gioca dal telefono. Nelle fasi a scelta puoi cambiare risposta fino alla conferma o allo scadere del timer, quando vale l’ultima scelta valida.</p>
+    <h3>Punteggi</h3>
+    <p>I punti si sommano da un round all’altro. La classifica compare tra i round e il podio a fine partita. Durante ogni round puoi aprire «Regole» per consultare le istruzioni del minigioco.</p>
+    <h3>Rientrare in partita</h3>
+    <p>Se perdi la connessione, hai ${s.timers.reconnectGraceSec} secondi per rientrare dallo stesso browser. Il timer continua.</p>
+    <h3>Minigiochi</h3>
+    ${([
+      ['sputtanamento', 'Sputtanamento'],
+      ['trivia', 'Trivia'],
+      ['botta_risposta', 'Botta e risposta'],
+      ['galleria_orrori', 'Galleria degli orrori'],
+      ['indovina_parola', 'Indovina la parola'],
+      ['catena_disegni', 'Catena di disegni'],
+      ['fabbrica_meme', 'Fabbrica del meme'],
+      ['preferiresti', 'Preferiresti'],
+      ['bunny_hops', 'Bunny Hops'],
+      ['infame', 'L’Infame tra Noi'],
+      ['finale', 'La Ghigliottina'],
+    ] as const).filter(([gameId]) => gameId !== 'trivia' || s.triviaRules).map(([gameId, title]) => {
+      const game = { ...s, gameId }
+      const guide = gameGuide(game)
+      const phases = phaseRules(game)
+      return `<details><summary>${esc(title)}</summary>
+        <p>${esc(guide.instructions)}</p>
+        ${Object.entries(phases).filter(([key]) => key !== 'fakeTitleWriteTimeSec' || s.galleryRules.variant === 'fake_titles').map(([, rule]) => `<p>${esc(rule)}</p>`).join('')}
+        <p>Punteggio · ${esc(guide.scoring)}</p></details>`
+    }).join('')}`
+
   const steps = phaseRules(s)
   const guide = gameGuide(s)
-  return `<div class="row"><h2 id="dialog-title">Regole</h2><button data-action="close" aria-label="Chiudi">${icon('close')}</button></div>
+  return `${heading}
     <h3>${esc(s.title)}</h3><p class="rules-status"></p>
     <p>${esc(guide.instructions)}</p>
     <h3>Fasi e tempi</h3>
@@ -183,7 +218,36 @@ export function roundTimers(game: GameSettings, index: number, durations?: Round
   </label>`).join('')
 }
 
-export function roundFields(catalog: GameSettings[], round: RoundSettings, index: number) {
+type LobbySettings = NonNullable<Snapshot['lobbySettings']>
+
+export function triviaAvailability(settings: LobbySettings, selection: LobbySettings['triviaDefaults']) {
+  const { groups, questionCount } = settings.triviaOptions
+  const count = groups.reduce((total, group) =>
+    selection.decks.includes(group.deck) && selection.categories.includes(group.category)
+      ? total + group.count : total, 0)
+  return `${count} domande disponibili · minimo ${questionCount} per round`
+}
+
+export function roundTrivia(
+  settings: LobbySettings,
+  index: number,
+  selection = settings.triviaDefaults,
+) {
+  const { decks, categories } = settings.triviaOptions
+  return `<details class="trivia-settings" open><summary>Mazzi e categorie</summary>
+    ${([
+      ['decks', 'Mazzi', decks],
+      ['categories', 'Categorie', categories],
+    ] as const).map(([field, title, choices]) => `<fieldset class="trivia-filters">
+      <legend>${title}</legend>
+      ${choices.map(([id, label]) => `<label><input type="checkbox" name="trivia-${field}-${index}" value="${esc(id)}" ${selection[field].includes(id) ? 'checked' : ''}> ${esc(label)}</label>`).join('')}
+    </fieldset>`).join('')}
+    <output class="trivia-availability" aria-live="polite">${triviaAvailability(settings, selection)}</output>
+  </details>`
+}
+
+export function roundFields(settings: LobbySettings, round: RoundSettings, index: number) {
+  const { catalog } = settings
   const game = catalog.find(({ id }) => id === round.game)!
   return `<fieldset class="round-settings" data-round="${index}">
     <legend>Round ${index + 1}</legend>
@@ -191,11 +255,13 @@ export function roundFields(catalog: GameSettings[], round: RoundSettings, index
     <select name="game" id="round-game-${index}">${catalog.map(({ id, title }) =>
       `<option value="${id}" ${id === game.id ? 'selected' : ''}>${esc(title)}</option>`).join('')}</select>
     <details><summary>Tempi delle fasi</summary><div class="round-timers">${roundTimers(game, index, round.seconds)}</div></details>
+    <div class="round-options">${game.id === 'trivia' ? roundTrivia(settings, index, round.trivia) : ''}</div>
   </fieldset>`
 }
 
 export function matchSettings(s: State, reset = false) {
-  const { current, defaults, catalog, maxRounds } = s.lobbySettings!
+  const lobby = s.lobbySettings!
+  const { current, defaults, maxRounds } = lobby
   const { rounds, revealSec, transitionSec } = reset ? defaults : current
   return `<div class="row"><h2 id="dialog-title">Impostazioni partita</h2><button data-action="close" title="Chiudi">${icon('close')}</button></div>
     <form id="match-settings-form">
@@ -208,7 +274,7 @@ export function matchSettings(s: State, reset = false) {
         <label for="transition-sec">Conto alla rovescia tra le fasi (s)<br><small>0 per disattivarlo</small></label>
         <input id="transition-sec" name="transitionSec" type="number" value="${transitionSec ?? 3}" inputmode="decimal" min="0" step="any" required>
       </div>
-      <div id="round-settings-list">${rounds.map((round, index) => roundFields(catalog, round, index)).join('')}</div>
+      <div id="round-settings-list">${rounds.map((round, index) => roundFields(lobby, round, index)).join('')}</div>
       <p class="match-settings-error" role="alert"></p>
       <div class="match-settings-actions">
         <button type="button" class="secondary" data-action="match-defaults">Valori iniziali</button>
@@ -616,6 +682,8 @@ function question(s: State, host: boolean) {
             : 'Vota un nome'
   const media = titleVote && q.drawing ? renderDrawing(q.drawing) : q.kind === 'meme_vote' ? memeImage : ''
   const detail = (prefer || q.kind === 'final_quiz') && q.detail ? q.detail : ''
+  const context = detail || q.category
+  const explanation = q.category && result && q.detail ? `<p class="note">${esc(q.detail)}</p>` : ''
   const wager = prefer && !host && q.canAnswer && q.allIn
     ? `<label class="game-wager"><input id="prefer-allin" type="checkbox" data-choice="${esc(draftOption(q) ?? '')}" ${q.draft?.endsWith(':allin') ? 'checked' : ''}> ALL-IN · vincita ×${s.preferRules.allInMultiplier}, rischi il premio base</label>` : ''
   const showNote = host || (q.kind !== 'prefer_speech' && !q.canAnswer) || result
@@ -624,9 +692,9 @@ function question(s: State, host: boolean) {
   return render(
     `${wager}<div class="options ${quiz ? 'quiz' : 'poll'} ${q.options.length > 8 ? 'many' : ''}">${options}</div>
     ${host ? '' : confirmChoice(q, quiz || titleVote ? 'Invia risposta' : 'Invia voto')}
-    ${showNote ? `<div class="note ${q.selected && !result && !host ? 'sent' : ''}">${note}</div>` : ''}`,
-    { media, instruction, status },
-    `${detail ? `<p>${esc(detail)}</p>` : ''}${media}`,
+    ${showNote ? `<div class="note ${q.selected && !result && !host ? 'sent' : ''}">${note}</div>` : ''}${explanation}`,
+    { media, instruction, status, badge: q.category },
+    `${context ? `<p>${esc(context)}</p>` : ''}${media}`,
   )
 }
 

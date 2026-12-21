@@ -10,6 +10,13 @@ type Guide = {
 // The lobby, rules screen and host settings describe the same configured round.
 export function gameGuide(s: Snapshot): Guide {
   switch (s.gameId) {
+    case 'trivia':
+      return {
+        activity: `${s.triviaRules.questionsCount} domande`,
+        duration: `${s.triviaRules.answerTimeSec} s a domanda`,
+        instructions: 'Scegli una risposta tra le quattro opzioni. Dopo ogni domanda vedrai la soluzione e la spiegazione.',
+        scoring: `Ogni risposta esatta vale ${s.triviaRules.correctPoints} punti, con ${s.scoring.speedBonusPoints} in più per il più veloce.`,
+      }
     case 'sputtanamento':
       return {
         activity: `${s.rules.questionsCount} domande`,
@@ -126,6 +133,10 @@ export function phaseName(s: Snapshot): string {
 
 export function phaseRules(s: Snapshot): Record<string, string> {
   switch (s.gameId) {
+    case 'trivia':
+      return {
+        answerTimeSec: `Puoi inviare subito la risposta o cambiare selezione fino allo scadere del tempo. Allo zero vale l’ultima selezione. Se non rispondi ricevi ${s.scoring.afkPenaltyPoints} punti.`,
+      }
     case 'sputtanamento':
       return {
         answerTimeSec: `Nei quiz, una serie di ${s.scoring.streakTarget} risposte giuste vale ${s.scoring.streakBonusPoints} punti extra. Nei sondaggi, se più persone arrivano prime a pari merito, valgono tutte. Se non rispondi ricevi ${s.scoring.afkPenaltyPoints} punti.`,

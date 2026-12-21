@@ -13,6 +13,8 @@ import {
   networkSetup,
   roundFields,
   roundTimers,
+  roundTrivia,
+  triviaAvailability,
   draftOption,
   type State,
 } from './views.ts'
@@ -41,6 +43,7 @@ const questionForPlayer = (snapshot: State) =>
   host && snapshot.testViews ? snapshot.testViews[testPlayer]?.question : snapshot.question
 const testGames: [string, string][] = [
   ['sputtanamento', 'Sputtanamento'],
+  ['trivia', 'Trivia'],
   ['botta_risposta', 'Botta e risposta'],
   ['galleria_orrori', 'Galleria degli orrori'],
   ['indovina_parola', 'Indovina la parola'],
@@ -214,7 +217,7 @@ function updateRulesStatus() {
 let previousHeader = ''
 function updateHeader() {
   const bar = document.querySelector('header')!
-  const html = header(host, muted || !audio, socket.readyState === WebSocket.OPEN, canEndMatch(), inRound(), state?.pausedAt != null)
+  const html = header(host, muted || !audio, socket.readyState === WebSocket.OPEN, canEndMatch(), inRound(), state?.pausedAt != null, state?.phase === 'LOBBY')
   if (previousHeader === html) return
   const focused = bar.querySelector<HTMLElement>('button:focus')?.dataset.action
   bar.innerHTML = html
@@ -433,7 +436,8 @@ function connect() {
     if (resetScroll) window.scrollTo(0, 0)
     if (dialog.open) {
       if (dialog.classList.contains('rules-dialog')) {
-        if (!inRound() || newRound) dialog.close()
+        const rulesEnded = previousPhase === 'LOBBY' ? state.phase !== 'LOBBY' : !inRound() || newRound
+        if (rulesEnded) dialog.close()
         else updateRulesStatus()
       } else if (dialog.classList.contains('end-match')) {
         if (
@@ -486,24 +490,39 @@ dialog.addEventListener(
   },
   true,
 )
+function triviaSelection(data: FormData, index: number) {
+  return {
+    decks: data.getAll(`trivia-decks-${index}`).map(String),
+    categories: data.getAll(`trivia-categories-${index}`).map(String),
+  }
+}
+
 dialog.addEventListener('change', (event) => {
-  const field = event.target as HTMLSelectElement
+  const field = event.target as HTMLSelectElement | HTMLInputElement
   if (field.id === 'network-ip') send('network', { ip: field.value })
-  if (!state.lobbySettings) return
-  const { catalog, defaults } = state.lobbySettings
+  const lobby = state.lobbySettings
+  if (!lobby) return
+  const { catalog, defaults } = lobby
   if (field.id === 'round-count') {
     const list = dialog.querySelector('#round-settings-list')!
     const count = Number(field.value)
     while (list.childElementCount > count) list.lastElementChild!.remove()
     for (let index = list.childElementCount; index < count; index++) {
       const round = defaults.rounds[index] ?? defaults.rounds[0]
-      list.insertAdjacentHTML('beforeend', roundFields(catalog, round, index))
+      list.insertAdjacentHTML('beforeend', roundFields(lobby, round, index))
     }
   }
+  const round = field.closest<HTMLElement>('.round-settings')
+  if (!round) return
+  const index = Number(round.dataset.round)
   if (field.name === 'game') {
-    const round = field.closest<HTMLElement>('.round-settings')!
     const game = catalog.find(({ id }) => id === field.value)!
-    round.querySelector('.round-timers')!.innerHTML = roundTimers(game, Number(round.dataset.round))
+    round.querySelector('.round-timers')!.innerHTML = roundTimers(game, index)
+    round.querySelector('.round-options')!.innerHTML = game.id === 'trivia' ? roundTrivia(lobby, index) : ''
+  }
+  if (field.name.startsWith('trivia-')) {
+    const selection = triviaSelection(new FormData(field.form!), index)
+    round.querySelector('.trivia-availability')!.textContent = triviaAvailability(lobby, selection)
   }
 })
 dialog.addEventListener('submit', (event) => {
@@ -522,6 +541,7 @@ dialog.addEventListener('submit', (event) => {
       seconds: Object.fromEntries(
         game.timers.map(({ key }) => [key, Number(data.get(`time-${index}-${key}`))]),
       ),
+      ...(game.id === 'trivia' ? { trivia: triviaSelection(data, index) } : {}),
     }
   })
   form.querySelector('.match-settings-error')!.textContent = ''

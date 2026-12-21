@@ -4,6 +4,7 @@ import defaults from '../config.default.json' with { type: 'json' }
 import deck from '../deck.json' with { type: 'json' }
 import bunnyCards from '../bunny-decks.json' with { type: 'json' }
 import { isGameId } from './match-settings.ts'
+import { parseTriviaSelection } from './trivia-cards.ts'
 
 export type Config = typeof defaults
 export const reactions = ['booo', 'scoreggia', 'applauso_sarcastico', 'clown']
@@ -36,6 +37,11 @@ export function validate(cfg: Config) {
       chain.showTimeSec, chain.voteTimeSec].every((n) => Number.isFinite(n) && n > 0) ||
     ![guessing.firstGuessPoints, guessing.guessPoints, guessing.artistPoints, chain.winPoints]
       .every((n) => Number.isSafeInteger(n) && n >= 0) ||
+    !games.trivia ||
+    !Number.isFinite(games.trivia.answerTimeSec) ||
+    games.trivia.answerTimeSec <= 0 ||
+    !Number.isSafeInteger(games.trivia.correctPoints) ||
+    games.trivia.correctPoints < 0 ||
     !games.bunny_hops ||
     ![games.bunny_hops.turnTimeSec, games.bunny_hops.prepareTimeSec].every((n) => Number.isFinite(n) && n > 0) ||
     ![games.bunny_hops.winPoints, games.bunny_hops.losePoints, games.bunny_hops.tiePoints].every((n) => Number.isFinite(n) && n >= 0) ||
@@ -183,6 +189,7 @@ export function validate(cfg: Config) {
   ) {
     throw new Error('Configurazione non valida. Controlla config.json o ripristina i valori iniziali.')
   }
+  parseTriviaSelection(games.trivia)
   return cfg
 }
 
@@ -193,7 +200,11 @@ export function loadConfig(file = 'config.json', reset = false): Config {
     ...saved,
     match: { ...saved.match, timers: { transitionSec: defaults.match.timers.transitionSec, ...saved.match.timers } },
     globalScoring: { ...defaults.globalScoring, ...saved.globalScoring },
-    games: { ...defaults.games, ...saved.games },
+    games: {
+      ...defaults.games,
+      ...saved.games,
+      trivia: { ...defaults.games.trivia, ...saved.games?.trivia },
+    },
   }
   if (
     !saved.games?.botta_risposta &&

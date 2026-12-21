@@ -87,6 +87,7 @@ export interface QuestionView {
     canUndo: boolean
   }
   detail?: string
+  category?: string
   allIn?: boolean
   result?: {
     winners: string[]

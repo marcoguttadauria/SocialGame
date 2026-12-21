@@ -1,6 +1,6 @@
 # Regole dei giochi
 
-Questa guida descrive i dieci minigiochi disponibili e i valori iniziali di [config.default.json](./config.default.json). L’host può scegliere ordine, ripetizioni e durata delle fasi in lobby; altre regole e punteggi si configurano sul server locale. Per avviare una partita consulta il [README](./README.md).
+Questa guida descrive i minigiochi disponibili e i valori iniziali di [config.default.json](./config.default.json). In lobby l’host può scegliere ordine, ripetizioni e durata delle fasi. Le altre regole e i punteggi si configurano sul server locale. Per avviare una partita consulta il [README](./README.md).
 
 Ogni round inizia quando tutti i giocatori connessi confermano di essere pronti. Quando la fase propone una scelta, puoi cambiarla fino allo scadere del timer. Invia la scelta appena sei sicuro per renderla definitiva, oppure aspetta la scadenza: il gioco userà automaticamente l’ultima selezione valida. Le fasi che prevedono la chiusura anticipata terminano quando tutti gli aventi diritto hanno confermato. Le persone entrate in lobby partecipano al round se connesse all’inizio; la riconnessione conserva il posto per 90 secondi. I punteggi sono cumulativi e la classifica compare fra i round.
 
@@ -23,6 +23,12 @@ La partita predefinita comprende un round di sei domande, con tre quiz alternati
 Nei sondaggi compaiono i nomi dei connessi all’apertura della domanda. Fino a sei candidati è vietato l’autovoto. Senza voti validi non ci sono eletti. Le reazioni sono disponibili nell’attesa e dopo aver risposto, con tre secondi di pausa fra invii.
 
 Nuovi giocatori possono entrare solo in lobby. Chi perde il collegamento ha 90 secondi per riprendere la sessione dallo stesso browser. Il timer continua e il posto resta riservato. Se il gruppo scende sotto il minimo, il round termina normalmente e per ripartire servono almeno quattro connessi.
+
+## Trivia
+
+In **Impostazioni partita**, scegli **Trivia** per un round e seleziona almeno un mazzo e una categoria. Le domande devono appartenere sia a uno dei mazzi sia a una delle categorie selezionate. Per salvare il round servono almeno dieci carte disponibili.
+
+Il round propone dieci domande distinte, con quattro opzioni e 20 secondi per rispondere. Dopo ogni domanda compaiono la soluzione e la spiegazione. Una risposta corretta vale 150 punti, con 50 punti extra per la prima risposta corretta. Una risposta errata vale zero e una risposta mancata costa 100 punti.
 
 ## Botta e risposta
 
