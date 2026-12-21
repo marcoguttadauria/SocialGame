@@ -35,7 +35,7 @@ const timerLabels: { [K in keyof Config['games']]: Partial<Record<keyof Config['
 
 export type GameId = keyof typeof timerLabels
 export type RoundSettings = { game: GameId; seconds: Record<string, number> }
-export type MatchSettings = { rounds: RoundSettings[]; revealSec: number }
+export type MatchSettings = { rounds: RoundSettings[]; revealSec: number; transitionSec?: number }
 export type GameSettings = {
   id: GameId
   title: string
@@ -73,6 +73,9 @@ export function parseMatchSettings(input: unknown, cfg: Config, maxRounds: numbe
     throw new Error(`Scegli da 1 a ${maxRounds} round.`)
   if (!isDuration(input.revealSec))
     throw new Error('Inserisci un tempo positivo per risultati e classifiche.')
+  const { transitionSec } = input
+  if (transitionSec !== undefined && transitionSec !== 0 && !isDuration(transitionSec))
+    throw new Error('Inserisci un tempo pari o superiore a zero per il conto alla rovescia.')
   const rounds = input.rounds.map((round: unknown): RoundSettings => {
     if (!isRecord(round) || !isGameId(round.game) || !isRecord(round.seconds))
       throw new Error('Minigioco non valido.')
@@ -84,5 +87,5 @@ export function parseMatchSettings(input: unknown, cfg: Config, maxRounds: numbe
     }
     return { game: round.game, seconds }
   })
-  return { rounds, revealSec: input.revealSec }
+  return { rounds, revealSec: input.revealSec, transitionSec }
 }

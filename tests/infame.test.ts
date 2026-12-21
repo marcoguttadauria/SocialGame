@@ -50,13 +50,13 @@ test('la notte termina all’ultima conferma e il Guardone vede la sua scoperta'
   const wolf = room.members.find((_, i) => role(room, i) === 'Infame')!
   const night = room.view().question!.id
   const nightDeadline = room.deadline
-  room.answer(spy.id, night, wolf.id, 100, true)
+  room.answer(spy.id, night, wolf.id, 10100, true)
   for (const player of room.members.filter((player) => player !== spy))
-    room.answer(player.id, night, 'ready', 200)
+    room.answer(player.id, night, 'ready', 10200)
 
   assert.equal(room.phase, 'PHASE_PLAY')
   assert.equal(room.deadline, nightDeadline)
-  const confirmedAt = 300
+  const confirmedAt = 10300
   room.answer(spy.id, night, null, confirmedAt)
   assert.equal(room.phase, 'PHASE_REVEAL')
   assert.equal(room.deadline, confirmedAt + room.cfg.match.timers.revealPerItemSec * 1000)

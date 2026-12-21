@@ -1,11 +1,12 @@
 import { DurableObject } from 'cloudflare:workers'
 import defaults from '../config.default.json' with { type: 'json' }
 import { liveRandomness, type GameRandomness } from '../src/config.ts'
-import { Room, type EndMatch, type HostCommand } from '../src/room.ts'
+import { Room, type EndMatch, type PauseCommand, type HostCommand } from '../src/room.ts'
 import type { Env } from './worker.ts'
 
 type Client = { host: boolean; id?: string; joinUrl?: string }
 type Action =
+  | PauseCommand
   | EndMatch
   | { type: 'join'; name: string }
   | { type: 'resume'; token: string }
@@ -19,7 +20,7 @@ type Action =
   | { type: 'test_start'; game: string }
   | { type: 'test_advance' | 'test_end' }
 
-type Event = { action: Action; time: number; draws: (string | number)[]; version?: 1 }
+type Event = { action: Action; time: number; draws: (string | number)[]; version?: 1 | 2 }
 
 export class Match extends DurableObject<Env> {
   private eventDraws: Event['draws'] = []
@@ -41,7 +42,7 @@ export class Match extends DurableObject<Env> {
     sql.exec('CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, payload TEXT NOT NULL)')
     this.expires =
       sql.exec<{ expires: number }>('SELECT expires FROM metadata').toArray()[0]?.expires ?? 0
-    this.room = new Room(defaults, randomness)
+    this.room = new Room(structuredClone(defaults), randomness)
     this.restoring = true
     try {
       // The game rounds use closures. Replay their inputs and original draws after hibernation.
@@ -52,9 +53,12 @@ export class Match extends DurableObject<Env> {
         this.eventDraws = draws
         this.readDraw = 0
         // Earlier event logs only ended Infame's night at the deadline.
+        // Preserve deadlines when replaying matches started before phase countdowns.
+        this.room.cfg.match.timers.transitionSec = version === 2 ? defaults.match.timers.transitionSec : 0
         this.apply(action, time, version === undefined)
       }
     } finally {
+      this.room.cfg.match.timers.transitionSec = defaults.match.timers.transitionSec
       this.restoring = false
     }
   }
@@ -86,6 +90,9 @@ export class Match extends DurableObject<Env> {
       case 'test_answer':
         if (!this.room.testGame) throw new Error('Modalità test non attiva.')
         return this.room.answer(action.id, action.question, action.choice, now, action.draft, keepNightTimer)
+      case 'pause':
+      case 'unpause':
+        return this.room.setPause(action, now)
       case 'end_match':
         return this.room.endMatch(action.matchNumber)
       case 'replay':
@@ -93,7 +100,7 @@ export class Match extends DurableObject<Env> {
       case 'reopen_without_host':
         return this.room.reopenWithoutHost()
       case 'reset':
-        return this.room.resetConfig(defaults)
+        return this.room.resetConfig(structuredClone(defaults))
       case 'manage':
         return this.room.manage(action.id, action.command, now)
       case 'join':
@@ -117,14 +124,14 @@ export class Match extends DurableObject<Env> {
     this.eventDraws = []
     const result = this.apply(action, time)
     if (result !== false) {
-      const event: Event = { action, time, draws: this.eventDraws, version: 1 }
+      const event: Event = { action, time, draws: this.eventDraws, version: 2 }
       this.ctx.storage.sql.exec('INSERT INTO events (payload) VALUES (?)', JSON.stringify(event))
     }
     return result
   }
 
   private async schedule() {
-    let next = this.room.deadline ? Math.min(this.expires, this.room.deadline) : this.expires
+    let next = this.room.pausedAt === null && this.room.deadline ? Math.min(this.expires, this.room.deadline) : this.expires
     for (const { offlineSince, expired } of this.room.members) {
       if (offlineSince !== null && !expired) {
         next = Math.min(next, offlineSince + this.room.cfg.match.timers.reconnectGraceSec * 1000)
@@ -215,8 +222,8 @@ export class Match extends DurableObject<Env> {
             throw new Error('Ripristino disponibile solo nella lobby vuota.')
           this.run({ type: 'reset' }, now)
           this.send(socket, { type: 'notice', message: 'Impostazioni ripristinate.' })
-        } else if (msg.type === 'end_match')
-          this.run({ type: 'end_match', matchNumber: msg.matchNumber }, now)
+        } else if (msg.type === 'pause' || msg.type === 'unpause' || msg.type === 'end_match')
+          this.run({ type: msg.type, matchNumber: msg.matchNumber }, now)
         else if (msg.type === 'replay')
           this.run({ type: 'reopen_without_host' }, now)
         else if (msg.type === 'test_advance' || msg.type === 'test_end')
@@ -248,8 +255,10 @@ export class Match extends DurableObject<Env> {
           case 'replay':
             this.run({ type: 'manage', id, command: { type: msg.type } }, now)
             break
+          case 'pause':
+          case 'unpause':
           case 'end_match':
-            this.run({ type: 'manage', id, command: { type: 'end_match', matchNumber: msg.matchNumber } }, now)
+            this.run({ type: 'manage', id, command: { type: msg.type, matchNumber: msg.matchNumber } }, now)
             break
           case 'match_settings':
             this.run({ type: 'manage', id, command: { type: 'match_settings', settings: msg.settings } }, now)

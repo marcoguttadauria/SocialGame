@@ -1130,7 +1130,7 @@ input {
 .phone #shell:has(.game-screen) {
   padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
 }
-.phone #shell:has(.game-screen) > header:not(:has(.off, .end-game)) {
+.phone #shell:has(.game-screen) > header:not(:has(.off, .end-game, .round-tool)) {
   display: none;
 }
 .phone header:has(.end-game) {
@@ -2304,5 +2304,125 @@ main[data-game] :is(.banner, .intro, .question, .scores:has(.game-name)) {
   .game-card,
   .question.panel {
     background: var(--bunny-card, color-mix(in srgb, var(--game-color) 10%, var(--ink)));
+  }
+}
+
+.tools .round-tool {
+  width: auto;
+  padding-inline: 12px;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.tools .pause {
+  background: var(--lime);
+  color: var(--ink);
+}
+.phone #shell header:has(.round-tool) {
+  position: sticky;
+  top: 0;
+  height: 52px;
+  z-index: 3;
+  background: var(--ink);
+}
+.phone header:has(.round-tool) .brand,
+.phone header:has(.round-tool) .status:not(.off),
+.phone header:has(.round-tool) .end-game span {
+  display: none;
+}
+.phone header:has(.round-tool) .tools {
+  width: 100%;
+  gap: 6px;
+}
+.phone header:has(.round-tool) .end-game {
+  width: 40px;
+  margin-left: auto;
+}
+.phone header:has(.round-tool) .off {
+  font-size: 0;
+  margin: 0;
+}
+.phone header:has(.round-tool) ~ main .game-header {
+  top: 52px;
+}
+.game-screen .game-phase {
+  color: var(--lime);
+  font-weight: 800;
+  font-size: 17px;
+}
+.question.panel .tag {
+  background: var(--lime);
+  color: var(--ink);
+  font-weight: 800;
+}
+main[inert] {
+  visibility: hidden;
+}
+body:has(.interlude:not([hidden])) {
+  overflow: hidden;
+}
+.interlude:not([hidden]) {
+  position: fixed;
+  inset: 20% 5% 10%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+.interlude small {
+  color: var(--lime);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-weight: 800;
+}
+.interlude h2 {
+  display: block;
+  font: 400 clamp(36px, 8vw, 94px)/1.2 Anton, sans-serif;
+  margin: 14px 0 24px;
+}
+.interlude:not(.paused) strong {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 1.7em;
+  aspect-ratio: 1;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: clamp(42px, 6vw, 72px);
+}
+.rules-dialog h3 {
+  margin: 18px 0 6px;
+}
+.rules-dialog p {
+  line-height: 1.45;
+}
+.rules-dialog .rules-status {
+  color: var(--lime);
+  margin-bottom: 14px;
+}
+.rules-dialog summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+.rules-dialog summary::marker {
+  color: var(--lime);
+}
+.rules-dialog details p {
+  margin-bottom: 12px;
+  color: var(--dim);
+}
+.rules-dialog details {
+  border-bottom: 1px solid var(--border);
+}
+.rules-dialog b {
+  float: right;
+  white-space: nowrap;
+}
+@media (max-width: 1100px) {
+  .host header:has(.round-tool) .status:not(.off) {
+    display: none;
+  }
+  .host header:has(.round-tool) .brand {
+    font-size: 19px;
   }
 }

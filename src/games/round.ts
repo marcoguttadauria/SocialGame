@@ -48,6 +48,7 @@ export interface QuestionView {
     | 'title_vote'
     | 'meme_write'
     | 'meme_vote'
+  stage?: 'night' | 'discussion' | 'vote' | 'tiebreak' | 'speechA' | 'speechB' | 'revote' | 'cavia'
   prompt: string
   options: Choice[]
   index: number

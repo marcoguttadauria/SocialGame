@@ -18,6 +18,7 @@ const paths = {
   undo: '<path d="M3 9h12a5 5 0 0 1 0 10h-3M9 3 3 9l6 6"/>',
   book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
   chevron: '<path d="m5 9 7 7 7-7"/>',
+  pause: '<path stroke-width="4" d="M8 5v14m8-14v14"/>',
   play: '<path fill="currentColor" d="M6 4v16l14-8Z"/>',
   bolt: '<path fill="currentColor" d="M14 2 4 14h7l-1 8 10-12h-7z"/>',
   phone: '<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4"/>',

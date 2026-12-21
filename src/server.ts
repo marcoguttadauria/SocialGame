@@ -183,6 +183,10 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
                 room.resetConfig(loadConfig(configFile, true))
                 send(ws, { type: 'notice', message: 'Impostazioni ripristinate.' })
                 break
+              case 'pause':
+              case 'unpause':
+                room.setPause({ type: msg.type, matchNumber: msg.matchNumber }, now)
+                break
               case 'end_match':
                 room.endMatch(msg.matchNumber)
                 break
@@ -213,8 +217,10 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
               case 'replay':
                 room.manage(client.id, { type: 'replay' }, now)
                 break
+              case 'pause':
+              case 'unpause':
               case 'end_match':
-                room.manage(client.id, { type: 'end_match', matchNumber: msg.matchNumber }, now)
+                room.manage(client.id, { type: msg.type, matchNumber: msg.matchNumber }, now)
                 break
               case 'match_settings':
                 room.manage(client.id, { type: 'match_settings', settings: msg.settings }, now)

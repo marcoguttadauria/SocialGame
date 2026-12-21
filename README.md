@@ -31,6 +31,10 @@ Sul Mac già configurato fai doppio clic su **ZeroChiacchiere.app** nella cartel
 3. Il primo giocatore che entra in lobby diventa l’host. Dal suo controller apre **Impostazioni partita**, sceglie quanti round giocare, il minigioco di ogni round e i tempi delle relative fasi. Può includere lo stesso minigioco più volte. Dopo aver salvato, preme **Inizia partita** quando ci sono almeno quattro giocatori connessi.
 4. Al podio l’host preme **Torna in lobby** per rigiocare con i partecipanti e le impostazioni della partita precedente. Per fermare il server avviato dall'app scegli **Esci da ZeroChiacchiere** nella barra dei menu.
 
+Durante un minigioco, **Regole** mostra le istruzioni, i tempi di ogni fase e il punteggio. Tocca una fase per approfondirla. La consultazione è personale e il tempo continua a scorrere.
+
+Con **Pausa**, dal telefono dell’host o dallo schermo comune, fermi per tutti il timer e le azioni di gioco. Le regole restano disponibili. Con **Riprendi** si continua dal tempo rimasto. Il limite di riconnessione per chi si scollega rimane attivo.
+
 Durante la partita, sullo schermo comune o dal telefono dell’host, scegli **Chiudi partita** e conferma con **Chiudi e torna in lobby**. Con **Annulla** si continua a giocare e il timer non si ferma. Gli altri giocatori non possono chiudere la partita.
 
 Al ritorno in lobby, anche dopo il podio, si azzerano punti, titoli e conferme di avvio. Le foto caricate escono dal mazzo. Restano i giocatori con sessione valida, il QR e le impostazioni. L’host può modificare i round e premere **Inizia partita** senza far rientrare il gruppo. La modalità test si chiude con **Esci dal test**.
@@ -70,6 +74,7 @@ La [guida alle regole](./regole.md) descrive svolgimento, tempi e punteggi inizi
 
 - Al primo avvio il server crea `config.json` da [config.default.json](./config.default.json). Modifica la copia locale a server fermo. Nella lobby vuota, **Impostazioni → Ripristina impostazioni** sullo schermo comune sovrascrive la copia e ricarica i valori iniziali. Dal controller, **Usa i valori iniziali** ripropone le impostazioni della stanza per la prossima partita.
 - [deck.json](./deck.json) contiene 12 quiz, 12 sondaggi e i dilemmi di Preferiresti. Il server pesca senza ripetizioni fino a esaurimento di ciascun mazzo, anche fra rivincite. Ogni quiz ha quattro opzioni e un indice corretto da 0 a 3.
+- `match.timers.transitionSec` imposta il conto alla rovescia prima di ogni fase di gioco successiva alla prima. Il valore predefinito è 3 secondi. In **Impostazioni partita** l’host può modificare **Conto alla rovescia tra le fasi** per tutti i minigiochi o inserire 0 per disattivarlo. La modalità test salta il conto alla rovescia.
 - `match.roundOrder` definisce la sequenza predefinita. L’host può aggiungere `indovina_parola` e `catena_disegni` dalle impostazioni in lobby.
 
 ## Sviluppo

@@ -233,6 +233,7 @@ export const preferiresti: Game = {
         !stage.startsWith('speech') && voters().length > 0 && answers.size === voters().length,
       view: (id) => ({
         ...question,
+        stage: stage === 'vote' && cavia ? 'cavia' : stage,
         detail:
           stage === 'speechA' || stage === 'speechB'
             ? `Arringa: ${defenders[stage === 'speechA' ? 0 : 1].name} difende l’opzione ${stage === 'speechA' ? 'A' : 'B'}.`

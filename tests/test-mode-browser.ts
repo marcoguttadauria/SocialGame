@@ -37,6 +37,14 @@ try {
     await page.getByText('Avanza fase').click()
     await game.locator('.game-card h1').waitFor()
     assert.equal(await game.locator('.game-name .game-logo').innerHTML(), logo)
+    await page.click('[data-action=rules]')
+    const sections = page.locator('.rules-dialog details')
+    assert.ok(await sections.count())
+    for (const section of await sections.all()) {
+      await section.locator('summary').click()
+      await section.locator('p').waitFor()
+    }
+    await page.click('[data-action=close]')
   }
   await page.selectOption('#test-game', 'bunny_hops')
   await page.getByText('Avvia gioco scelto').click()

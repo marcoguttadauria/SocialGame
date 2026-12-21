@@ -1,8 +1,10 @@
+import { phaseName } from './game-guide.ts'
 import { themeGame } from './game-art.ts'
 import './style.css'
 import {
   page,
   endMatchDialog,
+  rulesDialog,
   settings,
   header,
   emoji,
@@ -171,10 +173,48 @@ function canEndMatch() {
     (host || state.isHost)
   )
 }
+function inRound() {
+  return !!state && (host || !!state.me) && state.phase !== 'LOBBY' && state.phase !== 'GAME_OVER'
+}
+
+const interlude = document.createElement('section')
+interlude.className = 'interlude'
+interlude.hidden = true
+interlude.setAttribute('role', 'status')
+interlude.innerHTML = '<div><small></small><h2></h2><strong></strong></div>'
+main.before(interlude)
+
+function roundClock(now: number) {
+  const paused = state.pausedAt != null
+  const countdown = state.phase === 'PHASE_PLAY' ? Math.ceil((state.deadline - state.phaseDurationMs - now) / 1000) : 0
+  const blocked = inRound() && (paused || countdown > 0)
+  if (main.inert !== blocked) {
+    main.inert = blocked
+    interlude.hidden = !blocked
+    if (blocked) window.scrollTo(0, 0)
+  }
+  if (!blocked) return
+  const label = paused ? 'Partita in pausa' : 'Prossima fase'
+  const detail = paused ? (canEndMatch() ? 'Premi Riprendi per continuare' : 'Aspetta che l’host riprenda la partita') : String(countdown)
+  const [context, title, info] = interlude.firstElementChild!.children
+  const heading = phaseName(state)
+  if (context.textContent !== label) context.textContent = label
+  if (title.textContent !== heading) title.textContent = heading
+  if (info.textContent !== detail) info.textContent = detail
+  interlude.classList.toggle('paused', paused)
+}
+
+function updateRulesStatus() {
+  const status = dialog.querySelector('.rules-status')
+  if (!status) return
+  const timing = state.pausedAt != null ? 'In pausa' : state.deadline ? 'Il tempo continua' : 'In attesa dei giocatori'
+  status.textContent = phaseName(state) + ' · ' + timing
+}
+
 let previousHeader = ''
 function updateHeader() {
   const bar = document.querySelector('header')!
-  const html = header(host, muted || !audio, socket.readyState === WebSocket.OPEN, canEndMatch())
+  const html = header(host, muted || !audio, socket.readyState === WebSocket.OPEN, canEndMatch(), inRound(), state?.pausedAt != null)
   if (previousHeader === html) return
   const focused = bar.querySelector<HTMLElement>('button:focus')?.dataset.action
   bar.innerHTML = html
@@ -184,9 +224,10 @@ function updateHeader() {
 }
 function clock() {
   if (!state) return
-  const now = Date.now() + offset
+  const now = state.pausedAt ?? Date.now() + offset
+  roundClock(now)
   if (state.deadline) {
-    const ms = Math.max(0, state.deadline - now)
+    const ms = Math.min(state.phaseDurationMs || Infinity, Math.max(0, state.deadline - now))
     const remaining = String(Math.ceil(ms / 1000))
     for (const timer of main.querySelectorAll('#seconds, [data-drawing-seconds]')) {
       if (timer.textContent !== remaining) timer.textContent = remaining
@@ -215,7 +256,7 @@ function announce() {
       ? `Risultati. ${title}`
       : q.selected && !q.canAnswer
         ? 'Invio confermato.'
-        : `In gioco. ${title}`
+        : `${phaseName(state)}. ${title}`
   } else message = state.phase === 'GAME_OVER' ? 'Partita conclusa.' : 'Round concluso.'
   if (target.textContent !== message) target.textContent = message
 }
@@ -391,7 +432,10 @@ function connect() {
     if (!keepLiveDrawing && !keepChoices && !savedSettingsTimer) announce()
     if (resetScroll) window.scrollTo(0, 0)
     if (dialog.open) {
-      if (dialog.classList.contains('end-match')) {
+      if (dialog.classList.contains('rules-dialog')) {
+        if (!inRound() || newRound) dialog.close()
+        else updateRulesStatus()
+      } else if (dialog.classList.contains('end-match')) {
         if (
           !canEndMatch() ||
           dialog.querySelector<HTMLElement>('[data-action=confirm-end]')?.dataset.value !==
@@ -481,7 +525,13 @@ dialog.addEventListener('submit', (event) => {
     }
   })
   form.querySelector('.match-settings-error')!.textContent = ''
-  send('match_settings', { settings: { rounds, revealSec: Number(data.get('revealSec')) } })
+  send('match_settings', {
+    settings: {
+      rounds,
+      revealSec: Number(data.get('revealSec')),
+      transitionSec: Number(data.get('transitionSec')),
+    },
+  })
 })
 main.addEventListener('change', async (event) => {
   const control = event.target as HTMLInputElement | HTMLSelectElement
@@ -596,6 +646,16 @@ document.addEventListener('click', async (event) => {
   if (!button || button.disabled) return
   const { action, value } = button.dataset
   switch (action) {
+    case 'pause':
+    case 'unpause':
+      send(action, { matchNumber: state.matchNumber })
+      break
+    case 'rules':
+      dialog.className = 'rules-dialog'
+      dialog.innerHTML = rulesDialog(state)
+      updateRulesStatus()
+      dialog.showModal()
+      break
     case 'test_start':
       send('test_start', { game: value })
       break

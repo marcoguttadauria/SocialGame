@@ -189,6 +189,7 @@ export const infame: Game = {
         return {
           id,
           kind: 'infame',
+          stage,
           prompt:
             stage === 'night'
               ? 'Notte: controlla il tuo telefono'

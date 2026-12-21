@@ -21,6 +21,7 @@ export function validate(cfg: Config) {
   const finale = games.finale
   const natural = (n: number) => Number.isSafeInteger(n) && n > 0
   if (
+    !Number.isFinite(match.timers.transitionSec) || match.timers.transitionSec < 0 ||
     !natural(match.minPlayers) ||
     !natural(match.maxPlayers) ||
     match.minPlayers < 4 ||
@@ -190,6 +191,7 @@ export function loadConfig(file = 'config.json', reset = false): Config {
   const saved = JSON.parse(readFileSync(file, 'utf8'))
   const migrated = {
     ...saved,
+    match: { ...saved.match, timers: { transitionSec: defaults.match.timers.transitionSec, ...saved.match.timers } },
     globalScoring: { ...defaults.globalScoring, ...saved.globalScoring },
     games: { ...defaults.games, ...saved.games },
   }

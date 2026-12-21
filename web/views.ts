@@ -1,6 +1,6 @@
 import { gameLogo } from './game-art.ts'
 import type { MacStatus } from '../src/macos.ts'
-import { gameGuide } from './game-guide.ts'
+import { gameGuide, phaseName, phaseRules } from './game-guide.ts'
 import { avatar, icon } from './icons.ts'
 import type { BunnyTeam, QuestionView } from '../src/games/round.ts'
 import type { Snapshot } from '../src/room.ts'
@@ -35,11 +35,13 @@ function stats(s: State) {
     ${duration ? `<span>${icon('clock')} ${esc(duration)}</span>` : ''}</div>`
 }
 
-export function header(host: boolean, muted: boolean, online: boolean, managing = false) {
+export function header(host: boolean, muted: boolean, online: boolean, managing = false, inRound = false, paused = false) {
   return `<div class="brand"><svg viewBox="0 0 48 40" aria-hidden="true"><path fill="currentColor" d="M11 3h29q8 0 6 8l-4 17q-1 5-7 5H20L8 40l2-7H7q-8 0-6-8L5 9q1-6 6-6"/><path stroke="#18181a" stroke-width="4" stroke-linecap="round" d="M11 18h10m-4-5-2 10m15-3v.2m6-6v.2"/></svg>Zero<span>Chiacchiere</span></div>
   <div class="tools">
     <span role="status" class="status ${online ? '' : 'off'}"><i></i>${online ? (host ? 'Server online' : 'Online') : 'Riconnessione…'}</span>
-    ${managing ? `<button class="end-game" data-action="end-match">${icon('close')} <span>Chiudi partita</span></button>` : ''}
+    ${inRound ? `<button class="round-tool" data-action="rules">${icon('book')}Regole</button>` : ''}
+    ${inRound && managing ? `<button class="round-tool pause" data-action="${paused ? 'unpause' : 'pause'}">${icon(paused ? 'play' : 'pause')}${paused ? 'Riprendi' : 'Pausa'}</button>` : ''}
+    ${managing ? `<button class="end-game" data-action="end-match" aria-label="Chiudi partita">${icon('close')} <span>Chiudi partita</span></button>` : ''}
     ${
       host
         ? `<button data-action="sound" aria-pressed="${!muted}" title="${muted ? 'Attiva audio' : 'Disattiva audio'}">${icon(muted ? 'muted' : 'sound')}</button>
@@ -138,6 +140,20 @@ export function networkSetup() {
     </div>`
 }
 
+export function rulesDialog(s: State) {
+  const steps = phaseRules(s)
+  const guide = gameGuide(s)
+  return `<div class="row"><h2 id="dialog-title">Regole</h2><button data-action="close" aria-label="Chiudi">${icon('close')}</button></div>
+    <h3>${esc(s.title)}</h3><p class="rules-status"></p>
+    <p>${esc(guide.instructions)}</p>
+    <h3>Fasi e tempi</h3>
+    ${(s.gameTimers ?? []).map(t => `<details>
+      <summary>${esc(t.label)} <b>${t.seconds} s</b></summary>
+      <p>${esc(steps[t.key])}</p>
+    </details>`).join('')}
+    <h3>Punteggio</h3><p>${esc(guide.scoring)}</p>`
+}
+
 export function endMatchDialog(s: State) {
   return `<div class="row"><h2 id="dialog-title">Chiudere la partita?</h2></div>
     <p>Tutti torneranno nella lobby. I punteggi saranno azzerati${s.photoCount ? ' e le foto usciranno dal mazzo' : ''}.</p>
@@ -180,7 +196,7 @@ export function roundFields(catalog: GameSettings[], round: RoundSettings, index
 
 export function matchSettings(s: State, reset = false) {
   const { current, defaults, catalog, maxRounds } = s.lobbySettings!
-  const { rounds, revealSec } = reset ? defaults : current
+  const { rounds, revealSec, transitionSec } = reset ? defaults : current
   return `<div class="row"><h2 id="dialog-title">Impostazioni partita</h2><button data-action="close" title="Chiudi">${icon('close')}</button></div>
     <form id="match-settings-form">
       <div class="match-settings-top">
@@ -189,6 +205,8 @@ export function matchSettings(s: State, reset = false) {
           `<option ${i + 1 === rounds.length ? 'selected' : ''}>${i + 1}</option>`).join('')}</select>
         <label for="reveal-sec">Risultati e classifiche (s)</label>
         <input id="reveal-sec" name="revealSec" type="number" value="${revealSec}" inputmode="decimal" min="0" step="any" required>
+        <label for="transition-sec">Conto alla rovescia tra le fasi (s)<br><small>0 per disattivarlo</small></label>
+        <input id="transition-sec" name="transitionSec" type="number" value="${transitionSec ?? 3}" inputmode="decimal" min="0" step="any" required>
       </div>
       <div id="round-settings-list">${rounds.map((round, index) => roundFields(catalog, round, index)).join('')}</div>
       <p class="match-settings-error" role="alert"></p>
@@ -230,10 +248,10 @@ const bunnyTeamLabel = (team: BunnyTeam) => `<span class="game-badge bunny-team-
 
 function playerQuestion(
   game: State,
-  phase: string,
   heading: string,
   actions: string,
   {
+    phase = phaseLabel(game),
     badge = '',
     caption = '',
     subtitle = '',
@@ -244,6 +262,7 @@ function playerQuestion(
     bunny = false,
     bunnyTeam,
   }: {
+    phase?: string
     badge?: string
     caption?: string
     subtitle?: string
@@ -332,6 +351,12 @@ function confirmChoice(q: QuestionView, label: string) {
   return `<button type="button" class="primary" data-action="confirm-answer" ${q.draft === undefined ? 'disabled' : ''}>${label}</button><p class="note">${draftHint}</p>`
 }
 
+function phaseLabel(s: State) {
+  const q = s.question!
+  const count = q.count > 1 && q.kind !== 'chain_vote' ? ` · ${q.index} / ${q.count}` : ''
+  return phaseName(s) + count
+}
+
 function question(s: State, host: boolean) {
   const q = s.question!
   const result = q.result
@@ -339,54 +364,51 @@ function question(s: State, host: boolean) {
     ? `<img class="meme-image" src="${esc(q.image)}" alt="Immagine per il meme">`
     : ''
   const render = (
-    phase: string,
     actions: string,
-    options: Parameters<typeof playerQuestion>[4] = {},
+    options: Parameters<typeof playerQuestion>[3] = {},
     hostContext = options.media ?? '',
   ) => host
-    ? `<div class="question panel"><div class="row"><span class="tag">${phase}</span><span class="round-context">${gameLogo(s.gameId)}${esc(s.title)} <small>Round ${s.roundNumber}/${s.roundTitles.length}</small></span>${timer}</div>${timeTrack}<h1>${esc(q.prompt)}</h1>${hostContext}${actions}</div>`
-    : playerQuestion(s, phase, q.prompt, actions, options)
+    ? `<div class="question panel"><div class="row"><span class="tag">${esc(phaseLabel(s))}</span><span class="round-context">${gameLogo(s.gameId)}${esc(s.title)} <small>Round ${s.roundNumber}/${s.roundTitles.length}</small></span>${timer}</div>${timeTrack}<h1>${esc(q.prompt)}</h1>${hostContext}${actions}</div>`
+    : playerQuestion(s, q.prompt, actions, options)
 
   if (q.kind === 'guess_choose' || q.kind === 'guess_draw') {
-    const phase = `Turno ${q.index} di ${q.count}`
     const tally = `<div class="note">${q.received} / ${q.expected} hanno indovinato</div>`
     if (q.kind === 'guess_choose') {
       const options = q.canAnswer ? `<div class="options">${q.options.map((o) =>
         `<button class="option ${q.draft === o.id ? 'selected' : ''}" ${optionAction(q, o.id)}>${esc(o.label)}</button>`,
       ).join('')}</div>` : ''
-      return render(phase, options + confirmChoice(q, 'Conferma parola'), { subtitle: q.detail }, q.detail ? `<p>${esc(q.detail)}</p>` : '')
+      return render(options + confirmChoice(q, 'Conferma parola'), { subtitle: q.detail }, q.detail ? `<p>${esc(q.detail)}</p>` : '')
     }
     if (result) {
       const first = s.players.find((p) => p.id === result.winners[0])
       const points = s.me ? result.outcomes[s.me]?.delta : undefined
-      return render(phase, `<div class="note">${first ? `${esc(first.name)} ha indovinato per primo.` : 'Nessuno ha indovinato.'}${points === undefined ? '' : ` · ${signed(points)} punti`}</div>`, {
+      return render(`<div class="note">${first ? `${esc(first.name)} ha indovinato per primo.` : 'Nessuno ha indovinato.'}${points === undefined ? '' : ` · ${signed(points)} punti`}</div>`, {
         caption: 'La parola era',
         media: q.drawing ? renderDrawing(q.drawing) : '',
       })
     }
-    if (host) return render(phase, tally, {}, `<p>${esc(q.detail ?? '')}</p>${liveDrawing()}`)
+    if (host) return render(tally, {}, `<p>${esc(q.detail ?? '')}</p>${liveDrawing()}`)
     if (q.guessArtist && q.canAnswer)
-      return playerQuestion(s, phase, 'Disegna la parola', drawingEditor(q.prompt, true), {
+      return playerQuestion(s, 'Disegna la parola', drawingEditor(q.prompt, true), {
         instruction: 'Il disegno appare in diretta sullo schermo comune. Niente lettere o numeri.',
       })
     const controls = q.canAnswer
       ? `<form id="guess-form"><label for="reply">Il tuo tentativo</label><input id="reply" name="reply" maxlength="80" required autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary">Prova</button></form>`
       : `<div class="note">${q.selected ? 'Hai indovinato! Aspetta gli altri.' : 'Aspetta il prossimo turno.'}</div>`
-    return render(phase, controls, { subtitle: q.detail, instruction: q.canAnswer ? 'Guarda il disegno sullo schermo comune.' : '' })
+    return render(controls, { subtitle: q.detail, instruction: q.canAnswer ? 'Guarda il disegno sullo schermo comune.' : '' })
   }
   if (q.kind === 'chain_write' || q.kind === 'chain_draw') {
-    const phase = `Passaggio ${q.index} di ${q.count}`
-    if (host) return render(phase, `<div class="note">${q.received} / ${q.expected} contributi ricevuti</div>`)
+    if (host) return render(`<div class="note">${q.received} / ${q.expected} contributi ricevuti</div>`)
     const media = q.drawing ? renderDrawing(q.drawing) : ''
-    if (!q.canAnswer) return render(phase, `<div class="note">${q.selected ? 'Contributo inviato.' : 'Aspetta il prossimo passaggio.'}</div>`, {}, '')
-    if (q.kind === 'chain_draw') return playerQuestion(s, phase, 'Disegna la frase', drawingEditor(q.prompt))
-    return render(phase, `<form id="chain-form"><label for="reply">${q.drawing ? 'La tua descrizione' : 'La tua frase'}</label><input id="reply" name="reply" maxlength="180" required autocomplete="off"><button class="primary">Invia</button></form>`, { media })
+    if (!q.canAnswer) return render(`<div class="note">${q.selected ? 'Contributo inviato.' : 'Aspetta il prossimo passaggio.'}</div>`, {}, '')
+    if (q.kind === 'chain_draw') return playerQuestion(s, 'Disegna la frase', drawingEditor(q.prompt))
+    return render(`<form id="chain-form"><label for="reply">${q.drawing ? 'La tua descrizione' : 'La tua frase'}</label><input id="reply" name="reply" maxlength="180" required autocomplete="off"><button class="primary">Invia</button></form>`, { media })
   }
   if (q.kind === 'chain_show') {
     const entries = q.chainSteps!.map(({ author, kind, value }) =>
       `<li><strong>${kind === 'phrase' ? 'Frase iniziale' : kind === 'drawing' ? 'Disegno' : 'Descrizione'}</strong><small>${esc(author)}</small>${kind === 'drawing' ? renderDrawing(value) : `<p>${esc(value)}</p>`}</li>`,
     ).join('')
-    return render(`Catena ${q.index} di ${q.count}`, `<ol class="chain-entries">${entries}</ol>`)
+    return render(`<ol class="chain-entries">${entries}</ol>`)
   }
   if (q.kind === 'chain_vote') {
     const options = q.options.map((o) => {
@@ -402,14 +424,14 @@ function question(s: State, host: boolean) {
       ? winners.length ? `Vince: ${winners.map((p) => esc(p.name)).join(', ')}${points ? ` · ${signed(points.delta)} punti` : ''}` : 'Nessun voto ricevuto.'
       : host ? `${q.received} / ${q.expected} voti ricevuti`
       : q.selected ? 'Voto inviato.' : 'Scegli una catena diversa dalla tua.'
-    return render('Voto', `<div class="options ${q.options.length > 8 ? 'many' : ''}">${options}</div>${host ? '' : confirmChoice(q, 'Invia voto')}<div class="note">${status}</div>`)
+    return render(`<div class="options ${q.options.length > 8 ? 'many' : ''}">${options}</div>${host ? '' : confirmChoice(q, 'Invia voto')}<div class="note">${status}</div>`)
   }
   if (q.kind === 'bunny') {
     const personal = s.me && q.result?.outcomes[s.me]
     const outcome = personal ? `<div class="note">${signed(personal.delta)} punti</div>` : ''
     const bunny = q.bunny
     const phase = `Prova ${q.index} di ${q.count}`
-    if (!bunny) return render(phase, outcome, { subtitle: q.detail })
+    if (!bunny) return render(outcome, { subtitle: q.detail })
     const stage = bunny.stage === 'prepare' ? 'Preparazione' : bunny.stage === 'result' ? 'Turno concluso' : 'In gioco'
     const suggester = bunny.suggester && bunny.stage !== 'result' ? `Suggerisce ${bunny.suggester}` : ''
     const tally = `${q.received} ${q.received === 1 ? 'indovinata' : 'indovinate'}`
@@ -438,7 +460,8 @@ function question(s: State, host: boolean) {
       : `<div class="note">${esc(bunny.stage === 'result' ? q.detail ?? '' : bunny.overview)}</div>`
     const bunnyTeam = bunny.yourTeam
     const playerPhase = bunnyTeam === bunny.team ? phase : `${phase} · Turno della Squadra ${bunny.team}`
-    return playerQuestion(s, playerPhase, title, controls + teams + outcome, {
+    return playerQuestion(s, title, controls + teams + outcome, {
+      phase: playerPhase,
       badge: bunnyTeam ? bunny.category : `Spettatore · ${bunny.category}`,
       caption: q.canAnswer && card ? 'Carta da indovinare' : '',
       subtitle,
@@ -459,7 +482,7 @@ function question(s: State, host: boolean) {
       ? 'Rispondi correttamente per vincere la puntata, altrimenti la perdi.'
       : 'Vinci la puntata se il finalista che hai scelto risponde correttamente.'
     const secrecy = 'Le puntate restano segrete fino alla risposta.'
-    return render(host ? 'Finale · puntate' : 'Puntate', controls, {
+    return render(controls, {
       subtitle: `Finalisti · ${q.options.map((o) => o.label).join(', ')}`,
       instruction,
       restriction: q.finalRole === 'finalist' ? secrecy : `I sabotaggi sullo stesso finalista non si sommano. ${secrecy}`,
@@ -483,13 +506,13 @@ function question(s: State, host: boolean) {
       : q.selected && !result ? '<div class="note sent">Voto inviato</div>' : ''
     const count = host && q.expected ? `<div class="note">${q.received} / ${q.expected} voti ricevuti</div>` : ''
     if (!host && q.secretRole)
-      return playerQuestion(s, 'Notte', q.secretRole, controls, {
+      return playerQuestion(s, q.secretRole, controls, {
         caption: 'Il tuo ruolo segreto',
         status: q.selected ? '<div class="note sent">Azione confermata. Aspetta il giorno.</div>' : '',
         subtitle: q.roleInfo,
         instruction: q.roleRule,
       })
-    return render(host ? 'L’Infame tra Noi' : '', controls + outcome + count, {
+    return render(controls + outcome + count, {
       instruction: result || q.selected ? '' : q.detail,
       status: result && q.detail ? `<div class="note">${esc(q.detail)}</div>` : '',
     }, q.detail ? `<p>${esc(q.detail)}</p>` : '')
@@ -501,8 +524,8 @@ function question(s: State, host: boolean) {
         ? `<div class="options">${q.options.map((o) => `<button class="option ${q.draft === o.id ? 'selected' : ''}" ${optionAction(q, o.id)}>${esc(o.label)}</button>`).join('')}</div>${confirmChoice(q, 'Invia didascalia')}`
         : `<form id="meme-form"><label for="reply">La tua didascalia</label><input id="reply" maxlength="180" required autocomplete="off"><button class="primary">Invia didascalia</button></form>`
       : `<div class="note">${host ? `${q.received} / ${q.expected} didascalie ricevute` : q.selected ? 'Didascalia inviata!' : 'In attesa degli altri.'}</div>`
-    return host ? render('Fabbrica del meme', controls, { media: memeImage })
-      : playerQuestion(s, 'Didascalia', memeImage ? 'La tua immagine' : 'Didascalie', controls, {
+    return host ? render(controls, { media: memeImage })
+      : playerQuestion(s, memeImage ? 'La tua immagine' : 'Didascalie', controls, {
         media: memeImage,
         instruction: q.canAnswer ? cards ? 'Scegli una didascalia per questa immagine.' : q.prompt : '',
       })
@@ -512,18 +535,18 @@ function question(s: State, host: boolean) {
     const controls = !host && q.canAnswer
       ? `<form id="title-form"><label for="reply">Il tuo titolo</label><input id="reply" maxlength="180" required autocomplete="off"><button class="primary">Invia titolo</button></form>`
       : `<div class="note">${host ? `${q.received} / ${q.expected} titoli ricevuti` : q.selected ? 'Titolo inviato!' : 'In attesa degli altri.'}</div>`
-    return host ? render('Titolo falso', controls, { media })
-      : playerQuestion(s, 'Titolo falso', 'Il disegno', controls, { media, instruction: q.canAnswer ? q.prompt : '' })
+    return host ? render(controls, { media })
+      : playerQuestion(s, 'Il disegno', controls, { media, instruction: q.canAnswer ? q.prompt : '' })
   }
   if (q.kind === 'draw')
-    return render('Disegno', !host && q.canAnswer
+    return render(!host && q.canAnswer
       ? drawingEditor(q.prompt)
       : `<div class="note">${host ? `${q.received} / ${q.expected} disegni ricevuti` : q.selected ? 'Disegno inviato! Aspetta gli altri.' : 'In attesa della prossima fase.'}</div>`, {
       caption: q.canAnswer ? 'Frase da disegnare' : '',
       instruction: q.canAnswer ? 'Disegna la frase nella tela qui sotto.' : '',
     })
   if (q.kind === 'write')
-    return render(`Scrittura · ${q.index} / ${q.count}`, !host && q.canAnswer
+    return render(!host && q.canAnswer
       ? `<form id="write-form"><label for="reply">La tua risposta</label><input id="reply" maxlength="180" required autocomplete="off" placeholder="Scrivi qui…"><button class="primary">Invia risposta</button><button type="button" class="secondary" data-action="panic">Tasto panico · metà punti</button></form>`
       : `<div class="note">${host ? `${q.received} / ${q.expected} risposte ricevute` : q.selected ? 'Risposta inviata! Aspetta gli altri.' : 'In attesa della prossima sfida.'}</div>`, {
       instruction: q.canAnswer ? 'Scrivi una risposta alla frase.' : '',
@@ -599,7 +622,6 @@ function question(s: State, host: boolean) {
   const instruction = q.canAnswer ? prefer ? detail : q.kind === 'final_quiz' ? `${note}. ${detail}`.trim() : note : ''
   const status = !host && q.kind === 'prefer_speech' && detail ? `<div class="note">${esc(detail)}</div>` : ''
   return render(
-    `${prefer ? (host ? 'Preferiresti' : q.kind === 'prefer_speech' ? 'Arringa' : 'Dilemma') : quiz ? 'Quiz' : duel ? host ? 'Sfida' : 'Votazione' : 'Sondaggio'} · ${q.index} / ${q.count}`,
     `${wager}<div class="options ${quiz ? 'quiz' : 'poll'} ${q.options.length > 8 ? 'many' : ''}">${options}</div>
     ${host ? '' : confirmChoice(q, quiz || titleVote ? 'Invia risposta' : 'Invia voto')}
     ${showNote ? `<div class="note ${q.selected && !result && !host ? 'sent' : ''}">${note}</div>` : ''}`,

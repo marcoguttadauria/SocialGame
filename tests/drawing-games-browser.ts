@@ -9,7 +9,9 @@ import { readyRound } from './helpers.ts'
 
 const folder = mkdtempSync(join(tmpdir(), 'socialgame-drawing-'))
 const config = join(folder, 'config.json')
-writeFileSync(config, JSON.stringify(defaults))
+const cfg = structuredClone(defaults)
+cfg.match.timers.transitionSec = 0.25
+writeFileSync(config, JSON.stringify(cfg))
 const server = await serve(0, config)
 const browser = await chromium.launch()
 try {
@@ -22,6 +24,7 @@ try {
   }
   async function draw(phone: Page, release = true) {
     const canvas = phone.locator('#drawing')
+    await canvas.waitFor()
     await canvas.scrollIntoViewIfNeeded()
     const box = (await canvas.boundingBox())!
     await phone.mouse.move(box.x + 30, box.y + 35)
@@ -113,7 +116,7 @@ try {
   await screen.locator('.chain-entries').waitFor()
   assert.equal(await screen.locator('.chain-entries li').count(), 3)
   for (const phone of phones) {
-    await phone.getByRole('heading', { name: 'Quale catena ti ha fatto più ridere?' }).waitFor()
+    await phone.getByRole('heading', { name: 'Quale catena ti ha fatto più ridere?' }).waitFor({ timeout: 8000 })
     assert.ok(await phone.getByRole('button', { name: '(la tua)' }).isDisabled())
     await phone.locator('.option:not(:disabled)').first().click()
     await phone.click('[data-action=confirm-answer]')

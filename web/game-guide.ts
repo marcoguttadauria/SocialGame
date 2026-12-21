@@ -95,3 +95,94 @@ export function gameGuide(s: Snapshot): Guide {
       }
   }
 }
+
+export function phaseName(s: Snapshot): string {
+  const q = s.question
+  if (s.phase === 'ROUND_INTRO') return 'Preparazione'
+  if (s.phase === 'ROUND_SCOREBOARD') return 'Classifica del round'
+  if (!q) return 'Podio finale'
+  const labels = {
+    quiz: 'Quiz', poll: 'Sondaggio', write: 'Scrittura', duel: 'Voto sulle risposte',
+    draw: 'Disegno', art_vote: 'Voto sui disegni', title_write: 'Titolo falso',
+    title_vote: 'Cerca il titolo vero', meme_write: 'Didascalie', meme_vote: 'Voto sui meme',
+    guess_choose: 'Scelta della parola', guess_draw: 'Disegno e tentativi',
+    chain_write: q.index === 1 ? 'Frase iniziale' : !s.me ? 'Disegno o descrizione' : 'Descrizione',
+    chain_draw: 'Disegno', chain_show: 'Catene in mostra', chain_vote: 'Voto sulle catene',
+    final_bet: 'Puntate', final_quiz: 'Quiz finale',
+    prefer_vote: q.stage === 'revote' ? 'Rivoto' : q.stage === 'cavia' ? 'Cavia' : 'Dilemma',
+    prefer_speech: q.stage === 'speechA' ? 'Arringa A' : 'Arringa B',
+    infame: q.stage === 'night' ? 'Notte' : q.stage === 'discussion' ? 'Discussione' :
+      q.stage === 'tiebreak' ? 'Ballottaggio' : 'Votazione',
+    bunny: q.bunny?.stage === 'prepare' ? 'Preparazione' : q.bunny?.category ?? 'Turno',
+  }
+  const name = labels[q.kind]
+  if (s.phase !== 'PHASE_REVEAL') return name
+  if (q.kind === 'guess_draw') return 'Soluzione'
+  if (q.kind === 'final_bet') return 'Puntate chiuse'
+  if (['write', 'draw', 'meme_write', 'title_write'].includes(q.kind)) return name + ' · Tempo concluso'
+  if (q.kind === 'infame' && q.stage === 'night') return 'Fine della notte'
+  return q.result && q.expected ? 'Risultati · ' + name : name + ' · Fine fase'
+}
+
+export function phaseRules(s: Snapshot): Record<string, string> {
+  switch (s.gameId) {
+    case 'sputtanamento':
+      return {
+        answerTimeSec: `Nei quiz, una serie di ${s.scoring.streakTarget} risposte giuste vale ${s.scoring.streakBonusPoints} punti extra. Nei sondaggi, se più persone arrivano prime a pari merito, valgono tutte. Se non rispondi ricevi ${s.scoring.afkPenaltyPoints} punti.`,
+      }
+    case 'botta_risposta':
+      return {
+        writeTimeSec: 'Scrivi fino a 180 caratteri per ogni frase assegnata. Se sei a corto di idee, usa il tasto panico.',
+        voteTimeSec: `Non puoi votare la tua risposta. Se scegli una risposta vincente guadagni ${s.scoring.sniperVoteBonusPoints} punti. In parità ${s.duelRules.tieSplitPoints ? 'gli autori dividono il premio' : 'vince chi ha inviato prima'}.`,
+      }
+    case 'galleria_orrori':
+      return {
+        drawTimeSec: 'Rappresenta la frase segreta e invia il disegno dal telefono prima dello scadere del tempo.',
+        fakeTitleWriteTimeSec: 'Inventa un titolo plausibile per convincere gli altri a sceglierlo al posto di quello vero.',
+        voteTimeSec: s.galleryRules.variant === 'duels'
+          ? 'Confronta i disegni e vota il tuo preferito. Non puoi votare il tuo.'
+          : 'Cerca il titolo originale tra le proposte e conferma la scelta.',
+      }
+    case 'indovina_parola':
+      return {
+        chooseTimeSec: 'Chi disegna sceglie una delle tre parole. Se il tempo scade, viene selezionata la prima.',
+        guessTimeSec: 'Il disegno appare in diretta. Puoi riprovare dopo un errore. Il turno finisce quando tutti hanno indovinato o scade il tempo.',
+      }
+    case 'catena_disegni':
+      return {
+        writeTimeSec: 'Inizia con una frase. Quando ricevi un disegno, descrivilo in massimo 180 caratteri.',
+        drawTimeSec: 'Disegna la frase ricevuta. Il prossimo giocatore vedrà solo il tuo disegno.',
+        showTimeSec: 'Guardate insieme come ogni frase è cambiata di mano in mano.',
+        voteTimeSec: 'Vota una catena diversa da quella che hai iniziato.',
+      }
+    case 'fabbrica_meme':
+      return {
+        writeTimeSec: s.memeRules.mode === 'cards' ? 'Scegli una carta e conferma la didascalia.' : 'Scrivi una didascalia di massimo 180 caratteri e inviala.',
+        voteTimeSec: 'Per ogni immagine scegli la didascalia più divertente tra quelle degli altri giocatori.',
+      }
+    case 'preferiresti':
+      return {
+        standardVoteTimeSec: 'Se tutti votano la stessa opzione, nessuno guadagna punti.' + (s.preferRules.allInEnabled ? ` Con ALL-IN moltiplichi il premio per ${s.preferRules.allInMultiplier}, ma se perdi ti viene sottratto il premio base.` : ''),
+        caviaVoteTimeSec: 'La Cavia sceglie in segreto. Gli altri cercano di prevedere cosa sceglierà.',
+        debateSpeechPerPlayerSec: 'Se il voto è equilibrato, un giocatore per parte difende la propria scelta. Parla prima A, poi B.',
+        debateRevoteTimeSec: 'I difensori si astengono. Tutti gli altri votano di nuovo. In parità nessuna parte vince.',
+      }
+    case 'bunny_hops':
+      return {
+        prepareTimeSec: 'Controlla la tua squadra e chi suggerisce. Ogni squadra affronta una volta ciascuna delle tre prove.',
+        turnTimeSec: 'Mimo solo con gesti ed espressioni. Per descrivere evita gesti, traduzioni e parti della parola. Per le canzoni canticchia solo la melodia.',
+      }
+    case 'infame':
+      return {
+        nightActionTimeSec: 'Il Guardone verifica se una persona è Infame. Lo Scambiaruoli scambia i ruoli di altri due giocatori. Gli altri confermano di aver letto il ruolo.',
+        discussionTimeSec: 'Discutete dei sospetti. Gli Infami devono evitare la condanna. Lo Scemo cerca di farsi condannare.',
+        voteTimeSec: 'Contano i ruoli dopo lo scambio. Se viene condannato lo Scemo, vince lui. Altrimenti basta condannare un Infame per far vincere gli innocenti. Se nessun Infame viene condannato, vincono gli Infami.',
+        tiebreakerVoteTimeSec: 'Si rivota solo tra i giocatori in parità. Se la parità persiste, decide il sorteggio.',
+      }
+    case 'finale':
+      return {
+        betTimeSec: 'Scegli una puntata entro il limite mostrato sul telefono. I sabotaggi sullo stesso finalista non si sommano.',
+        answerTimeSec: 'Rispondono solo i finalisti. Se il finalista su cui hai puntato non risponde, la puntata ti viene restituita.',
+      }
+  }
+}

@@ -28,13 +28,15 @@ type Phase = 'LOBBY' | 'ROUND_INTRO' | 'PHASE_PLAY' | 'PHASE_REVEAL' | 'ROUND_SC
 
 type Member = Player & { token: string; reactionAt: number }
 export type EndMatch = { type: 'end_match'; matchNumber: number }
-export type HostCommand = EndMatch | { type: 'start' | 'replay' } | { type: 'match_settings'; settings: unknown }
+export type PauseCommand = { type: 'pause' | 'unpause'; matchNumber: number }
+export type HostCommand = PauseCommand | EndMatch | { type: 'start' | 'replay' } | { type: 'match_settings'; settings: unknown }
 
 export class Room {
   cfg: Config
   members: Member[] = []
   phase: Phase = 'LOBBY'
   deadline = 0
+  pausedAt: number | null = null
   private phaseDurationMs = 0
   private matchNumber = 0
   roundIndex = 0
@@ -70,6 +72,9 @@ export class Room {
   private get revealSec() {
     return (!this.testGame ? this.settings?.revealSec : undefined) ?? this.cfg.match.timers.revealPerItemSec
   }
+  private get transitionSec() {
+    return this.testGame ? 0 : (this.settings?.transitionSec ?? this.cfg.match.timers.transitionSec)
+  }
   private get roundConfig(): Config {
     const round = this.settings?.rounds[this.roundIndex]
     if (!round || this.testGame) return this.cfg
@@ -83,6 +88,9 @@ export class Room {
     if (this.testGame || id !== this.hostId || !this.active.some((member) => member.id === id))
       throw new Error('Solo l’host può gestire la partita.')
     switch (command.type) {
+      case 'pause':
+      case 'unpause':
+        return this.setPause(command, now)
       case 'start':
         return this.start(now)
       case 'end_match':
@@ -92,6 +100,18 @@ export class Room {
       case 'match_settings':
         if (this.phase !== 'LOBBY') throw new Error('Le impostazioni si possono cambiare solo in lobby.')
         this.settings = parseMatchSettings(command.settings, this.cfg, this.maxRounds)
+    }
+  }
+
+  setPause(command: PauseCommand, now: number) {
+    if (this.testGame || this.phase === 'LOBBY' || this.phase === 'GAME_OVER' ||
+        command.matchNumber !== this.matchNumber) throw new Error('Pausa non disponibile.')
+    if (command.type === 'pause') {
+      this.pausedAt ??= now
+    } else if (this.pausedAt !== null) {
+      if (this.deadline) this.deadline += now - this.pausedAt
+      this.pausedAt = null
+      this.startIfReady(now)
     }
   }
 
@@ -168,6 +188,7 @@ export class Room {
 
   private enter(phase: Phase, now: number, seconds?: number) {
     this.drafts.clear()
+    this.pausedAt = null
     this.phase = phase
     this.phaseDurationMs = (seconds ?? 0) * 1000
     this.deadline = seconds ? now + this.phaseDurationMs : 0
@@ -221,17 +242,18 @@ export class Room {
   }
 
   private beginRound(now: number) {
-    if (this.round!.next()) this.enter('PHASE_PLAY', now, this.round!.duration)
+    const delay = this.phase === 'ROUND_INTRO' ? 0 : this.transitionSec * 1000
+    if (this.round!.next()) this.enter('PHASE_PLAY', now + delay, this.round!.duration)
     else this.enter('ROUND_SCOREBOARD', now, this.revealSec)
   }
 
   private startIfReady(now: number) {
-    if (this.phase === 'ROUND_INTRO' && this.active.length > 0 &&
+    if (this.pausedAt === null && this.phase === 'ROUND_INTRO' && this.active.length > 0 &&
         this.active.every((member) => this.readyPlayers.has(member.id))) this.beginRound(now)
   }
 
   ready(id: string, now: number) {
-    if (this.phase !== 'ROUND_INTRO' || !this.active.some((member) => member.id === id))
+    if (this.pausedAt !== null || this.phase !== 'ROUND_INTRO' || !this.active.some((member) => member.id === id))
       throw new Error('Conferma non disponibile.')
     this.readyPlayers.add(id)
     this.startIfReady(now)
@@ -262,7 +284,7 @@ export class Room {
       if (this.phase === 'LOBBY') this.members = this.members.filter((m) => !m.expired)
       if (!this.members.some((m) => m.id === this.hostId && !m.expired)) this.hostId = this.active[0]?.id
     }
-    if (!this.deadline || now < this.deadline) return changed
+    if (this.pausedAt !== null || !this.deadline || now < this.deadline) return changed
     switch (this.phase) {
       case 'PHASE_REVEAL':
         this.beginRound(now)
@@ -292,7 +314,9 @@ export class Room {
     keepNightTimer = false,
   ) {
     if (
+      this.pausedAt !== null ||
       this.phase !== 'PHASE_PLAY' ||
+      now < this.deadline - this.phaseDurationMs ||
       now >= this.deadline ||
       this.round!.view().id !== questionId ||
       !this.active.some((m) => m.id === id)
@@ -331,6 +355,7 @@ export class Room {
     const m = this.active.find((p) => p.id === id)
     if (
       !m ||
+      this.pausedAt !== null ||
       !crowd.enabled ||
       !crowd.buttons.includes(button) ||
       now < m.reactionAt ||
@@ -383,6 +408,8 @@ export class Room {
     if (question && id) question.draft = this.drafts.get(id)?.choice
     return {
       phase: this.phase,
+      pausedAt: this.pausedAt,
+      gameTimers: gameTimers(this.roundConfig, this.gameId),
       matchNumber: this.matchNumber,
       ready: this.phase === 'ROUND_INTRO' && !!id && this.readyPlayers.has(id),
       readyCount: this.phase === 'ROUND_INTRO' ? this.active.filter((m) => this.readyPlayers.has(m.id)).length : 0,
@@ -399,7 +426,7 @@ export class Room {
       roundIds: this.testGame ? [this.gameId] : [...this.roundOrder],
       roundTitles: this.testGame ? [this.game.title] : this.roundOrder.map((game) => games[game].title),
       roundNumber: this.roundIndex + 1,
-      timers: { ...match.timers, revealPerItemSec: this.revealSec },
+      timers: { ...match.timers, revealPerItemSec: this.revealSec, transitionSec: this.transitionSec },
       rules: rules.sputtanamento,
       duelRules: rules.botta_risposta,
       galleryRules: rules.galleria_orrori,
@@ -440,8 +467,10 @@ export class Room {
         seconds: Object.fromEntries(gameTimers(this.cfg, game).map(({ key, seconds }) => [key, seconds])),
       })),
       revealSec: this.cfg.match.timers.revealPerItemSec,
+      transitionSec: this.cfg.match.timers.transitionSec,
     }
-    return { current: this.settings ?? defaults, defaults, catalog, maxRounds: this.maxRounds }
+    const current = { ...(this.settings ?? defaults), transitionSec: this.transitionSec }
+    return { current, defaults, catalog, maxRounds: this.maxRounds }
   }
 }
 

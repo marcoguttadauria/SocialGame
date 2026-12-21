@@ -18,6 +18,7 @@
     ],
     "timers": {
       "roundIntroSec": 10,
+      "transitionSec": 3,
       "revealPerItemSec": 5,
       "reconnectGraceSec": 90
     }
