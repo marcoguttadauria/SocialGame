@@ -1,0 +1,100 @@
+import type { GameId } from '../src/match-settings.ts'
+
+type GameArt = {
+  color: string
+  motif: string
+  logo: string
+}
+
+// Each game supplies a sticker (96 × 96) and a repeating line drawing (40 × 40).
+const art: Record<GameId, GameArt> = {
+  sputtanamento: {
+    color: '#caff42',
+    motif: 'M20 5 9 23h10l-2 12 13-19H19Z',
+    logo: `<path fill="currentColor" d="M25 51h18l8 29-16 3Z"/>
+      <path d="M17 35 40 31 66 10l10 53-32-8-23 5Q8 51 17 35Z"/>
+      <path fill="currentColor" d="m17 35 19-4 5 24-20 5Q8 51 17 35Z"/>
+      <path d="m78 26 7-7m-4 18 9-2m-7 12 7 3M47 36l10-7"/>`,
+  },
+  botta_risposta: {
+    color: '#ff91b9',
+    motif: 'M6 9h27v17H19l-8 7v-7H6Z',
+    logo: `<path fill="currentColor" d="M34 38h51v32H74l4 14-21-14H34Z"/>
+      <path d="M10 15h55v37H39L18 66l4-14H10Z"/>
+      <path d="m39 24-10 11h13l-8 9M57 61h14"/>`,
+  },
+  galleria_orrori: {
+    color: '#ba9bff',
+    motif: 'M4 20Q20 0 36 20Q20 40 4 20ZM25 20a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
+    logo: `<path fill="currentColor" d="M11 12h74v67H11Z"/><path fill="#191920" d="M21 22h54v47H21Z"/>
+      <path d="M29 70V48a19 19 0 0 1 38 0v30q-5 10-12 0l-6-6-7 8-7-8-6 5Z"/>
+      <path d="M42 46v5m13-5v5m-11 12q5-6 9 0M11 12l10 10m64-10L75 22"/>`,
+  },
+  indovina_parola: {
+    color: '#66e4ff',
+    motif: 'M9 29 28 10l4 4-19 19-7 1ZM24 14l4 4',
+    logo: `<path fill="currentColor" d="M12 80l4-20 46-46q6-6 12 0l6 6q6 6 0 12L33 77Z"/>
+      <path d="m16 60 17 17-21 3Zm36-36 17 17 8-8-17-17Z"/>
+      <path fill="none" d="M62 58c0-14 23-13 22 0 0 8-11 7-11 14m0 9v1M14 28h16m-8-8v16"/>`,
+  },
+  catena_disegni: {
+    color: '#66efbc',
+    motif: 'M0 20h8m24 0h8M15 13h10a7 7 0 0 1 0 14H15a7 7 0 0 1 0-14Z',
+    logo: `<g transform="rotate(42 48 48)">
+      <rect x="30" y="3" width="36" height="51" rx="18"/>
+      <rect x="42" y="15" width="12" height="27" rx="6" fill="#191920"/>
+      <rect x="30" y="42" width="36" height="51" rx="18" fill="currentColor"/>
+      <rect x="42" y="54" width="12" height="27" rx="6" fill="#191920"/>
+      <path d="M42 35v2q0 6 6 6h1v11h-1q-18 0-18-17v-2" stroke-width="4"/></g>
+      <path d="M17 19l9 9m3-17 3 8M69 68l9 9m-15-1 3 9"/>`,
+  },
+  fabbrica_meme: {
+    color: '#ffb655',
+    motif: 'M8 8h8v8H8Zm16 16h8v8h-8Z',
+    logo: `<path fill="currentColor" d="M10 81V34l22 12V30l22 13V27l13 8 2-23h13l4 69Z"/>
+      <path fill="#191920" d="M21 49h22v11H26Zm32 0h22l-5 11H53Zm-10 2h10"/>
+      <path d="M36 68h24q-12 15-24 0Z"/>`,
+  },
+  preferiresti: {
+    color: '#8faeff',
+    motif: 'M5 10h28m-6-6 6 6-6 6M35 30H7m6-6-6 6 6 6',
+    logo: `<path d="M42 84V12h12v72Z"/>
+      <path d="M8 18h61l17 13-17 13H8Z"/><path fill="currentColor" d="M88 51H27L10 64l17 13h61Z"/>
+      <path d="M26 36l6-11 6 11m-9-3h6M61 58v12h6q7-3 0-6 6-4 0-6Zm0 6h6" stroke-width="3"/>`,
+  },
+  bunny_hops: {
+    color: '#ff9ae7',
+    motif: 'M20 28Q2 12 13 7q6-1 7 21 3-23 11-18 7 6-11 18Z',
+    logo: `<path d="M33 42C3 9 25-11 44 38h9C54-7 85-3 66 42c27 15 16 44-17 44S5 57 33 42Z"/>
+      <path stroke="currentColor" d="m28 19 8 13m28-15-4 15" stroke-width="6"/>
+      <path d="M36 55v4m25-4v4M39 69q4 6 10 0 5 6 10 0m-12-4h4l-2 2Z"/>`,
+  },
+  infame: {
+    color: '#ff837c',
+    motif: 'M26 5a15 15 0 1 0 9 22A17 17 0 0 1 26 5Z',
+    logo: `<path fill="#191920" d="M9 39 28 11l20 10 20-10 19 28-8 33-31 13-31-13Z"/>
+      <path fill="currentColor" d="M8 32l40 12 40-12-7 29-21 8-12-9-12 9-21-8Z"/>
+      <path d="m21 46 18 6q-15 11-18-6Zm54 0-18 6q15 11 18-6Z" stroke-width="3"/>`,
+  },
+  finale: {
+    color: '#ffdb54',
+    motif: 'M20 3l4 13 13 4-13 4-4 13-4-13-13-4 13-4Z',
+    logo: `<path fill="currentColor" d="M12 82V13h72v69H72V24H24v58Z"/>
+      <path d="M24 25h48v17L24 63Z"/><path d="M49 32v2M9 83h78"/>
+      <path fill="currentColor" d="m33 65 10 5 6-12 7 12 10-5-4 17H37Z"/>`,
+  },
+}
+
+export function gameLogo(id: GameId) {
+  const { color, logo } = art[id]
+  return `<svg class="game-logo" aria-hidden="true" viewBox="0 0 96 96" color="${color}" fill="#fffbed" stroke="#191920" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${logo}</svg>`
+}
+
+export function themeGame(main: HTMLElement, id: GameId) {
+  if (main.dataset.game === id) return
+  const { color, motif } = art[id]
+  const tile = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><path fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" d="${motif}"/></svg>`
+  main.dataset.game = id
+  main.style.setProperty('--game-color', color)
+  main.style.setProperty('--game-pattern', `url("data:image/svg+xml,${encodeURIComponent(tile)}")`)
+}

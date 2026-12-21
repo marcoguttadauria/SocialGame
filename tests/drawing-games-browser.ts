@@ -72,6 +72,7 @@ try {
     const choice = artist.locator('.option').first()
     const word = (await choice.textContent())!.trim()
     await choice.click()
+    await artist.click('[data-action=confirm-answer]')
     await draw(artist, turn !== 0)
     await waitForInk(screen, '[data-live-drawing]', true)
     const guessers = phones.filter((phone) => phone !== artist)
@@ -115,6 +116,7 @@ try {
     await phone.getByRole('heading', { name: 'Quale catena ti ha fatto più ridere?' }).waitFor()
     assert.ok(await phone.getByRole('button', { name: '(la tua)' }).isDisabled())
     await phone.locator('.option:not(:disabled)').first().click()
+    await phone.click('[data-action=confirm-answer]')
   }
   await screen.locator('.winner').waitFor()
   await screen.getByRole('heading', { name: 'Podio finale' }).waitFor()

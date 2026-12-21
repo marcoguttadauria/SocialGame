@@ -27,13 +27,16 @@ const games: Record<GameId, Game> = {
 type Phase = 'LOBBY' | 'ROUND_INTRO' | 'PHASE_PLAY' | 'PHASE_REVEAL' | 'ROUND_SCOREBOARD' | 'GAME_OVER'
 
 type Member = Player & { token: string; reactionAt: number }
-export type HostCommand = { type: 'start' | 'replay' } | { type: 'match_settings'; settings: unknown }
+export type EndMatch = { type: 'end_match'; matchNumber: number }
+export type HostCommand = EndMatch | { type: 'start' | 'replay' } | { type: 'match_settings'; settings: unknown }
 
 export class Room {
   cfg: Config
   members: Member[] = []
   phase: Phase = 'LOBBY'
   deadline = 0
+  private phaseDurationMs = 0
+  private matchNumber = 0
   roundIndex = 0
   round?: Round
   deck: ReturnType<typeof createDeck>
@@ -42,6 +45,7 @@ export class Room {
   readyPlayers = new Set<string>()
   private hostId?: string
   private settings?: MatchSettings
+  private drafts = new Map<string, { choice: string; apply: () => void }>()
 
   constructor(cfg: Config, randomness: GameRandomness = liveRandomness) {
     this.cfg = cfg
@@ -51,8 +55,11 @@ export class Room {
   get active() {
     return this.members.filter((m) => m.offlineSince === null)
   }
+  private get gameId() {
+    return this.testGame ?? this.roundOrder[this.roundIndex]
+  }
   get game() {
-    return games[this.testGame ?? this.roundOrder[this.roundIndex]]
+    return games[this.gameId]
   }
   private get roundOrder() {
     return this.settings?.rounds.map((round) => round.game) ?? (this.cfg.match.roundOrder as GameId[])
@@ -78,6 +85,8 @@ export class Room {
     switch (command.type) {
       case 'start':
         return this.start(now)
+      case 'end_match':
+        return this.endMatch(command.matchNumber)
       case 'replay':
         return this.replay()
       case 'match_settings':
@@ -158,13 +167,16 @@ export class Room {
   }
 
   private enter(phase: Phase, now: number, seconds?: number) {
+    this.drafts.clear()
     this.phase = phase
-    this.deadline = seconds ? now + seconds * 1000 : 0
+    this.phaseDurationMs = (seconds ?? 0) * 1000
+    this.deadline = seconds ? now + this.phaseDurationMs : 0
   }
 
   start(now: number) {
     if (this.phase !== 'LOBBY') throw new Error('Partita già in corso.')
     if (this.active.length < this.cfg.match.minPlayers) throw new Error('Giocatori insufficienti.')
+    this.matchNumber++
     this.intro(now)
   }
 
@@ -226,6 +238,9 @@ export class Room {
   }
 
   private reveal(now: number) {
+    // At the deadline, score drafts after all explicit submissions.
+    for (const { apply } of this.drafts.values()) apply()
+    this.drafts.clear()
     this.round!.reveal()
     if (this.round!.skipReveal) this.beginRound(now)
     else this.enter('PHASE_REVEAL', now, this.revealSec)
@@ -268,7 +283,14 @@ export class Room {
     return true
   }
 
-  answer(id: string, questionId: string, choice: string, now: number) {
+  answer(
+    id: string,
+    questionId: string,
+    choice: string | null,
+    now: number,
+    draft = false,
+    keepNightTimer = false,
+  ) {
     if (
       this.phase !== 'PHASE_PLAY' ||
       now >= this.deadline ||
@@ -276,8 +298,31 @@ export class Room {
       !this.active.some((m) => m.id === id)
     )
       throw new Error('Votazione chiusa.')
-    const audience = this.round!.answer(id, choice)
-    if (this.round!.complete()) this.reveal(now)
+    if (draft || choice === null) {
+      const question = this.round!.view(id)
+      if (!question.canRevise || !question.canAnswer) throw new Error('Scelta non valida.')
+    }
+    if (draft) {
+      if (typeof choice !== 'string') throw new Error('Scelta non valida.')
+      const value = choice
+      this.round!.answer(id, value, (apply) => {
+        if (this.drafts.get(id)?.choice === value) return
+        this.drafts.delete(id)
+        this.drafts.set(id, { choice: value, apply })
+      })
+      return 'player'
+    }
+    let audience: ReturnType<Round['answer']> = undefined
+    if (choice === null) {
+      const pending = this.drafts.get(id)
+      if (!pending) throw new Error('Seleziona prima una risposta.')
+      pending.apply()
+    } else {
+      if (typeof choice !== 'string') throw new Error('Risposta non valida.')
+      audience = this.round!.answer(id, choice)
+    }
+    this.drafts.delete(id)
+    if (this.round!.complete(keepNightTimer)) this.reveal(now)
     else return audience
   }
 
@@ -297,11 +342,25 @@ export class Room {
   }
 
   replay() {
-    if (this.phase !== 'GAME_OVER') throw new Error('Partita non terminata.')
+    if (this.phase !== 'GAME_OVER' || this.testGame) throw new Error('Partita non terminata.')
+    this.returnToLobby()
+  }
+
+  endMatch(matchNumber: number) {
+    if (this.testGame || this.phase === 'LOBBY' || matchNumber !== this.matchNumber)
+      throw new Error('La partita non è più attiva.')
+    this.returnToLobby()
+  }
+
+  private returnToLobby() {
+    this.readyPlayers.clear()
+    this.deck.clearPhotos()
+    this.photoCount = 0
     this.members = this.members.filter((m) => !m.expired)
     for (const m of this.members) {
       m.points = 0
       m.titles = []
+      m.reactionAt = 0
     }
     this.roundIndex = 0
     this.round = undefined
@@ -319,11 +378,17 @@ export class Room {
     const hostId = this.testGame ? undefined : this.hostId
     const isHost = !!me && me.id === hostId && me.offlineSince === null
     const lobbySettings = this.phase === 'LOBBY' && isHost ? this.lobbySettings() : undefined
+    const question =
+      this.phase === 'PHASE_PLAY' || this.phase === 'PHASE_REVEAL' ? this.round!.view(id) : undefined
+    if (question && id) question.draft = this.drafts.get(id)?.choice
     return {
       phase: this.phase,
+      matchNumber: this.matchNumber,
       ready: this.phase === 'ROUND_INTRO' && !!id && this.readyPlayers.has(id),
       readyCount: this.phase === 'ROUND_INTRO' ? this.active.filter((m) => this.readyPlayers.has(m.id)).length : 0,
       deadline: this.deadline,
+      phaseDurationMs: this.phaseDurationMs,
+      gameId: this.gameId,
       title: this.game.title,
       min: match.minPlayers,
       max: match.maxPlayers,
@@ -331,6 +396,7 @@ export class Room {
       hostId,
       isHost,
       lobbySettings,
+      roundIds: this.testGame ? [this.gameId] : [...this.roundOrder],
       roundTitles: this.testGame ? [this.game.title] : this.roundOrder.map((game) => games[game].title),
       roundNumber: this.roundIndex + 1,
       timers: { ...match.timers, revealPerItemSec: this.revealSec },
@@ -358,8 +424,7 @@ export class Room {
         online: offlineSince === null,
       })),
       me: me?.id,
-      question:
-        this.phase === 'PHASE_PLAY' || this.phase === 'PHASE_REVEAL' ? this.round!.view(id) : undefined,
+      question,
     }
   }
 

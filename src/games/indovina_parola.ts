@@ -1,5 +1,5 @@
 import { drawing } from '../drawing.ts'
-import type { Choice, Game, Outcome, QuestionView } from './round.ts'
+import type { CommitChoice, Choice, Game, Outcome, QuestionView } from './round.ts'
 
 function normalizedWord(value: string) {
   return value.trim().toLocaleLowerCase('it').normalize('NFD').replace(/\p{M}/gu, '')
@@ -46,12 +46,14 @@ export const indovinaParola: Game = {
       return !guessed.has(who) && guessers().some((p) => p.id === who)
     }
 
-    function answer(who: string, value: string) {
+    function answer(who: string, value: string, commit: CommitChoice = (apply) => apply()) {
       if (!canAnswer(who)) throw new Error('Azione non disponibile.')
       if (stage === 'guess_choose') {
         const choice = choices.find((option) => option.id === value)
         if (!choice) throw new Error('Scegli una delle tre parole.')
-        word = choice.label
+        commit(() => {
+          word = choice.label
+        })
       } else if (who === players[turn].id) {
         sketch = value === '[]' ? undefined : drawing(value)
         return 'screen' as const
@@ -124,6 +126,7 @@ export const indovinaParola: Game = {
           expected: choosing ? 1 : guessers().length,
           selected: who && guessed.has(who) ? 'corretta' : undefined,
           canAnswer: canAnswer(who),
+          canRevise: choosing,
           noSelf: false,
           result,
         }

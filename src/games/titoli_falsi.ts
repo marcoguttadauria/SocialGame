@@ -1,5 +1,5 @@
 import type { Config, Deck } from '../config.ts'
-import type { Player, QuestionView, Outcome, Round } from './round.ts'
+import type { CommitChoice, Player, QuestionView, Outcome, Round } from './round.ts'
 import { drawing } from '../drawing.ts'
 
 export function fakeTitles(cfg: Config, players: Player[], deck: Deck): Round {
@@ -65,7 +65,7 @@ export function fakeTitles(cfg: Config, players: Player[], deck: Deck): Round {
     ]
     return values.sort((a, b) => a.id.localeCompare(b.id))
   }
-  function answer(p: string, value: string) {
+  function answer(p: string, value: string, commit: CommitChoice = (apply) => apply()) {
     if (!can(p)) throw new Error('Azione non disponibile.')
     if (stage === 'draw') submissions.set(p, drawing(value))
     else if (stage === 'title_write') {
@@ -79,7 +79,7 @@ export function fakeTitles(cfg: Config, players: Player[], deck: Deck): Round {
       fake.set(targets.get(p)!, { id: deck.randomness.uuid(), text, author: p })
     } else {
       if (!opts().some((o) => o.id === value)) throw new Error('Voto non valido.')
-      votes.set(p, value)
+      commit(() => votes.set(p, value))
     }
   }
   function reveal() {
@@ -173,6 +173,7 @@ export function fakeTitles(cfg: Config, players: Player[], deck: Deck): Round {
             : votes.get(who)
           : undefined,
         canAnswer: can(who),
+        canRevise: stage === 'title_vote',
         noSelf: true,
         result,
       }

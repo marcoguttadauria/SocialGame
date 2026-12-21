@@ -12,9 +12,10 @@
   <body>
     <div id="shell">
       <header></header>
-      <main aria-live="polite">Connessione in corso…</main>
+      <div id="announcement" class="visually-hidden" role="status"></div>
+      <main>Connessione in corso…</main>
     </div>
-    <dialog></dialog>
+    <dialog aria-labelledby="dialog-title"></dialog>
     <div id="toast" role="status"></div>
     <div id="effects" aria-hidden="true"></div>
   </body>

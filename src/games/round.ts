@@ -20,6 +20,9 @@ export interface Outcome {
   fast: boolean
   streak: boolean
 }
+export const bunnyTeams = ['A', 'B'] as const
+export type BunnyTeam = typeof bunnyTeams[number]
+
 export interface QuestionView {
   id: string
   kind:
@@ -52,6 +55,8 @@ export interface QuestionView {
   received: number
   expected: number
   selected?: string
+  draft?: string
+  canRevise?: boolean
   canAnswer: boolean
   noSelf: boolean
   ownOption?: string
@@ -70,7 +75,8 @@ export interface QuestionView {
   bunny?: {
     category: string
     stage: 'prepare' | 'play' | 'result'
-    team: 'A' | 'B'
+    team: BunnyTeam
+    yourTeam?: BunnyTeam
     suggester?: string
     overview: string
     instruction: string
@@ -95,12 +101,15 @@ export type ChainEntry = {
   value: string
 }
 
+// Selection phases validate immediately and pass their state change to the room for confirmation.
+export type CommitChoice = (apply: () => void) => void
+
 export interface Round {
   duration: number
   skipReveal?: boolean
   next(): boolean
-  answer(id: string, choice: string): void | 'screen'
-  complete(): boolean
+  answer(id: string, choice: string, commit?: CommitChoice): void | 'screen'
+  complete(keepNightTimer?: boolean): boolean
   reveal(): void
   view(id?: string): QuestionView
 }

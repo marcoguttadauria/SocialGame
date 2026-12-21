@@ -1,5 +1,5 @@
 import { drawing } from '../drawing.ts'
-import type { ChainEntry, Game, Outcome, Player, QuestionView } from './round.ts'
+import type { CommitChoice, ChainEntry, Game, Outcome, Player, QuestionView } from './round.ts'
 
 type Chain = { owner: Player; entries: ChainEntry[] }
 type Task = { chain: Chain; player: Player; input?: ChainEntry }
@@ -62,12 +62,12 @@ export const catenaDisegni: Game = {
       return stage === 'contribute' && !!task && !task.player.expired && !submitted.has(who)
     }
 
-    function answer(who: string, value: string) {
+    function answer(who: string, value: string, commit: CommitChoice = (apply) => apply()) {
       if (!canAnswer(who)) throw new Error('Azione non disponibile.')
       if (stage === 'chain_vote') {
         if (value === who || !finished.some((chain) => chain.owner.id === value))
           throw new Error('Scegli una delle altre catene.')
-        votes.set(who, value)
+        commit(() => votes.set(who, value))
         return
       }
       const task = tasks.get(who)!
@@ -165,6 +165,7 @@ export const catenaDisegni: Game = {
           ownOption: who,
           noSelf: true,
           canAnswer: canAnswer(who),
+          canRevise: stage === 'chain_vote',
           result,
         }
       },

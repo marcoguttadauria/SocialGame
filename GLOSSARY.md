@@ -2,6 +2,8 @@
 
 Un gruppo di amici gioca nella stessa stanza. Tutti guardano lo schermo comune e ciascuno partecipa dal proprio telefono.
 
+Per svolgimento e punteggi aggiornati consulta le [regole dei giochi](./regole.md).
+
 ## Linguaggio
 
 **Host**  

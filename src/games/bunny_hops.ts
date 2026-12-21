@@ -1,4 +1,4 @@
-import type { Game, Outcome, Player, QuestionView } from './round.ts'
+import { bunnyTeams, type Game, type Outcome, type Player, type QuestionView } from './round.ts'
 
 type Category = 'mimo' | 'descrizione' | 'suoni'
 const labels: Record<Category, string> = { mimo: 'Mimo', descrizione: 'Descrizione', suoni: 'Canzoni' }
@@ -83,7 +83,7 @@ export const bunnyHops: Game = {
       const outcomes: Record<string, Outcome> = {}
       if (!preparing) {
         words[teamIndex()] += correct
-        results[index] = `${labels[category()]} · Squadra ${teamIndex() ? 'B' : 'A'}: ${correct}`
+        results[index] = `${labels[category()]} · Squadra ${bunnyTeams[teamIndex()]}: ${correct}`
         if (teamIndex() === 1) {
           const a = Number(results[index - 1].split(': ').at(-1))
           const b = correct
@@ -114,6 +114,9 @@ export const bunnyHops: Game = {
       result = { winners: [], totals: {}, outcomes, forfeit: false }
     }
     return {
+      get skipReveal() {
+        return preparing
+      },
       get duration() {
         return preparing ? rules.prepareTimeSec : rules.turnTimeSec
       },
@@ -124,9 +127,10 @@ export const bunnyHops: Game = {
       view(playerId) {
         const team = teams[teamIndex()]
         // If the suggester disconnects, a connected teammate takes over the same card.
-        if (!preparing && !result && (!suggester || !active(suggester))) suggester = team.find(active)
+        if (!result && (!suggester || !active(suggester))) suggester = team.find(active)
         const personal =
           !preparing && !result && !!suggester && playerId === suggester.id && active(suggester)
+        const yourTeamIndex = teams.findIndex((members) => members.some((p) => p.id === playerId))
         const [instruction, restriction] = instructions[category()]
         const scoreText = `Punti squadra: A ${scores[0]} · B ${scores[1]}.`
         const overview = `Squadra A: ${names(teams[0])}. Squadra B: ${names(teams[1])}.`
@@ -137,7 +141,7 @@ export const bunnyHops: Game = {
         return {
           id,
           kind: 'bunny',
-          prompt: `${preparing ? 'Preparazione' : 'In gioco'} · ${labels[category()]} · Squadra ${teamIndex() ? 'B' : 'A'} · Suggerisce ${suggester?.name ?? 'nessuno'}`,
+          prompt: `${preparing ? 'Preparazione' : 'In gioco'} · ${labels[category()]} · Squadra ${bunnyTeams[teamIndex()]} · Suggerisce ${suggester?.name ?? 'nessuno'}`,
           options: [],
           index: Math.floor(index / 2) + 1,
           count: 3,
@@ -148,7 +152,8 @@ export const bunnyHops: Game = {
           bunny: {
             category: labels[category()],
             stage: preparing ? 'prepare' : result ? 'result' : 'play',
-            team: teamIndex() ? 'B' : 'A',
+            team: bunnyTeams[teamIndex()],
+            yourTeam: bunnyTeams[yourTeamIndex],
             suggester: suggester?.name,
             overview: `${overview} ${scoreText}`,
             instruction,

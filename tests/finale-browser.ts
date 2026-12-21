@@ -62,6 +62,7 @@ try {
       await phone
         .locator(`.option[data-value="${question === 1 || i < 3 ? correct : (correct + 1) % 4}"]`)
         .click()
+      await phone.click('[data-action=confirm-answer]')
     }
     await host.waitForSelector('.option.winner')
   }
@@ -92,8 +93,11 @@ try {
   assert.equal(await phones[3].locator('.option:enabled').count(), 0)
   await phones[0].screenshot({ path: join(folder, 'finalista-sabotato.png') })
   await phones[0].locator(`.option[data-value="${correct}"]`).click()
+  await phones[0].click('[data-action=confirm-answer]')
   await phones[1].locator(`.option[data-value="${(correct + 1) % 4}"]`).click()
+  await phones[1].click('[data-action=confirm-answer]')
   await phones[2].locator(`.option[data-value="${correct}"]`).click()
+  await phones[2].click('[data-action=confirm-answer]')
   await host.waitForSelector('.option.winner')
   await phones[0].getByText('+200 punti', { exact: false }).waitFor()
   await phones[1].getByText('-50 punti', { exact: false }).waitFor()

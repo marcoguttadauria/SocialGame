@@ -128,7 +128,10 @@ try {
         for (const p of phones) {
           await p.waitForSelector('.option')
           const buttons = p.locator('.option:not(:disabled)')
-          if (await buttons.count()) await buttons.first().click()
+          if (await buttons.count()) {
+            await buttons.first().click()
+            await p.click('[data-action=confirm-answer]')
+          }
         }
         await host.waitForSelector('.winner')
         if (i < rounds - 1) await host.waitForSelector('.winner', { state: 'detached' })

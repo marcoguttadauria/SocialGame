@@ -1,3 +1,5 @@
+> Documento storico di brainstorming: contiene proposte e idee non necessariamente implementate. Per il funzionamento attuale consulta il [README](./README.md) e le [regole dei giochi](./regole.md).
+
 Macchina a Stati Globale della Partita
 Text
 LOBBY

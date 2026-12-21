@@ -100,6 +100,40 @@ test('tre quiz, tre sondaggi in parità, velocità e serie solo sui quiz, rivinc
   assert.ok(r.members.every((m) => m.points === 0 && m.titles.length === 0))
 })
 
+test('la scelta resta privata e modificabile fino alla scadenza, anche dopo il rientro', () => {
+  const room = lobby()
+  start(room)
+  const [a, b, c, d] = room.members
+  const { id } = room.view().question!
+  const deadline = room.deadline
+  for (const [member, choice] of [[a, '0'], [b, '3'], [c, '3'], [d, '3']] as const)
+    room.answer(member.id, id, choice, deadline - 100, true)
+  assert.equal(room.phase, 'PHASE_PLAY')
+  assert.equal(room.view().question!.received, 0)
+  assert.equal(room.view().question!.draft, undefined)
+  assert.equal(room.view(a.id).question!.canAnswer, true)
+
+  room.disconnect(a.id, deadline - 50)
+  room.resume(a.token, deadline - 40)
+  assert.equal(room.view(a.id).question!.draft, '0')
+  room.answer(b.id, id, null, deadline - 30)
+  assert.equal(room.view().question!.received, 1)
+  assert.equal(room.view(b.id).question!.canAnswer, false)
+  assert.throws(() => room.answer(b.id, id, '2', deadline - 20, true))
+  assert.throws(() => room.answer(a.id, id, '4', deadline - 2, true))
+  assert.equal(room.view(a.id).question!.draft, '0')
+  room.answer(a.id, id, '3', deadline - 1, true)
+  assert.throws(() => room.answer(a.id, id, '0', deadline, true))
+
+  room.tick(deadline)
+  assert.equal(room.view().question!.result!.totals['3'], 4)
+  assert.equal(room.view().question!.result!.outcomes[b.id].fast, true)
+  assert.equal(room.view(a.id).question!.selected, '3')
+  room.tick(room.deadline)
+  assert.equal(room.view(a.id).question!.draft, undefined)
+  assert.throws(() => room.answer(a.id, room.view().question!.id, null, room.deadline - 1))
+})
+
 test('autovoto bloccato fino a sei e consentito da sette, contano i voti validi', () => {
   for (const n of [6, 7, 16]) {
     const r = lobby(n)
@@ -296,4 +330,37 @@ test('l’host mantiene il ruolo al rientro e lo passa al primo giocatore connes
   room.disconnect(third.id, 4)
   room.tick(90004)
   assert.equal(room.view(fourth.id).isHost, true)
+})
+
+test('chiusura anticipata, nuova partita e protezione dai comandi in ritardo', () => {
+  const room = lobby()
+  const [host, guest] = room.active
+  const settings = { rounds: [{ game: 'sputtanamento', seconds: { answerTimeSec: 8 } }], revealSec: 2 }
+  room.manage(host.id, { type: 'match_settings', settings }, 0)
+  room.addPhoto('data:image/jpeg;base64,/9j/AAAA')
+  start(room)
+  const stop = { type: 'end_match', matchNumber: room.view().matchNumber } as const
+  assert.throws(() => room.manage(guest.id, stop, 10010), /Solo l’host/)
+  const previous = room.view().question!.id
+  for (let i = 0; i < 4; i++) vote(room, i, '3')
+  assert.ok(host.points > 0)
+  room.manage(host.id, stop, 18000)
+  const lobbyView = room.view(host.id)
+  assert.equal(lobbyView.phase, 'LOBBY')
+  assert.equal(lobbyView.deadline, 0)
+  assert.equal(lobbyView.question, undefined)
+  assert.equal(lobbyView.photoCount, 0)
+  assert.equal(lobbyView.active, 4)
+  assert.equal(lobbyView.isHost, true)
+  assert.deepEqual(lobbyView.lobbySettings?.current, settings)
+  assert.ok(lobbyView.players.every((p) => p.points === 0 && !p.titles.length))
+  assert.throws(() => room.endMatch(stop.matchNumber))
+  room.manage(host.id, { type: 'start' }, 19000)
+  assert.equal(room.view().readyCount, 0)
+  assert.throws(() => room.endMatch(stop.matchNumber))
+  readyAll(room, 20000)
+  assert.throws(() => room.answer(host.id, previous, '3', 20001))
+  room.endMatch(room.view().matchNumber)
+  assert.equal(room.view().phase, 'LOBBY')
+  assert.equal(room.tick(30000), false)
 })

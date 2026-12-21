@@ -44,6 +44,30 @@ test('ruoli segreti e guardone visibile soltanto al destinatario', () => {
   assert.match(room.view().question!.detail!, /Ruoli finali/)
 })
 
+test('la notte termina all’ultima conferma e il Guardone vede la sua scoperta', () => {
+  const room = setup()
+  const spy = room.members.find((_, i) => role(room, i) === 'Guardone')!
+  const wolf = room.members.find((_, i) => role(room, i) === 'Infame')!
+  const night = room.view().question!.id
+  const nightDeadline = room.deadline
+  room.answer(spy.id, night, wolf.id, 100, true)
+  for (const player of room.members.filter((player) => player !== spy))
+    room.answer(player.id, night, 'ready', 200)
+
+  assert.equal(room.phase, 'PHASE_PLAY')
+  assert.equal(room.deadline, nightDeadline)
+  const confirmedAt = 300
+  room.answer(spy.id, night, null, confirmedAt)
+  assert.equal(room.phase, 'PHASE_REVEAL')
+  assert.equal(room.deadline, confirmedAt + room.cfg.match.timers.revealPerItemSec * 1000)
+  assert.match(room.view(spy.id).question!.roleInfo!, /: Infame/)
+  assert.equal(room.view().question!.roleInfo, undefined)
+  assert.ok(room.deadline < nightDeadline)
+
+  room.tick(room.deadline)
+  assert.equal(room.view().question!.prompt, 'Discussione')
+})
+
 test('scambio determina ruoli finali e vittoria dello Scemo', () => {
   const room = setup(6)
   const swapper = room.members.findIndex((_, i) => role(room, i) === 'Scambiaruoli')

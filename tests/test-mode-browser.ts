@@ -18,22 +18,28 @@ try {
   await page.getByText('Apri modalità test').click()
   await page.getByText('Modalità test', { exact: true }).waitFor()
   await page.getByText('Avanza fase').click()
-  await page.locator('.question button[data-action=answer]').first().waitFor()
+  await page.locator('.question button[data-action=select-answer]').first().waitFor()
   for (let i = 0; i < 4; i++) {
     await page.locator(`[data-action=test-player][data-value="${i}"]`).click()
-    await page.locator('.question button[data-action=answer]:not([disabled])').first().click()
-    await page.waitForTimeout(100)
+    await page.locator('.question button[data-action=select-answer]:not([disabled])').first().click()
+    await page.click('[data-action=confirm-answer]')
+    if (i < 3) await page.getByText('Risposta inviata', { exact: false }).waitFor()
   }
   await page.locator('.question .winner').first().waitFor()
-  for (const id of defaults.match.roundOrder) {
+  const logos = new Set<string>()
+  for (const id of Object.keys(defaults.games)) {
     await page.selectOption('#test-game', id)
     await page.getByText('Avvia gioco scelto').click()
+    const game = page.locator(`main[data-game="${id}"]`)
+    const logo = await game.locator('.banner .game-logo').innerHTML()
+    assert.ok(!logos.has(logo), `Logo duplicato per ${id}`)
+    logos.add(logo)
     await page.getByText('Avanza fase').click()
-    await page.locator('.game-card h1').waitFor()
+    await game.locator('.game-card h1').waitFor()
+    assert.equal(await game.locator('.game-name .game-logo').innerHTML(), logo)
   }
   await page.selectOption('#test-game', 'bunny_hops')
   await page.getByText('Avvia gioco scelto').click()
-  await page.getByText('Avanza fase').click()
   await page.getByText('Avanza fase').click()
   await page.getByText('Avanza fase').click()
   const correct = page.getByRole('button', { name: 'Indovinata', exact: true })
@@ -60,7 +66,7 @@ try {
   await page.getByText('Esci dal test').click()
   await page.getByText('Apri modalità test').waitFor()
   assert.deepEqual(errors, [])
-  console.log('Modalità test: otto minigiochi e controlli di Bunny Hops verificati.')
+  console.log('Modalità test: dieci minigiochi e controlli di Bunny Hops verificati.')
 } finally {
   await browser.close()
   server.close()

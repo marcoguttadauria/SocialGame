@@ -40,11 +40,11 @@ export const finale: Game = {
         result = undefined
         return true
       },
-      answer(id, value) {
+      answer(id, value, commit = (apply) => apply()) {
         if (!canAnswer(id)) throw new Error('Risposta non valida.')
         if (stage === 'quiz') {
           if (!['0', '1', '2', '3'].includes(value)) throw new Error('Risposta non valida.')
-          answers.set(id, value)
+          commit(() => answers.set(id, value))
           return
         }
         let bet: { amount: number; target?: string; sabotage?: string }
@@ -129,6 +129,7 @@ export const finale: Game = {
               : answers.get(id)
             : undefined,
           canAnswer: canAnswer(id),
+          canRevise: stage === 'quiz',
           noSelf: false,
           result,
           finalRole: id ? (isFinalist ? 'finalist' : 'spectator') : undefined,

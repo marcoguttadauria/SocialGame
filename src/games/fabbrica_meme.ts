@@ -1,4 +1,4 @@
-import type { Game, Player, Outcome, QuestionView } from './round.ts'
+import type { CommitChoice, Game, Player, Outcome, QuestionView } from './round.ts'
 
 export const fabbricaMeme: Game = {
   title: 'Fabbrica del meme',
@@ -58,18 +58,18 @@ export const fabbricaMeme: Game = {
         !(stage === 'meme_write' ? submissions.has(p) : votes.has(p))
       )
     }
-    function answer(p: string, value: string) {
+    function answer(p: string, value: string, commit: CommitChoice = (apply) => apply()) {
       if (!can(p) || typeof value !== 'string') throw new Error('Azione non disponibile.')
       if (stage === 'meme_write') {
         const text =
           rules.mode === 'cards' ? hands.get(p)?.find((c) => c.id === value)?.label : value.trim()
         if (!text || text.length > 180)
           throw new Error('Scegli o scrivi una didascalia da 1 a 180 caratteri.')
-        submissions.set(p, { id: deck.randomness.uuid(), text })
+        commit(() => submissions.set(p, { id: deck.randomness.uuid(), text }))
       } else {
         if (!groups[group].some((a) => a.id !== p && submissions.get(a.id)?.id === value))
           throw new Error('Voto non valido.')
-        votes.set(p, value)
+        commit(() => votes.set(p, value))
       }
     }
     function reveal() {
@@ -171,6 +171,7 @@ export const fabbricaMeme: Game = {
           selected:
             stage === 'meme_write' ? (own ? 'inviata' : undefined) : who ? votes.get(who) : undefined,
           canAnswer: can(who),
+          canRevise: stage === 'meme_vote' || rules.mode === 'cards',
           noSelf: true,
           ownOption: own?.id,
           authors,

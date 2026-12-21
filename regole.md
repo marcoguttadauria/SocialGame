@@ -1,170 +1,85 @@
-# GAME DESIGN SPEC — Party Game Locale Scorretto (4–16 Giocatori)
+# Regole dei giochi
 
-## 1. Visione e Vincoli Architetturali
-- **Concept:** Party game locale stile *Jackbox / Amazon Luna* per gruppi di amici giovani: tono irriverente, politicamente scorretto, sboccato e frenetico.
-- **Setup:** Host/Server locale su macOS (schermo grande + audio) e Client web mobile leggeri accessibili tramite **QR Code** su rete Wi-Fi locale (nessuna app da installare).
-- **Scala giocatori:** da `4` a `16` giocatori, pari e dispari. Ogni round ricalcola la propria struttura usando `N` = numero di giocatori **attivi** in quel momento (gestisce automaticamente disconnessioni o abbandoni tra un round e l'altro).
-- **Contenuti:** salvati in locale su `decks.json` con supporto a segnaposto dinamici (`{PLAYER_1}`, `{PLAYER_2}`) e caricamenti rapidi dalla lobby (foto per i meme + prompt personalizzate).
-- **Principio di Reset:** tutti i parametri numerici vivono in `config.json`. È previsto uno script/pulsante di ripristino che sovrascrive `config.json` con `config.default.json`.
+Questa guida descrive i dieci minigiochi disponibili e i valori iniziali di [config.default.json](./config.default.json). L’host può scegliere ordine, ripetizioni e durata delle fasi in lobby; altre regole e punteggi si configurano sul server locale. Per avviare una partita consulta il [README](./README.md).
 
----
+Ogni round inizia quando tutti i giocatori connessi confermano di essere pronti. Quando la fase propone una scelta, puoi cambiarla fino allo scadere del timer. Invia la scelta appena sei sicuro per renderla definitiva, oppure aspetta la scadenza: il gioco userà automaticamente l’ultima selezione valida. Le fasi che prevedono la chiusura anticipata terminano quando tutti gli aventi diritto hanno confermato. Le persone entrate in lobby partecipano al round se connesse all’inizio; la riconnessione conserva il posto per 90 secondi. I punteggi sono cumulativi e la classifica compare fra i round.
 
-## 2. Configurazione Centralizzata (`config.json`)
-Ogni regola descritta nelle sezioni successive fa riferimento esclusivamente a queste chiavi.
+## Bonus e penalità comuni
 
-```json
-{
-  "meta": {
-    "version": "1.0.0",
-    "preset": "caos_standard",
-    "drinkingModeEnabled": true,
-    "allowCustomLobbyPrompts": true,
-    "allowCustomLobbyPhotos": true
-  },
-  "match": {
-    "minPlayers": 4,
-    "maxPlayers": 16,
-    "roundOrder": [
-      "sputtanamento",
-      "botta_risposta",
-      "galleria_orrori",
-      "fabbrica_meme",
-      "preferiresti",
-      "infame",
-      "finale"
-    ],
-    "timers": {
-      "roundIntroSec": 10,
-      "revealPerItemSec": 5,
-      "intermissionShopSec": 20,
-      "reconnectGraceSec": 90
-    }
-  },
-  "globalScoring": {
-    "unanimityThresholdRatio": 0.75,
-    "unanimityBonusMultiplier": 1.5,
-    "speedBonusPoints": 50,
-    "sniperVoteBonusPoints": 40,
-    "streakTarget": 3,
-    "streakBonusPoints": 100,
-    "trielloWinMultiplier": 1.5,
-    "afkPenaltyPoints": -100,
-    "zeroVotesPenaltyPoints": -50,
-    "sheepPenaltyPoints": -25,
-    "bountyMultiplierOnLeader": 2.0
-  },
-  "comeback": {
-    "enabled": true,
-    "saboteurBottomRatio": 0.25,
-    "minSaboteurs": 1,
-    "tokensPerEligiblePlayer": 1,
-    "sabotageEffects": {
-      "censuraLettersRemoved": 3,
-      "bozzaUbriacaDurationSec": 8,
-      "ladruncoloStealPoints": 100,
-      "timeCutRatio": 0.5
-    }
-  },
-  "crowdReactions": {
-    "enabled": true,
-    "cooldownSec": 3,
-    "buttons": ["booo", "scoreggia", "applauso_sarcastico", "clown"]
-  },
-  "games": {
-    "sputtanamento": {
-      "questionsCount": 6,
-      "mixRatioQuizVsPoll": 0.5,
-      "answerTimeSec": 20,
-      "quizCorrectPoints": 150,
-      "pollMajorityMatchPoints": 120,
-      "allowSelfVoteMaxPlayersThreshold": 6
-    },
-    "botta_risposta": {
-      "promptsPerPlayerSmallGroup": 2,
-      "promptsPerPlayerLargeGroup": 1,
-      "smallGroupMaxPlayers": 6,
-      "writeTimeSec": 60,
-      "voteTimeSec": 10,
-      "arenaFreeForAllMaxPlayers": 5,
-      "winDuelPoints": 200,
-      "tieSplitPoints": true,
-      "panicCardPointMultiplier": 0.5
-    },
-    "galleria_orrori": {
-      "variant": "duels",
-      "drawTimeSec": 120,
-      "fakeTitleWriteTimeSec": 45,
-      "voteTimeSec": 12,
-      "arenaFreeForAllMaxPlayers": 5,
-      "winDuelPoints": 250,
-      "trickVoterPoints": 100,
-      "guessRealTitlePoints": 120
-    },
-    "fabbrica_meme": {
-      "mode": "free_text",
-      "maxGroupSize": 4,
-      "singleGroupMaxPlayers": 5,
-      "writeTimeSec": 30,
-      "voteTimeSec": 12,
-      "winGroupPoints": 220,
-      "secondPlacePoints": 100
-    },
-    "preferiresti": {
-      "questionsCount": 5,
-      "caviaQuestionsRatio": 0.4,
-      "standardVoteTimeSec": 12,
-      "caviaVoteTimeSec": 10,
-      "debateSpeechPerPlayerSec": 60,
-      "debateRevoteTimeSec": 10,
-      "allInEnabled": true,
-      "allInMultiplier": 2.0,
-      "majorityPoints": 100,
-      "braveMinorityPoints": 250,
-      "braveMinorityMaxRatio": 0.25,
-      "uniqueDissidentPoints": -100,
-      "uniqueDissidentMode": "punish",
-      "largeSplitMaxDiff": 2,
-      "largeSplitStartsAtPlayers": 9,
-      "caviaGuesserPoints": 150,
-      "caviaTargetSweetSpotMin": 0.3,
-      "caviaTargetSweetSpotMax": 0.7,
-      "caviaTargetSweetSpotPoints": 250,
-      "caviaTargetAllGuessedPoints": 0,
-      "caviaTargetNoneGuessedPoints": -50,
-      "debateWinnerPoints": 300,
-      "debateWinningSidePoints": 150
-    },
-    "infame": {
-      "nightActionTimeSec": 30,
-      "discussionTimeSec": 120,
-      "voteTimeSec": 20,
-      "tiebreakerVoteTimeSec": 8,
-      "innocentWinPoints": 250,
-      "infameWinPoints": 300,
-      "scemoWinPoints": 400,
-      "roleTable": {
-        "4":  { "infami": 1, "guardoni": 1, "scambiaruoli": 0, "scemi": 0, "executions": 1 },
-        "5":  { "infami": 1, "guardoni": 1, "scambiaruoli": 1, "scemi": 0, "executions": 1 },
-        "6":  { "infami": 1, "guardoni": 1, "scambiaruoli": 1, "scemi": 1, "executions": 1 },
-        "7":  { "infami": 2, "guardoni": 1, "scambiaruoli": 1, "scemi": 1, "executions": 1 },
-        "8":  { "infami": 2, "guardoni": 1, "scambiaruoli": 1, "scemi": 1, "executions": 2 },
-        "9":  { "infami": 2, "guardoni": 1, "scambiaruoli": 1, "scemi": 1, "executions": 2 },
-        "10": { "infami": 3, "guardoni": 1, "scambiaruoli": 1, "scemi": 1, "executions": 2 },
-        "11": { "infami": 3, "guardoni": 1, "scambiaruoli": 1, "scemi": 1, "executions": 2 },
-        "12": { "infami": 3, "guardoni": 1, "scambiaruoli": 1, "scemi": 1, "executions": 2 },
-        "13": { "infami": 3, "guardoni": 2, "scambiaruoli": 1, "scemi": 1, "executions": 2 },
-        "14": { "infami": 3, "guardoni": 2, "scambiaruoli": 1, "scemi": 1, "executions": 2 },
-        "15": { "infami": 4, "guardoni": 2, "scambiaruoli": 1, "scemi": 1, "executions": 2 },
-        "16": { "infami": 4, "guardoni": 2, "scambiaruoli": 1, "scemi": 1, "executions": 2 }
-      }
-    },
-    "finale": {
-      "pointMultiplier": 2.0,
-      "allPlayMaxPlayers": 6,
-      "top3MaxPlayers": 11,
-      "finalistCountLarge": 4,
-      "maxBetRatio": 0.5,
-      "teamScoringMode": "average"
-    }
-  }
-}
+Nelle fasi a scelta, il bonus velocità considera prima gli invii confermati. Tra le risposte automatiche conta l’ordine in cui è stata ricevuta l’ultima modifica. Nei giochi che li prevedono, i valori iniziali sono: penalità AFK −100, risposta senza voti −50, voto a una risposta vincente (Cecchino) +40, bonus velocità +50 e bonus serie +100 al raggiungimento di tre quiz corretti consecutivi. Nei confronti creativi il premio vincente può essere moltiplicato per 1,5 in un triello, per 1,5 se riceve almeno il 75% dei voti validi e per 2 se nel gruppo è presente un altro giocatore in testa alla classifica. I moltiplicatori si applicano insieme quando previsti. I punteggi dei confronti creativi e di Preferiresti sono arrotondati alla decina più vicina. I dettagli e le eccezioni sono nelle sezioni seguenti.
+
+## Sputtanamento
+
+La partita predefinita comprende un round di sei domande, con tre quiz alternati a tre sondaggi. Ci sono 20 secondi per scegliere. La domanda si chiude prima se tutti confermano.
+
+| Evento                                                         |      Punti |
+| -------------------------------------------------------------- | ---------: |
+| Risposta corretta al quiz                                      |       +150 |
+| Prima risposta corretta ricevuta dal server                    |  +50 extra |
+| Tre quiz corretti consecutivi, ignorando i sondaggi            | +100 extra |
+| Voto per uno degli eletti nel sondaggio, inclusi i pari merito |       +120 |
+| Nessuna risposta entro la scadenza                             |       −100 |
+
+Nei sondaggi compaiono i nomi dei connessi all’apertura della domanda. Fino a sei candidati è vietato l’autovoto. Senza voti validi non ci sono eletti. Le reazioni sono disponibili nell’attesa e dopo aver risposto, con tre secondi di pausa fra invii.
+
+Nuovi giocatori possono entrare solo in lobby. Chi perde il collegamento ha 90 secondi per riprendere la sessione dallo stesso browser. Il timer continua e il posto resta riservato. Se il gruppo scende sotto il minimo, il round termina normalmente e per ripartire servono almeno quattro connessi.
+
+## Botta e risposta
+
+I giocatori scrivono risposte a una frase sul telefono. Fino a cinque partecipanti competono insieme. Con più giocatori si formano duelli e, se necessario, un triello. Le risposte sono anonime fino alla rivelazione e l'autovoto è bloccato. Il tasto panico propone una risposta con metà dei punti di vittoria.
+
+La scrittura dura 60 secondi e ogni votazione 10 secondi. Il premio base è 200 punti, con bonus per triello, votazione oltre la soglia prevista, taglia sul leader e voto alla risposta vincente. Il gruppo fino a sei giocatori gioca due tornate di scrittura, quello più numeroso una. In caso di parità il premio viene suddiviso. Le risposte assenti e i voti mancati comportano la penalità AFK.
+
+## Galleria degli orrori
+
+Ogni giocatore ha 120 secondi per disegnare sul telefono una frase diversa. Nella variante predefinita `duels`, l'arena, i duelli o il triello confrontano i disegni in forma anonima, con voto, punteggi e rivelazione degli autori. Ogni disegno viene mostrato con la propria frase. Sono disponibili cancella e invia, e la tela vuota è considerata una mancata risposta.
+
+Per usare la variante `fake_titles`, modifica `games.galleria_orrori.variant` in `config.json` a server fermo. Ognuno inventa un titolo falso per un disegno altrui, poi il gruppo cerca il titolo originale. Per ogni disegno votano i giocatori diversi dall'autore del disegno e dall'autore del titolo falso. Questa scelta mantiene le risposte imparziali quando ogni giocatore scrive un solo titolo falso. I punteggi per chi indovina o inganna sono configurabili.
+
+## Indovina la parola
+
+A turno, ogni giocatore sceglie sul telefono una delle tre parole segrete e la disegna senza lettere o numeri. Il disegno appare in diretta sullo schermo comune. Gli altri inviano tentativi privati per 105 secondi, o finché tutti indovinano. Il primo a indovinare prende 100 punti, gli altri 50 e chi disegna prende 50 punti se qualcuno indovina. Allo scadere dei 10 secondi vale l’ultima parola selezionata. Se la scelta manca, il gioco seleziona la prima parola.
+
+## Catena di disegni
+
+Ognuno scrive una frase. Le catene avanzano in parallelo e ogni giocatore vede solo l’ultimo contributo della catena ricevuta. Con quattro giocatori si fa un passaggio di disegno e uno di descrizione. Da cinque in su si aggiunge un altro passaggio per tipo. Si scrive in 25 secondi e si disegna in 105. Se manca un contributo si passa avanti l’ultimo disponibile. Quando nella stessa fase ci sono attività diverse, vale il tempo più lungo tra quelle assegnate.
+
+Il gruppo vede le catene con almeno un disegno, una alla volta, poi vota la più divertente tra quelle partite dalle frasi altrui. Il premio di 150 punti va a chi ha scritto la frase iniziale ed è diviso in parti intere uguali in caso di parità.
+
+Entrambi i minigiochi sono disponibili in **Impostazioni partita**, dove l’host può aggiungerli e regolare i tempi.
+
+## Fabbrica del meme
+
+In lobby i giocatori possono caricare fino a 16 foto complessive per la partita; le foto vengono ridotte sul telefono e rimangono nella memoria del server. Il mazzo locale è sempre disponibile. Durante il round si scrive una didascalia per l’immagine assegnata al proprio gruppo. In `games.fabbrica_meme.mode` si può scegliere `free_text` oppure `cards`, con cinque didascalie fra cui scegliere.
+
+Fino a cinque giocatori gareggiano insieme; con gruppi più grandi si formano batterie bilanciate e votano i giocatori delle altre batterie. Nell’arena unica tutti votano, senza autovoto. Le didascalie sono anonime fino alla rivelazione. Il primo posto vale 220 punti, il secondo 100 nelle batterie di almeno quattro giocatori; in caso di parità il premio della posizione viene diviso. Si applicano i bonus di unanimità, taglia e voto vincente, oltre alle penalità AFK e zero voti. Scrittura e voto durano rispettivamente 30 e 12 secondi per impostazione predefinita.
+
+## Preferiresti
+
+Cinque dilemmi alternano domande standard e **La Cavia**. Nelle domande standard la maggioranza guadagna punti; una minoranza abbastanza piccola può essere premiata e il dissidente solitario riceve una penalità configurabile. Se tutti scelgono la stessa opzione non si assegnano punti. In caso di spaccatura due difensori parlano a turno, poi gli altri rivotano. Un rivoto in parità non assegna premi.
+
+Con i valori iniziali la maggioranza vale 100 punti, la minoranza di almeno due persone e fino al 25% dei voti validi vale 250, e il dissidente solitario perde 100 punti. Il primo voto ricevuto dal server per la maggioranza ottiene 50 punti extra. Nel dibattito il difensore della parte vincente riceve 300 punti e gli altri votanti della parte vincente 150.
+
+Nella Cavia un giocatore sceglie per sé e gli altri provano a indovinarlo. La cavia guadagna punti se una parte del gruppo indovina. Chi scommette può modificare anche **ALL-IN** fino alla conferma o alla scadenza. La vincita base viene moltiplicata, mentre una scommessa perdente costa il premio base. Le risposte mancanti comportano la penalità AFK. Chi indovina riceve 150 punti e il primo a indovinare riceve altri 50. La cavia riceve 250 punti se indovina fra il 30% e il 70% delle previsioni valide, zero se indovinano tutti e −50 se non indovina nessuno; se non ci sono previsioni valide riceve zero. Se la cavia non risponde, le previsioni non assegnano punti. Nel rivoto si può scommettere di nuovo; una parità annulla le scommesse di quella fase.
+
+## Bunny Hops
+
+Due squadre casuali affrontano mimo, descrizione e canzoni in ordine casuale. Ogni prova prevede un turno di 60 secondi per squadra, preceduto da 10 secondi di preparazione. Un suggeritore diverso per prova vede la carta sul proprio telefono e aiuta i compagni a indovinare; usa **Indovinata**, **Passa** e, se serve, **Annulla ultima**. Le squadre controllano insieme la correttezza degli indizi. Il timer continua durante le contestazioni.
+
+Nel mimo sono ammessi solo gesti ed espressioni, senza suoni, parole, oggetti o lettere. Nella descrizione non si pronunciano soluzione, sue parti o derivati, e non si usano gesti, suoni, traduzioni o indizi sulle lettere. Nelle canzoni si canticchia la melodia senza parole, gesti, oggetti o registrazioni. Non si mostra la carta ai compagni. Piccole variazioni equivalenti della risposta sono valide. I passaggi sono illimitati.
+
+Per ogni prova, la squadra che indovina più carte riceve 3 punti squadra; in parità con almeno una risposta ciascuna riceve 1 punto. Una parità a zero non assegna punti. Al termine, ogni componente della squadra vincitrice riceve 300 punti individuali; la squadra sconfitta riceve 125 punti a persona se ha indovinato almeno una carta nel round. In parità ogni squadra con almeno una risposta riceve 200 punti a persona. Se entrambe sono a zero non si assegnano punti. Se alla conclusione una squadra ha meno di due giocatori connessi il round è annullato. Se il suggeritore si disconnette, un compagno connesso prende il suo posto.
+
+I mazzi si modificano in [bunny-decks.json](./bunny-decks.json): `mimo`, `descrizione` e `suoni` sono semplici liste di stringhe. Aggiungi o rimuovi voci mantenendo il formato JSON, poi riavvia il server. Le canzoni indicano titolo e interprete solo per aiutare il suggeritore: non servono testi. I mazzi includono contenuti volgari e sessuali. Le carte non si ripetono nel round; se un mazzo si esaurisce, quel turno non propone altre carte.
+
+## L’Infame tra Noi
+
+Una notte, una discussione e una votazione compongono il round. I ruoli sono segreti: gli Infami si conoscono, il Guardone controlla la fazione di un altro giocatore e lo Scambiaruoli scambia i ruoli finali di due persone. Lo Scemo vince se viene giustiziato. La notte termina quando tutti confermano o quando scade il timer. Le azioni mancanti vengono saltate. Le informazioni del Guardone riguardano i ruoli iniziali; le vittorie dipendono dai ruoli finali.
+
+Il numero di giustiziati e la composizione dei ruoli dipendono dai partecipanti e sono configurabili nella tabella `games.infame.roleTable`. Si può votare anche sé stessi. Se c’è parità sul limite, segue un ballottaggio; un’ulteriore parità viene risolta a sorte. Senza voti iniziali validi non viene giustiziato nessuno. Se viene giustiziato uno Scemo, vince solo lo Scemo giustiziato (400 punti); altrimenti, se viene giustiziato almeno un Infame vincono gli innocenti, inclusi Guardone e Scambiaruoli (250 punti ciascuno). Se non viene giustiziato alcun Infame vincono gli Infami (300 punti ciascuno). Chi non vota nella prima votazione riceve la penalità AFK; chi vota un Infame giustiziato nella prima votazione o nel ballottaggio ottiene il bonus Cecchino quando vincono gli innocenti.
+
+## La Ghigliottina
+
+La finale conclude la sequenza predefinita, ma può essere collocata diversamente nelle impostazioni. Fino a sei giocatori partecipano tutti; da sette a undici accedono i primi tre, e da dodici in poi i primi quattro. I pari merito sulla soglia accedono tutti. Ogni partecipante può puntare fino al 50% del proprio punteggio positivo, arrotondato per difetto; la puntata viene scelta prima di vedere la domanda.
+
+I finalisti rispondono allo stesso quiz: una risposta corretta assegna 300 punti base più la puntata, una risposta errata fa perdere la puntata. Gli altri puntano sulla risposta corretta di un finalista e scelgono un finalista da sabotare: il sabotaggio dimezza il suo premio base, senza modificare la puntata. Più sabotaggi sulla stessa persona non si sommano. Una puntata su un finalista che non risponde viene restituita; un finalista assente riceve la normale penalità AFK. Le puntate non inviate valgono zero. Il moltiplicatore del premio base, i limiti, i tempi e il premio sono configurabili in `games.finale`.

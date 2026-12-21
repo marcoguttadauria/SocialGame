@@ -1,11 +1,26 @@
+import { themeGame } from './game-art.ts'
 import './style.css'
-import { page, settings, header, emoji, liveDrawing, matchSettings, networkSetup, roundFields, roundTimers, type State } from './views.ts'
+import {
+  page,
+  endMatchDialog,
+  settings,
+  header,
+  emoji,
+  liveDrawing,
+  matchSettings,
+  networkSetup,
+  roundFields,
+  roundTimers,
+  draftOption,
+  type State,
+} from './views.ts'
 import { syncNetwork, showCodes } from './wifi.ts'
+import { createReactionAudio } from './reaction-sounds.ts'
 import { mountDrawingEditor, paintDrawing, paintDrawingPreviews } from './drawing.ts'
 
 const host = location.pathname === '/host'
 const main = document.querySelector('main')!
-const dialog = document.querySelector('dialog')!
+const dialog = document.querySelector<HTMLDialogElement>('body > dialog')!
 const toast = document.querySelector<HTMLElement>('#toast')!
 const room = new URLSearchParams(location.search).get('room')
 const roomQuery = room ? '?' + new URLSearchParams({ room }) : ''
@@ -15,16 +30,66 @@ let socket: WebSocket
 let state: State
 let offset = 0
 let muted = localStorage.getItem('muted') === 'true'
-let audio: AudioContext | undefined
+let audio: ReturnType<typeof createReactionAudio> | undefined
 let noticeTimer = 0
+let savedSettingsTimer = 0
 let joining = false
 let testPlayer = 0
+const questionForPlayer = (snapshot: State) =>
+  host && snapshot.testViews ? snapshot.testViews[testPlayer]?.question : snapshot.question
 const testGames: [string, string][] = [
-  ['sputtanamento', 'Sputtanamento'], ['botta_risposta', 'Botta e risposta'],
-  ['galleria_orrori', 'Galleria degli orrori'], ['indovina_parola', 'Indovina la parola'],
-  ['catena_disegni', 'Catena di disegni'], ['fabbrica_meme', 'Fabbrica del meme'],
-  ['bunny_hops', 'Bunny Hops'], ['preferiresti', 'Preferiresti'], ['infame', 'L’Infame tra Noi'], ['finale', 'La Ghigliottina'],
+  ['sputtanamento', 'Sputtanamento'],
+  ['botta_risposta', 'Botta e risposta'],
+  ['galleria_orrori', 'Galleria degli orrori'],
+  ['indovina_parola', 'Indovina la parola'],
+  ['catena_disegni', 'Catena di disegni'],
+  ['fabbrica_meme', 'Fabbrica del meme'],
+  ['bunny_hops', 'Bunny Hops'],
+  ['preferiresti', 'Preferiresti'],
+  ['infame', 'L’Infame tra Noi'],
+  ['finale', 'La Ghigliottina'],
 ]
+
+// Only the fast-paced card game needs fitting. Other prompts can wrap freely.
+function fitCardText(card: Element) {
+  const title = card.querySelector<HTMLElement>('h1')!
+  const artist = card.querySelector<HTMLElement>('.game-subtitle')
+  const limit = Math.max(100, Math.min(196, window.innerHeight * 0.21))
+  title.style.removeProperty('font-size')
+  artist?.style.removeProperty('font-size')
+  const max = parseFloat(getComputedStyle(title).fontSize)
+  const artistMax = artist ? parseFloat(getComputedStyle(artist).fontSize) : 0
+  function resize(size: number) {
+    title.style.fontSize = size + 'px'
+    if (artist) artist.style.fontSize = Math.max(16, (artistMax * size) / max) + 'px'
+  }
+  // Measure whole words first. Only break an overlong word once the minimum is reached.
+  const fits = () =>
+    title.scrollWidth <= title.clientWidth &&
+    (!artist || artist.scrollWidth <= artist.clientWidth) &&
+    title.offsetHeight + (artist?.offsetHeight ?? 0) <= limit
+  card.classList.add('measuring')
+  if (fits()) {
+    card.classList.remove('measuring')
+    return
+  }
+  let low = 20
+  let high = Math.floor(max)
+  while (high - low > 1) {
+    const size = Math.floor((high + low) / 2)
+    resize(size)
+    if (fits()) low = size
+    else high = size
+  }
+  resize(low)
+  card.classList.remove('measuring')
+}
+function fitCurrentCard() {
+  const card = main.querySelector('.bunny-turn .game-card')
+  if (card) fitCardText(card)
+}
+window.addEventListener('resize', fitCurrentCard)
+document.fonts.addEventListener('loadingdone', fitCurrentCard)
 
 function refreshLiveDrawing() {
   const preview = main.querySelector<HTMLCanvasElement>('canvas[data-live-drawing]')
@@ -32,21 +97,46 @@ function refreshLiveDrawing() {
 }
 
 function mountGameView(personalQuestion = state.question) {
+  fitCurrentCard()
   paintDrawingPreviews(main)
   refreshLiveDrawing()
   const submit = (choice: string) => send('answer', { choice, question: personalQuestion!.id })
-  mountDrawingEditor(main, submit, personalQuestion?.kind === 'guess_draw'
-    ? { initial: personalQuestion.drawing, update: submit }
-    : undefined)
+  mountDrawingEditor(
+    main,
+    submit,
+    personalQuestion?.kind === 'guess_draw'
+      ? { initial: personalQuestion.drawing, update: submit }
+      : undefined,
+  )
 }
 
 function renderTest() {
   const views = state.testViews!
   testPlayer = Math.min(testPlayer, views.length - 1)
   const personal = { ...state, ...views[testPlayer] }
-  main.innerHTML = `<section class="panel"><h2>Modalità test</h2><p>Controlla ogni giocatore da questa schermata. Le risposte e i ruoli sono visibili solo all’host.</p><label>Minigioco <select id="test-game">${testGames.map(([id, name]) => `<option value="${id}" ${name === state.title ? 'selected' : ''}>${name}</option>`).join('')}</select></label> <button class="secondary" data-action="test-restart">Avvia gioco scelto</button> <button class="secondary" data-action="test_advance" ${state.deadline || state.phase === 'ROUND_INTRO' ? '' : 'disabled'}>Avanza fase</button> <button class="secondary" data-action="test_end">Esci dal test</button><p>Giocatore: ${views.map((v, i) => `<button class="${i === testPlayer ? 'primary' : 'secondary'}" data-action="test-player" data-value="${i}">${v.players.find((p) => p.id === v.me)!.name}</button>`).join(' ')}</p></section>${page(personal, false)}`
+  main.innerHTML = `<section class="panel test-controls">
+    <div class="row"><h2>Modalità test</h2><button class="text" data-action="test_end">Esci dal test</button></div>
+    <div class="test-options"><label>Minigioco <select id="test-game">${testGames
+      .map(
+        ([id, name]) =>
+          `<option value="${id}" ${id === state.gameId ? 'selected' : ''}>${name}</option>`,
+      )
+      .join('')}</select></label>
+    <button class="secondary" data-action="test-restart">Avvia gioco scelto</button>
+    <button class="primary" data-action="test_advance" ${state.deadline || state.phase === 'ROUND_INTRO' ? '' : 'disabled'}>Avanza fase</button></div>
+    <div class="test-players" role="group" aria-label="Controlla un giocatore">${views
+      .map(
+        (v, i) =>
+          `<button aria-pressed="${i === testPlayer}" class="secondary" data-action="test-player" data-value="${i}">${v.players.find((p) => p.id === v.me)!.name}</button>`,
+      )
+      .join('')}</div>
+    </section>${page(personal, false)}`
   main.querySelector('.reactions')?.remove()
-  if (personal.question?.kind === 'guess_draw' && !personal.question.result && !personal.question.guessArtist)
+  if (
+    personal.question?.kind === 'guess_draw' &&
+    !personal.question.result &&
+    !personal.question.guessArtist
+  )
     main.insertAdjacentHTML('beforeend', liveDrawing())
   mountGameView(personal.question)
 }
@@ -54,6 +144,13 @@ function renderTest() {
 document.body.className = host ? 'host' : 'phone'
 document.title = host ? 'ZeroChiacchiere · Host' : 'ZeroChiacchiere · Gioca'
 function notice(message: string) {
+  const name = main.querySelector<HTMLInputElement>('#name')
+  if (name && (message.startsWith('Nome') || message.startsWith('Usa da'))) {
+    main.querySelector('#name-error')!.textContent = message
+    name.setAttribute('aria-invalid', 'true')
+    name.focus()
+    return
+  }
   const settingsError = dialog.open && dialog.querySelector('.match-settings-error')
   if (settingsError) {
     settingsError.textContent = message
@@ -65,20 +162,63 @@ function notice(message: string) {
     toast.textContent = ''
   }, 3800)
 }
+function canEndMatch() {
+  return (
+    state &&
+    Number.isInteger(state.matchNumber) &&
+    !state.testViews &&
+    state.phase !== 'LOBBY' &&
+    (host || state.isHost)
+  )
+}
+let previousHeader = ''
 function updateHeader() {
-  document.querySelector('header')!.innerHTML = header(host, muted, socket.readyState === WebSocket.OPEN)
+  const bar = document.querySelector('header')!
+  const html = header(host, muted || !audio, socket.readyState === WebSocket.OPEN, canEndMatch())
+  if (previousHeader === html) return
+  const focused = bar.querySelector<HTMLElement>('button:focus')?.dataset.action
+  bar.innerHTML = html
+  previousHeader = html
+  if (focused)
+    bar.querySelector<HTMLElement>(`[data-action="${focused}"]`)?.focus({ preventScroll: true })
 }
 function clock() {
   if (!state) return
   const now = Date.now() + offset
-  const remaining = String(Math.max(0, Math.ceil((state.deadline - now) / 1000)))
-  for (const timer of main.querySelectorAll('#seconds, [data-drawing-seconds]'))
-    if (timer.textContent !== remaining) timer.textContent = remaining
-  document.querySelectorAll<HTMLButtonElement>('.reactions button').forEach((button) => {
+  if (state.deadline) {
+    const ms = Math.max(0, state.deadline - now)
+    const remaining = String(Math.ceil(ms / 1000))
+    for (const timer of main.querySelectorAll('#seconds, [data-drawing-seconds]')) {
+      if (timer.textContent !== remaining) timer.textContent = remaining
+    }
+    const bar = main.querySelector<HTMLElement>('.time-track i')
+    if (bar && !state.phaseDurationMs) bar.parentElement!.hidden = true
+    if (bar && state.phaseDurationMs)
+      bar.style.transform = `scaleX(${Math.min(1, ms / state.phaseDurationMs)})`
+    main.classList.toggle('urgent', ms <= 5000 && state.phase === 'PHASE_PLAY')
+  } else main.classList.remove('urgent')
+  for (const button of main.querySelectorAll<HTMLButtonElement>('.reactions button'))
     button.disabled = state.reactionAt > now
-  })
 }
 setInterval(clock, 100)
+
+function announce() {
+  const target = document.querySelector('#announcement')!
+  const q = state.question
+  let message: string
+  if (state.phase === 'LOBBY') message = `Lobby. ${state.active} giocatori connessi.`
+  else if (state.phase === 'ROUND_INTRO')
+    message = `${state.title}. ${state.readyCount} di ${state.active} pronti.`
+  else if (q) {
+    const title = main.querySelector('h1')?.textContent ?? state.title
+    message = q.result
+      ? `Risultati. ${title}`
+      : q.selected && !q.canAnswer
+        ? 'Invio confermato.'
+        : `In gioco. ${title}`
+  } else message = state.phase === 'GAME_OVER' ? 'Partita conclusa.' : 'Round concluso.'
+  if (target.textContent !== message) target.textContent = message
+}
 
 function effect(key: string) {
   const item = document.createElement('span')
@@ -86,27 +226,7 @@ function effect(key: string) {
   item.style.left = 8 + Math.random() * 76 + '%'
   document.querySelector('#effects')!.append(item)
   setTimeout(() => item.remove(), 2200)
-  if (muted || !audio) return
-  const sounds: Record<string, number[]> = {
-    booo: [260, 195, 146, 110],
-    scoreggia: [99, 88, 102, 72, 48],
-    applauso_sarcastico: [560, 840, 1120],
-    clown: [390, 260, 390, 185],
-  }
-  const context = audio
-  sounds[key].forEach((hz, i) => {
-    const tone = context.createOscillator()
-    const gain = context.createGain()
-    const start = context.currentTime + i * 0.105
-    tone.type = key === 'scoreggia' ? 'sawtooth' : 'triangle'
-    tone.frequency.setValueAtTime(hz, start)
-    tone.frequency.exponentialRampToValueAtTime(hz * 0.8, start + 0.16)
-    gain.gain.setValueAtTime(0.14, start)
-    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24)
-    tone.connect(gain).connect(context.destination)
-    tone.start(start)
-    tone.stop(start + 0.25)
-  })
+  if (!muted) audio?.play(key)
 }
 function send(type: string, extra = {}) {
   if (socket.readyState !== WebSocket.OPEN) return notice('Attendi la riconnessione.')
@@ -133,6 +253,10 @@ function connect() {
   }
   socket.onclose = (e) => {
     updateHeader()
+    if (e.code === 4001 || e.code === 4002) {
+      if (dialog.open) dialog.close()
+      document.querySelector('header .tools')?.remove()
+    }
     if (e.code === 4001) {
       main.textContent = 'Hai aperto la partita in un’altra scheda.'
       return
@@ -160,39 +284,121 @@ function connect() {
     if (msg.type === 'notice') notice(msg.message)
     if (msg.type === 'settings_saved') {
       if (dialog.open && dialog.classList.contains('match-settings')) dialog.close()
-      notice('Impostazioni salvate.')
+      clearTimeout(savedSettingsTimer)
+      savedSettingsTimer = window.setTimeout(() => {
+        savedSettingsTimer = 0
+        main.querySelector('.match-lobby')?.classList.remove('saved')
+      }, 2400)
+      document.querySelector('#announcement')!.textContent = 'Impostazioni salvate.'
     }
     if (msg.type === 'reaction') effect(msg.button)
     if (msg.type !== 'state' || joining) return
     const resetScroll = state?.phase !== msg.phase || state?.question?.id !== msg.question?.id
-    const rulesWereOpen = !resetScroll && main.querySelector('.game-rules[open]')
+    const previousPhase = state?.phase
+    const openDetails =
+      !resetScroll && main.querySelector('details[open].game-rules, details[open].round-plan')
+    const focused = !resetScroll && main.querySelector<HTMLElement>(':focus')
+    const focusAction = focused && focused.dataset.action
+    if (resetScroll) {
+      clearTimeout(savedSettingsTimer)
+      savedSettingsTimer = 0
+      toast.textContent = ''
+      document.querySelector('#effects')!.replaceChildren()
+    }
     // Un altro voto non deve sostituire i pulsanti sotto il dito del giocatore.
-    const keepChoices = msg.question?.kind !== 'bunny' && !host && !resetScroll && state?.question?.canAnswer && msg.question?.canAnswer
-    const keepLiveDrawing = host && !resetScroll && msg.question?.kind === 'guess_draw' &&
-      !msg.question.result && msg.question.received === state.question?.received &&
-      msg.question.expected === state.question?.expected && main.querySelector('[data-live-drawing]')
+    const keepChoices =
+      msg.question?.kind !== 'bunny' &&
+      !host &&
+      !resetScroll &&
+      state?.question?.canAnswer &&
+      msg.question?.canAnswer
+    const previousQuestion = state && questionForPlayer(state)
+    const nextQuestion = questionForPlayer(msg)
+    const keepDraftChoices =
+      !resetScroll &&
+      !!nextQuestion?.canRevise &&
+      nextQuestion.canAnswer &&
+      previousQuestion?.canAnswer &&
+      nextQuestion.id === previousQuestion.id
+    const keepLiveDrawing =
+      host &&
+      !resetScroll &&
+      msg.question?.kind === 'guess_draw' &&
+      !msg.question.result &&
+      msg.question.received === state.question?.received &&
+      msg.question.expected === state.question?.expected &&
+      main.querySelector('[data-live-drawing]')
+    // A Mac server started before a rebuild can still serve the new static bundle.
+    msg.gameId ??= testGames.find(([, title]) => title === msg.title)?.[0] ?? 'sputtanamento'
+    const newRound = state?.gameId !== msg.gameId || state?.roundNumber !== msg.roundNumber
+    themeGame(main, msg.gameId)
     state = msg
+    updateHeader()
     offset = state.now - Date.now()
     const keepForm =
       !host &&
       !state.me &&
       state.phase === 'LOBBY' &&
       state.players.length < state.max &&
-      main.querySelector('form')
-    if (host && state.testViews) {
-      const keepDrawing = !resetScroll && state.testViews[testPlayer]?.question?.canAnswer && main.querySelector('.drawing-editor')
+      main.querySelector('#join-form')
+    if (keepDraftChoices) {
+      const selected = draftOption(nextQuestion)
+      for (const option of main.querySelectorAll<HTMLButtonElement>('[data-action=select-answer]')) {
+        const pressed = option.dataset.value === selected
+        option.classList.toggle('selected', pressed)
+        option.setAttribute('aria-pressed', String(pressed))
+      }
+      const confirm = main.querySelector<HTMLButtonElement>('[data-action=confirm-answer]')
+      if (confirm) confirm.disabled = selected === undefined
+    } else if (host && state.testViews) {
+      const keepDrawing =
+        !resetScroll &&
+        state.testViews[testPlayer]?.question?.canAnswer &&
+        main.querySelector('.drawing-editor')
       if (keepLiveDrawing) refreshLiveDrawing()
       else if (!keepDrawing) renderTest()
     } else if (keepLiveDrawing) {
       refreshLiveDrawing()
     } else if (!keepForm && !keepChoices) {
       main.innerHTML = page(state, host)
+      if (savedSettingsTimer) main.querySelector('.match-lobby')?.classList.add('saved')
       mountGameView()
     }
-    if (rulesWereOpen) main.querySelector<HTMLDetailsElement>('details.game-rules')?.setAttribute('open', '')
+    // A vote or ready update also rebuilds the view. Only animate real transitions.
+    if ((newRound || resetScroll) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      main.querySelector('.banner .game-logo, .question .game-logo, .scores .game-logo')?.animate(
+        [{ scale: '0.65', rotate: '-16deg' }, { scale: '1.09', rotate: '6deg' }, { scale: '1', rotate: '0deg' }],
+        { duration: 420, easing: 'ease-out' },
+      )
+      if (newRound || previousPhase !== state.phase)
+        main.querySelector('.game-card, .question.panel h1, .intro > .panel')?.animate(
+          [{ transform: 'translateY(6px)', opacity: 0.7 }, { transform: 'none', opacity: 1 }],
+          { duration: 220, easing: 'ease-out' },
+        )
+    }
+    if (openDetails)
+      main.querySelector('details.game-rules, details.round-plan')?.setAttribute('open', '')
+    if (focusAction && focused && !focused.isConnected) {
+      const match = [...main.querySelectorAll<HTMLElement>('[data-action]')].find(
+        (item) => item.dataset.action === focusAction && item.dataset.value === focused.dataset.value,
+      )
+      match?.focus({ preventScroll: true })
+    }
+    if (previousPhase && previousPhase !== 'LOBBY' && state.phase === 'LOBBY' && state.me)
+      notice(
+        previousPhase === 'GAME_OVER' ? 'Di nuovo in lobby!' : 'Partita chiusa. Sei di nuovo in lobby.',
+      )
+    if (!keepLiveDrawing && !keepChoices && !savedSettingsTimer) announce()
     if (resetScroll) window.scrollTo(0, 0)
     if (dialog.open) {
-      if (dialog.classList.contains('match-settings')) {
+      if (dialog.classList.contains('end-match')) {
+        if (
+          !canEndMatch() ||
+          dialog.querySelector<HTMLElement>('[data-action=confirm-end]')?.dataset.value !==
+            String(state.matchNumber)
+        )
+          dialog.close()
+      } else if (dialog.classList.contains('match-settings')) {
         if (!state.lobbySettings) dialog.close()
       } else if (!dialog.classList.contains('network')) dialog.innerHTML = settings(state)
       else if (state.phase !== 'LOBBY') dialog.close()
@@ -202,6 +408,7 @@ function connect() {
   }
 }
 dialog.addEventListener('close', () => {
+  if (dialog.open) return
   dialog.replaceChildren()
   dialog.className = ''
 })
@@ -215,6 +422,26 @@ window.addEventListener('focus', () => {
   )
     send('mac', { action: 'inspect' })
 })
+main.addEventListener('input', (event) => {
+  const field = event.target as HTMLInputElement
+  if (field.id !== 'name') return
+  main.querySelector('#name-length')!.textContent = `${field.value.length} / 16`
+  main.querySelector('#name-error')!.textContent = ''
+  field.removeAttribute('aria-invalid')
+})
+dialog.addEventListener('input', (event) => {
+  const field = event.target as HTMLInputElement
+  if (field.type === 'number')
+    field.setCustomValidity(field.valueAsNumber <= 0 ? 'Inserisci un tempo positivo.' : '')
+})
+dialog.addEventListener(
+  'invalid',
+  (event) => {
+    const section = (event.target as Element).closest('details')
+    if (section) section.open = true
+  },
+  true,
+)
 dialog.addEventListener('change', (event) => {
   const field = event.target as HTMLSelectElement
   if (field.id === 'network-ip') send('network', { ip: field.value })
@@ -248,16 +475,40 @@ dialog.addEventListener('submit', (event) => {
     const game = state.lobbySettings!.catalog.find((game) => game.id === id)!
     return {
       game: game.id,
-      seconds: Object.fromEntries(game.timers.map(({ key }) => [key, Number(data.get(`time-${index}-${key}`))])),
+      seconds: Object.fromEntries(
+        game.timers.map(({ key }) => [key, Number(data.get(`time-${index}-${key}`))]),
+      ),
     }
   })
   form.querySelector('.match-settings-error')!.textContent = ''
   send('match_settings', { settings: { rounds, revealSec: Number(data.get('revealSec')) } })
 })
 main.addEventListener('change', async (event) => {
+  const control = event.target as HTMLInputElement | HTMLSelectElement
+  if (control instanceof HTMLInputElement && control.id === 'prefer-allin') {
+    if (control.dataset.choice) selectAnswer(control.dataset.choice)
+    return
+  }
+  if (control instanceof HTMLSelectElement && control.form?.id === 'infame-form') {
+    const form = control.form
+    const target = form.querySelector<HTMLSelectElement>('#infame-target')!
+    const second = form.querySelector<HTMLSelectElement>('#infame-second')
+    if (second) {
+      for (const option of target.options)
+        option.disabled = !option.value || option.value === second.value
+      for (const option of second.options)
+        option.disabled = !option.value || option.value === target.value
+    }
+    const valid = target.value !== '' && (!second || second.value !== '')
+    form.querySelector('button')!.disabled = !valid
+    if (valid) selectAnswer(second ? `${target.value},${second.value}` : target.value)
+    return
+  }
   const input = event.target as HTMLInputElement
   if (input.id !== 'photo' || !input.files?.[0]) return
   const file = input.files[0]
+  const { matchNumber, me } = state
+  input.value = ''
   if (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024) {
     notice('Scegli una foto di massimo 10 MB.')
     return
@@ -277,11 +528,11 @@ main.addEventListener('change', async (event) => {
       photo = canvas.toDataURL('image/jpeg', quality)
     }
     if (photo.length > 45000) throw new Error()
-    send('photo', { photo })
+    if (state.phase === 'LOBBY' && state.me === me && state.matchNumber === matchNumber)
+      send('photo', { photo })
   } catch {
     notice('Impossibile elaborare questa foto.')
   }
-  input.value = ''
 })
 main.addEventListener('submit', (event) => {
   event.preventDefault()
@@ -311,7 +562,7 @@ main.addEventListener('submit', (event) => {
       notice('Scegli due persone diverse.')
       return
     }
-    send('answer', { choice: second ? `${target},${second}` : target, question: state.question!.id })
+    send('answer', { choice: second ? `${target},${second}` : target, question: questionForPlayer(state)!.id })
     return
   }
   if (['write-form', 'title-form', 'meme-form'].includes((event.target as HTMLFormElement).id)) {
@@ -322,12 +573,26 @@ main.addEventListener('submit', (event) => {
   const data = new FormData(event.target as HTMLFormElement)
   send('join', { name: data.get('name') })
 })
+function enableAudio() {
+  audio ??= createReactionAudio()
+  audio.resume()
+  updateHeader()
+}
+function selectAnswer(choice: string) {
+  const wager = main.querySelector<HTMLInputElement>('#prefer-allin')
+  if (wager) wager.dataset.choice = choice
+  send('answer', {
+    choice: wager?.checked ? choice + ':allin' : choice,
+    question: questionForPlayer(state)!.id,
+    draft: true,
+  })
+}
 document.addEventListener('click', async (event) => {
-  if (host && !muted) {
-    audio ??= new AudioContext()
-    if (audio.state === 'suspended') void audio.resume()
-  }
   const button = (event.target as Element).closest('button')
+  if (host && !muted && button?.dataset.action !== 'sound') {
+    if (audio) audio.resume()
+    else enableAudio()
+  }
   if (!button || button.disabled) return
   const { action, value } = button.dataset
   switch (action) {
@@ -348,7 +613,17 @@ document.addEventListener('click', async (event) => {
     case 'panic':
       send('answer', { choice: '__panic__', question: state.question!.id })
       break
+    case 'select-answer':
+      selectAnswer(value!)
+      break
+    case 'confirm-answer':
+      send('answer', { choice: null, question: questionForPlayer(state)!.id })
+      break
     case 'answer':
+      if (socket.readyState === WebSocket.OPEN && button.closest('.bunny-actions')) {
+        for (const control of main.querySelectorAll<HTMLButtonElement>('.bunny-actions button'))
+          control.disabled = true
+      }
       send(action, {
         choice:
           value +
@@ -371,13 +646,12 @@ document.addEventListener('click', async (event) => {
       send(action)
       break
     case 'sound':
-      muted = !muted
-      if (!muted) {
-        audio ??= new AudioContext()
-        void audio.resume()
-      }
+      muted = !!audio && !muted
+      if (muted) {
+        audio?.stop()
+        updateHeader()
+      } else enableAudio()
       localStorage.setItem('muted', String(muted))
-      updateHeader()
       break
     case 'network':
       dialog.className = 'network'
@@ -401,6 +675,18 @@ document.addEventListener('click', async (event) => {
         break
       send('mac', { action: value })
       break
+    case 'end-match':
+      if (canEndMatch()) {
+        dialog.className = 'end-match'
+        dialog.innerHTML = endMatchDialog(state)
+        dialog.showModal()
+      }
+      break
+    case 'confirm-end':
+      if (canEndMatch() && state.matchNumber === Number(value))
+        send('end_match', { matchNumber: Number(value) })
+      dialog.close()
+      break
     case 'settings':
       if (state) {
         dialog.innerHTML = settings(state)
@@ -422,14 +708,24 @@ document.addEventListener('click', async (event) => {
       dialog.close()
       break
     case 'reset':
-      if (confirm(state.cloud ? 'Ripristinare i valori iniziali?' : 'Sovrascrivere config.json e ripristinare i valori iniziali?')) {
+      if (
+        confirm(
+          state.cloud
+            ? 'Ripristinare i valori iniziali?'
+            : 'Sovrascrivere config.json e ripristinare i valori iniziali?',
+        )
+      ) {
         send('reset')
         dialog.close()
       }
       break
     case 'fullscreen':
-      if (document.fullscreenElement) await document.exitFullscreen()
-      else await document.documentElement.requestFullscreen()
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen()
+        else await document.documentElement.requestFullscreen()
+      } catch {
+        notice('Schermo intero non disponibile su questo dispositivo.')
+      }
       break
     case 'copy':
       try {

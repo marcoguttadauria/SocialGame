@@ -1,4 +1,4 @@
-import type { Game, Player, QuestionView, Outcome, Choice } from './round.ts'
+import type { Game, Player, QuestionView, Outcome, Choice, CommitChoice } from './round.ts'
 
 export const sputtanamento: Game = {
   title: 'Sputtanamento',
@@ -47,14 +47,14 @@ export const sputtanamento: Game = {
       return !!id && !result && !answers.has(id) && eligible.some((p) => p.id === id)
     }
 
-    function answer(id: string, choice: string) {
+    function answer(id: string, choice: string, commit: CommitChoice = (apply) => apply()) {
       if (
         !canAnswer(id) ||
         !question.options.some((o) => o.id === choice) ||
         (question.noSelf && choice === id)
       )
         throw new Error('Scelta non valida.')
-      answers.set(id, choice)
+      commit(() => answers.set(id, choice))
     }
 
     function reveal() {
@@ -114,6 +114,7 @@ export const sputtanamento: Game = {
         received: answers.size,
         expected: eligible.length,
         selected: id ? answers.get(id) : undefined,
+        canRevise: true,
         canAnswer: canAnswer(id),
         result,
       }),

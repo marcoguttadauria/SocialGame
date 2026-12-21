@@ -1,4 +1,4 @@
-import type { Game, Outcome, Player, QuestionView } from './round.ts'
+import type { CommitChoice, Game, Outcome, Player, QuestionView } from './round.ts'
 
 type Role = 'Infame' | 'Guardone' | 'Scambiaruoli' | 'Scemo' | 'Innocente'
 type Stage = 'night' | 'discussion' | 'vote' | 'tiebreak'
@@ -50,7 +50,7 @@ export const infame: Game = {
         !answers.has(playerId)
       )
     }
-    function answer(playerId: string, value: string) {
+    function answer(playerId: string, value: string, commit: CommitChoice = (apply) => apply()) {
       if (!canAnswer(playerId)) throw new Error('Azione non disponibile.')
       if (stage === 'night') {
         const role = roles.get(playerId)
@@ -65,7 +65,7 @@ export const infame: Game = {
             throw new Error('Scegli giocatori diversi da te.')
         } else if (value !== 'ready') throw new Error('Azione non valida.')
       } else if (!options().some((p) => p.id === value)) throw new Error('Voto non valido.')
-      answers.set(playerId, value)
+      commit(() => answers.set(playerId, value))
     }
     function reveal() {
       if (result) return
@@ -154,10 +154,11 @@ export const infame: Game = {
       next,
       answer,
       reveal,
-      complete: () =>
-        (stage === 'vote' || stage === 'tiebreak') &&
-        players.filter(eligible).length > 0 &&
-        players.filter(eligible).every((p) => answers.has(p.id)),
+      complete(keepNightTimer = false) {
+        if (stage === 'discussion' || (stage === 'night' && keepNightTimer)) return false
+        const participants = players.filter(eligible)
+        return participants.length > 0 && participants.every((p) => answers.has(p.id))
+      },
       view(playerId) {
         const role = playerId ? roles.get(playerId) : undefined
         const action = playerId ? answers.get(playerId) : undefined
@@ -210,6 +211,10 @@ export const infame: Game = {
           expected: stage === 'night' || stage === 'discussion' ? 0 : players.filter(eligible).length,
           selected: action,
           canAnswer: canAnswer(playerId),
+          canRevise:
+            stage === 'vote' ||
+            stage === 'tiebreak' ||
+            (stage === 'night' && (role === 'Guardone' || role === 'Scambiaruoli')),
           noSelf: false,
           detail,
           secretRole: stage === 'night' ? role : undefined,

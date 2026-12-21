@@ -55,6 +55,7 @@ try {
     await p.waitForSelector('.option')
     assert.equal(await p.locator('.self').isDisabled(), true)
     await p.locator('.option:not(:disabled)').first().click()
+    await p.click('[data-action=confirm-answer]')
   }
   await host.waitForSelector('.winner')
   await host.waitForSelector('.podium')

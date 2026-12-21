@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import defaults from '../config.default.json' with { type: 'json' }
 import { Room } from '../src/room.ts'
+import type { BunnyTeam } from '../src/games/round.ts'
 import { readyAll } from './helpers.ts'
 
 function setup() {
@@ -20,15 +21,26 @@ function advance(room: Room) {
 test('tre prove, squadre equilibrate, carte riservate e punteggi individuali', () => {
   const room = setup()
   const seen = new Set<string>()
+  const teams = new Map<string, BunnyTeam>()
   for (let turn = 0; turn < 6; turn++) {
     const prep = room.view().question!
     assert.match(prep.prompt, /^Preparazione/)
+    assert.equal(room.view().phaseDurationMs, defaults.games.bunny_hops.prepareTimeSec * 1000)
     advance(room)
-    advance(room)
+    assert.equal(room.view().phaseDurationMs, defaults.games.bunny_hops.turnTimeSec * 1000)
     const host = room.view().question!
+    assert.equal(host.bunny?.team, turn % 2 === 0 ? 'A' : 'B')
+    assert.equal(host.bunny?.yourTeam, undefined)
+    for (const p of room.members) {
+      const team = room.view(p.id).question!.bunny?.yourTeam
+      assert.ok(team)
+      if (turn === 0) teams.set(p.id, team)
+      assert.equal(team, teams.get(p.id))
+    }
     const suggester = room.members.find((p) => room.view(p.id).question!.canAnswer)!
     assert.ok(suggester)
     const secret = room.view(suggester.id).question!
+    assert.equal(secret.bunny?.yourTeam, host.bunny?.team)
     assert.match(secret.detail!, /Carta: /)
     const card = secret.bunny?.card
     assert.ok(card)
@@ -62,7 +74,29 @@ test('tre prove, squadre equilibrate, carte riservate e punteggi individuali', (
 
 test('senza risposte nessuno guadagna punti', () => {
   const room = setup()
-  for (let i = 0; i < 24; i++) advance(room)
+  for (let i = 0; i < 18; i++) advance(room)
   assert.equal(room.phase, 'ROUND_SCOREBOARD')
   assert.ok(room.members.every((p) => p.points === 0))
+})
+
+test('il suggeritore viene sostituito anche durante la preparazione e il rientrato resta spettatore', () => {
+  const cfg = structuredClone(defaults)
+  cfg.match.roundOrder = ['bunny_hops']
+  const room = new Room(cfg)
+  const guest = room.join('Elena')
+  for (const name of ['Anna', 'Bruno', 'Carla', 'Dario']) room.join(name)
+  room.disconnect(guest.id, 0)
+  room.start(1000)
+  readyAll(room, 1001)
+  room.resume(guest.token, 1050)
+  const leader = room.members.find((p) => p.name === room.view().question!.bunny!.suggester)!
+  room.disconnect(leader.id, 1100)
+  const prep = room.view(guest.id).question!.bunny!
+  assert.notEqual(prep.suggester, leader.name)
+  assert.equal(prep.yourTeam, undefined)
+  advance(room)
+  const turn = room.view(guest.id).question!.bunny!
+  assert.equal(turn.suggester, prep.suggester)
+  assert.equal(turn.yourTeam, undefined)
+  assert.equal(turn.card, undefined)
 })

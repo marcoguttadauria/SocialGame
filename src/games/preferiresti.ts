@@ -1,4 +1,4 @@
-import type { Game, Player, QuestionView, Outcome } from './round.ts'
+import type { CommitChoice, Game, Player, QuestionView, Outcome } from './round.ts'
 
 export const preferiresti: Game = {
   title: 'Preferiresti',
@@ -75,7 +75,7 @@ export const preferiresti: Game = {
         !answers.has(id)
       )
     }
-    function answer(id: string, value: string) {
+    function answer(id: string, value: string, commit: CommitChoice = (apply) => apply()) {
       const [choice, wager, extra] = value.split(':')
       if (
         !canAnswer(id) ||
@@ -84,7 +84,7 @@ export const preferiresti: Game = {
         (wager !== undefined && (wager !== 'allin' || !r.allInEnabled || (cavia && id === target?.id)))
       )
         throw new Error('Scelta non valida.')
-      answers.set(id, { choice, allIn: wager === 'allin' })
+      commit(() => answers.set(id, { choice, allIn: wager === 'allin' }))
     }
     function reveal() {
       if (result) return
@@ -246,6 +246,7 @@ export const preferiresti: Game = {
         expected: stage.startsWith('speech') ? 0 : voters().length,
         selected: id ? answers.get(id)?.choice : undefined,
         canAnswer: canAnswer(id),
+        canRevise: !stage.startsWith('speech'),
         result,
       }),
     }

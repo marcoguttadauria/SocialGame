@@ -50,11 +50,15 @@ function login(message = '', status = 200) {
     `<!doctype html><html lang="it"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZeroChiacchiere · Crea partita</title><link rel="stylesheet" href="/app.css">
-<body class="host"><main class="panel"><h1>ZeroChiacchiere</h1>
-<form action="/host" method="post"><label for="password">Password host</label>
+<body class="phone"><div id="shell"><main class="cloud-login">
+<section class="banner"><div><div class="tag">Partita online</div><h1>ZeroChiacchiere</h1></div>
+<img class="mascot" src="/mascot.svg" alt=""></section>
+<form class="panel" action="/host" method="post"><h2>Crea una partita</h2>
+<p>Apri la lobby sullo schermo comune. Gli amici entreranno col QR dal telefono.</p>
+<label for="password">Password host</label>
 <input id="password" name="password" type="password" autocomplete="current-password" maxlength="48" required>
-<button class="primary">Crea partita</button></form>
-${message ? `<p role="alert">${message}</p>` : ''}</main></body></html>`,
+${message ? `<p role="alert">${message}</p>` : ''}
+<button class="primary">Crea partita</button></form></main></div></body></html>`,
     {
       status,
       headers: {

@@ -1,6 +1,6 @@
 import { fakeTitles } from './titoli_falsi.ts'
 import { drawing } from '../drawing.ts'
-import type { Game, Player, Outcome, QuestionView } from './round.ts'
+import type { CommitChoice, Game, Player, Outcome, QuestionView } from './round.ts'
 
 export const galleria: Game = {
   title: 'Galleria degli orrori',
@@ -57,7 +57,7 @@ export const galleria: Game = {
         !(stage === 'draw' ? submissions.has(p) : votes.has(p))
       )
     }
-    function answer(p: string, value: string) {
+    function answer(p: string, value: string, commit: CommitChoice = (apply) => apply()) {
       if (!can(p)) throw new Error('Azione non disponibile.')
       if (stage === 'draw') submissions.set(p, { id: deck.randomness.uuid(), data: drawing(value) })
       else {
@@ -65,7 +65,7 @@ export const galleria: Game = {
           ([author, s]) => s.id === value && author !== p && groups[group].some((g) => g.id === author),
         )
         if (!entry) throw new Error('Voto non valido.')
-        votes.set(p, value)
+        commit(() => votes.set(p, value))
       }
     }
     function reveal() {
@@ -158,6 +158,7 @@ export const galleria: Game = {
           expected: eligible.length,
           selected: stage === 'draw' ? (own ? 'inviato' : undefined) : who ? votes.get(who) : undefined,
           canAnswer: can(who),
+          canRevise: stage === 'art_vote',
           noSelf: true,
           ownOption: own?.id,
           result,

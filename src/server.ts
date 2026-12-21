@@ -159,8 +159,9 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
                 room.ready(msg.id, now)
                 break
               case 'test_answer':
-                if (!room.testGame || typeof msg.id !== 'string' || typeof msg.question !== 'string' || typeof msg.choice !== 'string') throw new Error('Risposta non valida.')
-                screenOnly = room.answer(msg.id, msg.question, msg.choice, now) === 'screen'
+                if (!room.testGame || typeof msg.id !== 'string' || typeof msg.question !== 'string')
+                  throw new Error('Risposta non valida.')
+                screenOnly = room.answer(msg.id, msg.question, msg.choice, now, msg.draft === true) === 'screen'
                 break
               case 'mac':
                 if (
@@ -181,6 +182,9 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
                   throw new Error('Ripristino disponibile solo nella lobby vuota.')
                 room.resetConfig(loadConfig(configFile, true))
                 send(ws, { type: 'notice', message: 'Impostazioni ripristinate.' })
+                break
+              case 'end_match':
+                room.endMatch(msg.matchNumber)
                 break
               case 'replay':
                 room.reopenWithoutHost()
@@ -209,6 +213,9 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
               case 'replay':
                 room.manage(client.id, { type: 'replay' }, now)
                 break
+              case 'end_match':
+                room.manage(client.id, { type: 'end_match', matchNumber: msg.matchNumber }, now)
+                break
               case 'match_settings':
                 room.manage(client.id, { type: 'match_settings', settings: msg.settings }, now)
                 send(ws, { type: 'settings_saved' })
@@ -220,9 +227,15 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
               case 'ready':
                 room.ready(client.id, now)
                 break
-              case 'answer':
-                screenOnly = room.answer(client.id, msg.question, msg.choice, now) === 'screen'
+              case 'answer': {
+                const audience = room.answer(client.id, msg.question, msg.choice, now, msg.draft === true)
+                if (audience === 'player') {
+                  state(ws, client)
+                  return
+                }
+                screenOnly = audience === 'screen'
                 break
+              }
               case 'leave':
                 room.leave(client.id)
                 client.id = undefined

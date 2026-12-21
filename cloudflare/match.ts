@@ -1,15 +1,16 @@
 import { DurableObject } from 'cloudflare:workers'
 import defaults from '../config.default.json' with { type: 'json' }
 import { liveRandomness, type GameRandomness } from '../src/config.ts'
-import { Room, type HostCommand } from '../src/room.ts'
+import { Room, type EndMatch, type HostCommand } from '../src/room.ts'
 import type { Env } from './worker.ts'
 
 type Client = { host: boolean; id?: string; joinUrl?: string }
 type Action =
+  | EndMatch
   | { type: 'join'; name: string }
   | { type: 'resume'; token: string }
   | { type: 'ready' | 'test_ready'; id: string }
-  | { type: 'answer'; id: string; question: string; choice: string }
+  | { type: 'answer' | 'test_answer'; id: string; question: string; choice: string | null; draft?: boolean }
   | { type: 'photo'; photo: string }
   | { type: 'react'; id: string; button: string }
   | { type: 'leave' | 'disconnect'; id: string }
@@ -17,9 +18,8 @@ type Action =
   | { type: 'manage'; id: string; command: HostCommand }
   | { type: 'test_start'; game: string }
   | { type: 'test_advance' | 'test_end' }
-  | { type: 'test_answer'; id: string; question: string; choice: string }
 
-type Event = { action: Action; time: number; draws: (string | number)[] }
+type Event = { action: Action; time: number; draws: (string | number)[]; version?: 1 }
 
 export class Match extends DurableObject<Env> {
   private eventDraws: Event['draws'] = []
@@ -48,10 +48,11 @@ export class Match extends DurableObject<Env> {
       for (const { payload } of sql.exec<{ payload: string }>(
         'SELECT payload FROM events ORDER BY id',
       )) {
-        const { action, time, draws } = JSON.parse(payload) as Event
+        const { action, time, draws, version } = JSON.parse(payload) as Event
         this.eventDraws = draws
         this.readDraw = 0
-        this.apply(action, time)
+        // Earlier event logs only ended Infame's night at the deadline.
+        this.apply(action, time, version === undefined)
       }
     } finally {
       this.restoring = false
@@ -65,7 +66,7 @@ export class Match extends DurableObject<Env> {
     return draw
   }
 
-  private apply(action: Action, now: number) {
+  private apply(action: Action, now: number, keepNightTimer = false) {
     switch (action.type) {
       case 'tick':
         return this.room.tick(now)
@@ -84,7 +85,9 @@ export class Match extends DurableObject<Env> {
         return this.room.ready(action.id, now)
       case 'test_answer':
         if (!this.room.testGame) throw new Error('Modalità test non attiva.')
-        return this.room.answer(action.id, action.question, action.choice, now)
+        return this.room.answer(action.id, action.question, action.choice, now, action.draft, keepNightTimer)
+      case 'end_match':
+        return this.room.endMatch(action.matchNumber)
       case 'replay':
         return this.room.replay()
       case 'reopen_without_host':
@@ -98,7 +101,7 @@ export class Match extends DurableObject<Env> {
       case 'resume':
         return this.room.resume(action.token, now)
       case 'answer':
-        return this.room.answer(action.id, action.question, action.choice, now)
+        return this.room.answer(action.id, action.question, action.choice, now, action.draft, keepNightTimer)
       case 'photo':
         return this.room.addPhoto(action.photo)
       case 'react':
@@ -114,7 +117,7 @@ export class Match extends DurableObject<Env> {
     this.eventDraws = []
     const result = this.apply(action, time)
     if (result !== false) {
-      const event: Event = { action, time, draws: this.eventDraws }
+      const event: Event = { action, time, draws: this.eventDraws, version: 1 }
       this.ctx.storage.sql.exec('INSERT INTO events (payload) VALUES (?)', JSON.stringify(event))
     }
     return result
@@ -205,14 +208,16 @@ export class Match extends DurableObject<Env> {
           this.run({ type: 'test_start', game: msg.game }, now)
         else if (msg.type === 'test_ready' && typeof msg.id === 'string')
           this.run({ type: 'test_ready', id: msg.id }, now)
-        else if (msg.type === 'test_answer' && typeof msg.id === 'string' && typeof msg.question === 'string' && typeof msg.choice === 'string')
-          screenOnly = this.run({ type: 'test_answer', id: msg.id, question: msg.question, choice: msg.choice }, now) === 'screen'
+        else if (msg.type === 'test_answer' && typeof msg.id === 'string' && typeof msg.question === 'string' && (typeof msg.choice === 'string' || msg.choice === null))
+          screenOnly = this.run({ type: 'test_answer', id: msg.id, question: msg.question, choice: msg.choice, draft: msg.draft === true }, now) === 'screen'
         else if (msg.type === 'reset') {
           if (this.room.phase !== 'LOBBY' || this.room.members.length)
             throw new Error('Ripristino disponibile solo nella lobby vuota.')
           this.run({ type: 'reset' }, now)
           this.send(socket, { type: 'notice', message: 'Impostazioni ripristinate.' })
-        } else if (msg.type === 'replay')
+        } else if (msg.type === 'end_match')
+          this.run({ type: 'end_match', matchNumber: msg.matchNumber }, now)
+        else if (msg.type === 'replay')
           this.run({ type: 'reopen_without_host' }, now)
         else if (msg.type === 'test_advance' || msg.type === 'test_end')
           this.run({ type: msg.type } as Action, now)
@@ -243,6 +248,9 @@ export class Match extends DurableObject<Env> {
           case 'replay':
             this.run({ type: 'manage', id, command: { type: msg.type } }, now)
             break
+          case 'end_match':
+            this.run({ type: 'manage', id, command: { type: 'end_match', matchNumber: msg.matchNumber } }, now)
+            break
           case 'match_settings':
             this.run({ type: 'manage', id, command: { type: 'match_settings', settings: msg.settings } }, now)
             this.send(socket, { type: 'settings_saved' })
@@ -250,11 +258,17 @@ export class Match extends DurableObject<Env> {
           case 'ready':
             this.run({ type: 'ready', id }, now)
             break
-          case 'answer':
-            if (typeof msg.question !== 'string' || typeof msg.choice !== 'string')
+          case 'answer': {
+            if (typeof msg.question !== 'string' || (typeof msg.choice !== 'string' && msg.choice !== null))
               throw new Error('Risposta non valida.')
-            screenOnly = this.run({ type: 'answer', id, question: msg.question, choice: msg.choice }, now) === 'screen'
+            const audience = this.run({ type: 'answer', id, question: msg.question, choice: msg.choice, draft: msg.draft === true }, now)
+            if (audience === 'player') {
+              this.state(socket)
+              return
+            }
+            screenOnly = audience === 'screen'
             break
+          }
           case 'photo':
             this.run({ type: 'photo', photo: msg.photo }, now)
             this.send(socket, { type: 'notice', message: 'Foto aggiunta!' })

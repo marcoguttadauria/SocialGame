@@ -1,4 +1,4 @@
-import type { Game, Player, QuestionView, Outcome } from './round.ts'
+import type { CommitChoice, Game, Player, QuestionView, Outcome } from './round.ts'
 
 export const bottaRisposta: Game = {
   title: 'Botta e risposta',
@@ -76,7 +76,7 @@ export const bottaRisposta: Game = {
         !(stage === 'write' ? submissions.has(id) : votes.has(id))
       )
     }
-    function answer(player: string, value: string) {
+    function answer(player: string, value: string, commit: CommitChoice = (apply) => apply()) {
       if (!can(player)) throw new Error('Risposta non valida.')
       if (stage === 'write') {
         const panic = value === '__panic__'
@@ -87,7 +87,7 @@ export const bottaRisposta: Game = {
         const own = submissions.get(player)?.id
         if (!options().some((o) => o.id === value) || own === value)
           throw new Error('Non puoi votare questa risposta.')
-        votes.set(player, value)
+        commit(() => votes.set(player, value))
       }
     }
     function reveal() {
@@ -181,6 +181,7 @@ export const bottaRisposta: Game = {
           expected: eligible.length,
           selected: stage === 'write' ? (own ? 'inviata' : undefined) : who ? votes.get(who) : undefined,
           canAnswer: can(who),
+          canRevise: stage === 'duel',
           noSelf: true,
           ownOption: own?.id,
           result,
