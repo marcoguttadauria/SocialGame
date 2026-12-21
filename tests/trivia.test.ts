@@ -5,6 +5,23 @@ import saved from '../docs/trivia-domande-bozza.json' with { type: 'json' }
 import { Room } from '../src/room.ts'
 import { readyAll } from './helpers.ts'
 
+test('ogni combinazione Trivia contiene cinquanta carte valide', () => {
+  const decks = ['facile', 'medio', 'difficile', 'divertenti']
+  const categories = ['storia', 'geografia', 'scienza-natura', 'sport-giochi', 'cinema-serie-tv', 'musica']
+  assert.equal(new Set(saved.carte.map((card) => card.id)).size, saved.carte.length)
+  for (const deck of decks) {
+    for (const category of categories) {
+      const cards = saved.carte.filter((card) => card.deck === deck && card.category === category)
+      assert.equal(cards.length, 50, `${deck} / ${category}`)
+      for (const card of cards) {
+        assert.ok(card.q && card.explanation && card.source)
+        assert.equal(new Set(card.options).size, 4, card.id)
+        assert.ok(card.correctIndex >= 0 && card.correctIndex < card.options.length, card.id)
+      }
+    }
+  }
+})
+
 test('Trivia rispetta i filtri di ogni round e rivela solo dopo la risposta', () => {
   const room = new Room(structuredClone(defaults))
   const [host, second, third, fourth] = ['Ada', 'Bruno', 'Carla', 'Dario'].map((name) => room.join(name))
@@ -69,7 +86,7 @@ test('Trivia rifiuta filtri vuoti, sconosciuti o con meno di dieci domande', () 
     { decks: [], categories: ['musica'] },
     { decks: ['sconosciuto'], categories: ['musica'] },
     { decks: ['difficile'], categories: [] },
-    { decks: ['difficile'], categories: ['storia', 'storia'] },
+    { decks: ['difficile'], categories: ['storia', 'sconosciuta'] },
   ]) {
     const settings = {
       rounds: [{ game: 'trivia', trivia, seconds: { answerTimeSec: 8 } }],

@@ -15440,6 +15440,3766 @@
       "explanation": "Giovani e adulti possono vomitare cibo maleodorante per scoraggiare gli intrusi.",
       "source": "https://irma.nps.gov/DataStore/FileSource/Get/2238854?filename=KLMN_Featured_Creature_Feb_2017_Turkey_Vulture.pdf#page=1",
       "inspiration": "https://cardandpuzzlegames.com/trivia/science"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "vestfalia-citta",
+      "q": "In quali due città furono negoziati i trattati della pace di Vestfalia del 1648?",
+      "options": [
+        "Münster e Osnabrück",
+        "Vienna e Praga",
+        "Utrecht e L’Aia",
+        "Augusta e Norimberga"
+      ],
+      "correctIndex": 0,
+      "explanation": "I trattati furono negoziati nelle città vestfaliche di Münster e Osnabrück.",
+      "source": "https://culture.ec.europa.eu/cultural-heritage/initiatives-and-success-stories/european-heritage-label/european-heritage-label-sites/munster-and-osnabruck-sites-of-the-peace-of-westphalia-germany",
+      "inspiration": "https://culture.ec.europa.eu/cultural-heritage/initiatives-and-success-stories/european-heritage-label/european-heritage-label-sites/munster-and-osnabruck-sites-of-the-peace-of-westphalia-germany"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "tordesillas-linea",
+      "q": "Il trattato di Tordesillas del 1494 collocava la linea di demarcazione a ovest di quali isole?",
+      "options": [
+        "Azzorre",
+        "Canarie",
+        "Capo Verde",
+        "Baleari"
+      ],
+      "correctIndex": 2,
+      "explanation": "Il trattato fissava la linea a 370 leghe a ovest delle isole di Capo Verde.",
+      "source": "https://www.unesco.org/es/memory-world/treaty-tordesillas",
+      "inspiration": "https://www.unesco.org/es/memory-world/treaty-tordesillas"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "costanza-papa",
+      "q": "Quale papa fu eletto dal concilio di Costanza nel 1417, contribuendo alla fine dello scisma d’Occidente?",
+      "options": [
+        "Gregorio VII",
+        "Martino V",
+        "Innocenzo III",
+        "Leone X"
+      ],
+      "correctIndex": 1,
+      "explanation": "L’elezione di Martino V mise fine allo scisma d’Occidente.",
+      "source": "https://sourcebooks.fordham.edu/source/constance1.asp",
+      "inspiration": "https://sourcebooks.fordham.edu/source/constance1.asp"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "alaska-seward",
+      "q": "Quale segretario di Stato statunitense negoziò l’acquisto dell’Alaska dalla Russia nel 1867?",
+      "options": [
+        "John Quincy Adams",
+        "William Henry Seward",
+        "James Madison",
+        "John Hay"
+      ],
+      "correctIndex": 1,
+      "explanation": "William Henry Seward negoziò l’acquisto per 7,2 milioni di dollari.",
+      "source": "https://history.state.gov/departmenthistory/short-history/seward",
+      "inspiration": "https://history.state.gov/departmenthistory/short-history/seward"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "magna-carta-luogo",
+      "q": "In quale località inglese re Giovanni concesse la Magna Carta nel 1215?",
+      "options": [
+        "Canterbury",
+        "Runnymede",
+        "York",
+        "Hastings"
+      ],
+      "correctIndex": 1,
+      "explanation": "La carta di re Giovanni è datata Runnymede, 15 giugno 1215.",
+      "source": "https://searcharchives.bl.uk/catalog/040-001102110",
+      "inspiration": "https://searcharchives.bl.uk/catalog/040-001102110"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "hammurabi-divinita",
+      "q": "Quale divinità è raffigurata davanti ad Hammurabi sulla celebre stele del suo codice?",
+      "options": [
+        "Anubi",
+        "Zeus",
+        "Shamash",
+        "Thor"
+      ],
+      "correctIndex": 2,
+      "explanation": "Il rilievo della stele mostra il re davanti a Shamash, divinità della giustizia.",
+      "source": "https://whc.unesco.org/document/166322#page=67",
+      "inspiration": "https://whc.unesco.org/document/166322#page=67"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "timbuctu-sankore",
+      "q": "In quale città dell’Africa occidentale si sviluppò il centro di studi di Sankoré?",
+      "options": [
+        "Timbuctù",
+        "Cartagine",
+        "Marrakech",
+        "Alessandria"
+      ],
+      "correctIndex": 0,
+      "explanation": "Timbuctù fu un centro di diffusione della cultura islamica legato a Sankoré.",
+      "source": "https://whc.unesco.org/archive/2013/whc13-37com-7Ainf-en.pdf#page=24",
+      "inspiration": "https://whc.unesco.org/archive/2013/whc13-37com-7Ainf-en.pdf#page=24"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "scacchi-arrocco-attacco",
+      "q": "Negli scacchi, il re può arroccare attraversando una casa attaccata da un pezzo avversario?",
+      "options": [
+        "Sì, se la torre non è attaccata",
+        "No, mai",
+        "Sì, solo con l’arrocco lungo",
+        "Sì, se il re non è sotto scacco alla partenza"
+      ],
+      "correctIndex": 1,
+      "explanation": "L’arrocco è temporaneamente impedito se la casa attraversata dal re è attaccata.",
+      "source": "https://handbook.fide.com/chapter/e012023",
+      "inspiration": "https://handbook.fide.com/chapter/e012023"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "scacchi-promozione-pezzo",
+      "q": "Secondo le regole FIDE, in quale pezzo può essere promosso un pedone arrivato all’ultima traversa?",
+      "options": [
+        "Solo in un pezzo già catturato",
+        "In re, regina o torre",
+        "In regina, torre, alfiere o cavallo dello stesso colore",
+        "Solo in regina"
+      ],
+      "correctIndex": 2,
+      "explanation": "Il pedone viene sostituito da una regina, torre, alfiere o cavallo dello stesso colore, indipendentemente dai pezzi già catturati.",
+      "source": "https://handbook.fide.com/chapter/e012023",
+      "inspiration": "https://handbook.fide.com/chapter/e012023"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "parodia-verificata-1",
+      "q": "«Amish Paradise» di Weird Al Yankovic prende in giro quale canzone?",
+      "options": [
+        "Like a Virgin",
+        "Gangsta’s Paradise",
+        "Smells Like Teen Spirit",
+        "American Idiot"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Amish Paradise» è una parodia di «Gangsta’s Paradise».",
+      "source": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/",
+      "inspiration": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "parodia-verificata-2",
+      "q": "«Another One Rides the Bus» di Weird Al Yankovic prende in giro quale canzone?",
+      "options": [
+        "Bad",
+        "Another One Bites the Dust",
+        "Lola",
+        "I Want a New Drug"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Another One Rides the Bus» è una parodia di «Another One Bites the Dust».",
+      "source": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/",
+      "inspiration": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "parodia-verificata-3",
+      "q": "«Canadian Idiot» di Weird Al Yankovic prende in giro quale canzone?",
+      "options": [
+        "American Idiot",
+        "Royals",
+        "Lose Yourself",
+        "Happy"
+      ],
+      "correctIndex": 0,
+      "explanation": "«Canadian Idiot» è una parodia di «American Idiot».",
+      "source": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/",
+      "inspiration": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "parodia-verificata-4",
+      "q": "«Couch Potato» di Weird Al Yankovic prende in giro quale canzone?",
+      "options": [
+        "Born This Way",
+        "Lump",
+        "Lose Yourself",
+        "Radioactive"
+      ],
+      "correctIndex": 2,
+      "explanation": "«Couch Potato» è una parodia di «Lose Yourself».",
+      "source": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/",
+      "inspiration": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "parodia-verificata-5",
+      "q": "«Foil» di Weird Al Yankovic prende in giro quale canzone?",
+      "options": [
+        "Fancy",
+        "Royals",
+        "Bad",
+        "Happy"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Foil» è una parodia di «Royals».",
+      "source": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/",
+      "inspiration": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "parodia-verificata-6",
+      "q": "«Girls Just Want to Have Lunch» di Weird Al Yankovic prende in giro quale canzone?",
+      "options": [
+        "My Sharona",
+        "Like a Virgin",
+        "Lola",
+        "Girls Just Want to Have Fun"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Girls Just Want to Have Lunch» è una parodia di «Girls Just Want to Have Fun».",
+      "source": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/",
+      "inspiration": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "parodia-verificata-7",
+      "q": "«I Want a New Duck» di Weird Al Yankovic prende in giro quale canzone?",
+      "options": [
+        "My Sharona",
+        "I Want a New Drug",
+        "Happy",
+        "Lola"
+      ],
+      "correctIndex": 1,
+      "explanation": "«I Want a New Duck» è una parodia di «I Want a New Drug».",
+      "source": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/",
+      "inspiration": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "parodia-verificata-8",
+      "q": "«Jurassic Park» di Weird Al Yankovic prende in giro quale canzone?",
+      "options": [
+        "American Pie",
+        "Lump",
+        "MacArthur Park",
+        "Piano Man"
+      ],
+      "correctIndex": 2,
+      "explanation": "«Jurassic Park» è una parodia di «MacArthur Park».",
+      "source": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/",
+      "inspiration": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "parodia-verificata-9",
+      "q": "«Like a Surgeon» di Weird Al Yankovic prende in giro quale canzone?",
+      "options": [
+        "Royals",
+        "Born This Way",
+        "Like a Virgin",
+        "Girls Just Want to Have Fun"
+      ],
+      "correctIndex": 2,
+      "explanation": "«Like a Surgeon» è una parodia di «Like a Virgin».",
+      "source": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/",
+      "inspiration": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "parodia-verificata-10",
+      "q": "«My Bologna» di Weird Al Yankovic prende in giro quale canzone?",
+      "options": [
+        "My Sharona",
+        "Lola",
+        "Fancy",
+        "Bad"
+      ],
+      "correctIndex": 0,
+      "explanation": "«My Bologna» è una parodia di «My Sharona».",
+      "source": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/",
+      "inspiration": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "parodia-verificata-11",
+      "q": "«Party in the CIA» di Weird Al Yankovic prende in giro quale canzone?",
+      "options": [
+        "American Idiot",
+        "Party in the U.S.A.",
+        "Born This Way",
+        "Happy"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Party in the CIA» è una parodia di «Party in the U.S.A.».",
+      "source": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/",
+      "inspiration": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "parodia-verificata-12",
+      "q": "«Smells Like Nirvana» di Weird Al Yankovic prende in giro quale canzone?",
+      "options": [
+        "Smells Like Teen Spirit",
+        "Lump",
+        "American Idiot",
+        "Lose Yourself"
+      ],
+      "correctIndex": 0,
+      "explanation": "«Smells Like Nirvana» è una parodia di «Smells Like Teen Spirit».",
+      "source": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/",
+      "inspiration": "https://www.weirdal.com/archives/miscellaneous/parodies-polka/"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "chicken-alaska-nome",
+      "q": "Secondo una leggenda locale, perché i minatori chiamarono Chicken la loro comunità in Alaska?",
+      "options": [
+        "Il sindaco aveva paura dei polli",
+        "Non sapevano scrivere il nome inglese della pernice bianca",
+        "Allevavano solo galline blu",
+        "Un pollo aveva trovato una pepita"
+      ],
+      "correctIndex": 1,
+      "explanation": "Secondo la leggenda volevano chiamarla Ptarmigan, ma ripiegarono su Chicken perché era più facile da scrivere.",
+      "source": "https://www.travelalaska.com/destinations/cities-towns/chicken",
+      "inspiration": "https://www.travelalaska.com/destinations/cities-towns/chicken"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "saint-louis-ha-ha-quebec",
+      "q": "Saint-Louis-du-Ha! Ha! esiste davvero. In quale provincia canadese si trova?",
+      "options": [
+        "Québec",
+        "Manitoba",
+        "Ontario",
+        "Alberta"
+      ],
+      "correctIndex": 0,
+      "explanation": "La località figura nella classificazione geografica ufficiale del Québec.",
+      "source": "https://www23.statcan.gc.ca/imdb/p3VD.pl?CLV=3&CPV=2413&CST=01012021&CVD=1346800&Function=getVD&MLV=4&TVD=1346772",
+      "inspiration": "https://www23.statcan.gc.ca/imdb/p3VD.pl?CLV=3&CPV=2413&CST=01012021&CVD=1346800&Function=getVD&MLV=4&TVD=1346772"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "truth-consequences-radio",
+      "q": "Nel 1950 Hot Springs, nel New Mexico, cambiò nome in Truth or Consequences. Da dove veniva il nuovo nome?",
+      "options": [
+        "Da una ricetta piccante",
+        "Da una partita di baseball",
+        "Da un romanzo western",
+        "Da un programma radiofonico"
+      ],
+      "correctIndex": 3,
+      "explanation": "La città adottò il nome del programma radiofonico Truth or Consequences in occasione del suo decimo anniversario.",
+      "source": "https://npgallery.nps.gov/NRHP/GetAsset/45671344-2f2a-41a9-8685-51d6d91158bf/#page=28",
+      "inspiration": "https://npgallery.nps.gov/NRHP/GetAsset/45671344-2f2a-41a9-8685-51d6d91158bf/#page=28"
+    },
+    {
+      "deck": "divertenti",
+      "category": "storia",
+      "id": "olimpiadi-scultura-winans",
+      "q": "Walter Winans vinse un oro olimpico nel tiro e un altro nel 1912. Per quale attività inattesa?",
+      "options": [
+        "Prestigio",
+        "Scultura",
+        "Cucina",
+        "Giardinaggio"
+      ],
+      "correctIndex": 1,
+      "explanation": "Nel 1912 Winans vinse anche l’oro per la scultura equestre «An American Trotter».",
+      "source": "https://www.olympics.com/ioc/news/art-and-sport-pierre-de-coubertin-s-vision-is-just-as-relevant-today",
+      "inspiration": "https://www.olympics.com/ioc/news/art-and-sport-pierre-de-coubertin-s-vision-is-just-as-relevant-today"
+    },
+    {
+      "deck": "divertenti",
+      "category": "storia",
+      "id": "rebecca-tacchino",
+      "q": "Il procione Rebecca arrivò alla Casa Bianca di Coolidge nel 1926 come regalo per quale occasione?",
+      "options": [
+        "La festa di Halloween",
+        "Il Giorno del Ringraziamento",
+        "La festa dell’Indipendenza",
+        "Il primo aprile"
+      ],
+      "correctIndex": 1,
+      "explanation": "Rebecca era stata mandata come possibile pietanza per il Ringraziamento; la famiglia presidenziale la adottò.",
+      "source": "https://www.smithsonianmag.com/smart-news/raccoon-was-once-thanksgiving-feast-fit-president-180973665/",
+      "inspiration": "https://www.smithsonianmag.com/smart-news/raccoon-was-once-thanksgiving-feast-fit-president-180973665/"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-1",
+      "q": "A chi è attribuita l’opera musicale «Il clavicembalo ben temperato»?",
+      "options": [
+        "Johann Sebastian Bach",
+        "Modest Musorgskij",
+        "Arnold Schönberg",
+        "Gioachino Rossini"
+      ],
+      "correctIndex": 0,
+      "explanation": "«Il clavicembalo ben temperato» è attribuita a Johann Sebastian Bach.",
+      "source": "https://it.wikipedia.org/wiki/Il_clavicembalo_ben_temperato",
+      "inspiration": "https://it.wikipedia.org/wiki/Il_clavicembalo_ben_temperato"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-2",
+      "q": "A chi è attribuita l’opera musicale «Le quattro stagioni»?",
+      "options": [
+        "Antonio Vivaldi",
+        "Steve Reich",
+        "Vincenzo Bellini",
+        "Edvard Grieg"
+      ],
+      "correctIndex": 0,
+      "explanation": "«Le quattro stagioni» è attribuita a Antonio Vivaldi.",
+      "source": "https://it.wikipedia.org/wiki/Le_quattro_stagioni",
+      "inspiration": "https://it.wikipedia.org/wiki/Le_quattro_stagioni"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-3",
+      "q": "A chi è attribuita l’opera musicale «La mer»?",
+      "options": [
+        "Modest Musorgskij",
+        "Giacomo Puccini",
+        "Antonín Dvořák",
+        "Claude Debussy"
+      ],
+      "correctIndex": 3,
+      "explanation": "«La mer» è attribuita a Claude Debussy.",
+      "source": "https://it.wikipedia.org/wiki/La_mer",
+      "inspiration": "https://it.wikipedia.org/wiki/La_mer"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-4",
+      "q": "A chi è attribuita l’opera musicale «Boléro»?",
+      "options": [
+        "Vincenzo Bellini",
+        "Edvard Grieg",
+        "Aleksandr Borodin",
+        "Maurice Ravel"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Boléro» è attribuita a Maurice Ravel.",
+      "source": "https://it.wikipedia.org/wiki/Bol%C3%A9ro",
+      "inspiration": "https://it.wikipedia.org/wiki/Bol%C3%A9ro"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-5",
+      "q": "A chi è attribuita l’opera musicale «Il mandarino meraviglioso»?",
+      "options": [
+        "Béla Bartók",
+        "Steve Reich",
+        "Gaetano Donizetti",
+        "Antonio Vivaldi"
+      ],
+      "correctIndex": 0,
+      "explanation": "«Il mandarino meraviglioso» è attribuita a Béla Bartók.",
+      "source": "https://it.wikipedia.org/wiki/Il_mandarino_meraviglioso",
+      "inspiration": "https://it.wikipedia.org/wiki/Il_mandarino_meraviglioso"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-6",
+      "q": "A chi è attribuita l’opera musicale «Quadri di un'esposizione»?",
+      "options": [
+        "Aleksandr Borodin",
+        "Modest Musorgskij",
+        "Giacomo Puccini",
+        "Wolfgang Amadeus Mozart"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Quadri di un'esposizione» è attribuita a Modest Musorgskij.",
+      "source": "https://it.wikipedia.org/wiki/Quadri_di_un%27esposizione",
+      "inspiration": "https://it.wikipedia.org/wiki/Quadri_di_un%27esposizione"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-7",
+      "q": "A chi è attribuita l’opera musicale «Il carnevale degli animali»?",
+      "options": [
+        "Richard Wagner",
+        "Bedřich Smetana",
+        "Giacomo Puccini",
+        "Camille Saint-Saëns"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Il carnevale degli animali» è attribuita a Camille Saint-Saëns.",
+      "source": "https://it.wikipedia.org/wiki/Il_carnevale_degli_animali",
+      "inspiration": "https://it.wikipedia.org/wiki/Il_carnevale_degli_animali"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-8",
+      "q": "A chi è attribuita l’opera musicale «La Moldava»?",
+      "options": [
+        "Giacomo Puccini",
+        "Bedřich Smetana",
+        "Pëtr Il'ič Čajkovskij",
+        "Edvard Grieg"
+      ],
+      "correctIndex": 1,
+      "explanation": "«La Moldava» è attribuita a Bedřich Smetana.",
+      "source": "https://it.wikipedia.org/wiki/La_Moldava",
+      "inspiration": "https://it.wikipedia.org/wiki/La_Moldava"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-9",
+      "q": "A chi è attribuita l’opera musicale «Peer Gynt»?",
+      "options": [
+        "George Gershwin",
+        "Richard Wagner",
+        "Edvard Grieg",
+        "Gioachino Rossini"
+      ],
+      "correctIndex": 2,
+      "explanation": "«Peer Gynt» è attribuita a Edvard Grieg.",
+      "source": "https://it.wikipedia.org/wiki/Peer_Gynt",
+      "inspiration": "https://it.wikipedia.org/wiki/Peer_Gynt"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-10",
+      "q": "A chi è attribuita l’opera musicale «Il lago dei cigni»?",
+      "options": [
+        "Modest Musorgskij",
+        "Carl Orff",
+        "Wolfgang Amadeus Mozart",
+        "Pëtr Il'ič Čajkovskij"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Il lago dei cigni» è attribuita a Pëtr Il'ič Čajkovskij.",
+      "source": "https://it.wikipedia.org/wiki/Il_lago_dei_cigni",
+      "inspiration": "https://it.wikipedia.org/wiki/Il_lago_dei_cigni"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-11",
+      "q": "A chi è attribuita l’opera musicale «La sinfonia dal Nuovo Mondo»?",
+      "options": [
+        "Antonín Dvořák",
+        "Georges Bizet",
+        "Pëtr Il'ič Čajkovskij",
+        "Richard Wagner"
+      ],
+      "correctIndex": 0,
+      "explanation": "«La sinfonia dal Nuovo Mondo» è attribuita a Antonín Dvořák.",
+      "source": "https://it.wikipedia.org/wiki/La_sinfonia_dal_Nuovo_Mondo",
+      "inspiration": "https://it.wikipedia.org/wiki/La_sinfonia_dal_Nuovo_Mondo"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-12",
+      "q": "A chi è attribuita l’opera musicale «La sinfonia fantastica»?",
+      "options": [
+        "Modest Musorgskij",
+        "Hector Berlioz",
+        "Carl Orff",
+        "György Ligeti"
+      ],
+      "correctIndex": 1,
+      "explanation": "«La sinfonia fantastica» è attribuita a Hector Berlioz.",
+      "source": "https://it.wikipedia.org/wiki/La_sinfonia_fantastica",
+      "inspiration": "https://it.wikipedia.org/wiki/La_sinfonia_fantastica"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-13",
+      "q": "A chi è attribuita l’opera musicale «Il barbiere di Siviglia»?",
+      "options": [
+        "Gioachino Rossini",
+        "Arnold Schönberg",
+        "Wolfgang Amadeus Mozart",
+        "Bedřich Smetana"
+      ],
+      "correctIndex": 0,
+      "explanation": "«Il barbiere di Siviglia» è attribuita a Gioachino Rossini.",
+      "source": "https://it.wikipedia.org/wiki/Il_barbiere_di_Siviglia",
+      "inspiration": "https://it.wikipedia.org/wiki/Il_barbiere_di_Siviglia"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-14",
+      "q": "A chi è attribuita l’opera musicale «L'elisir d'amore»?",
+      "options": [
+        "György Ligeti",
+        "Gaetano Donizetti",
+        "Carl Orff",
+        "Richard Wagner"
+      ],
+      "correctIndex": 1,
+      "explanation": "«L'elisir d'amore» è attribuita a Gaetano Donizetti.",
+      "source": "https://it.wikipedia.org/wiki/L%27elisir_d%27amore",
+      "inspiration": "https://it.wikipedia.org/wiki/L%27elisir_d%27amore"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-15",
+      "q": "A chi è attribuita l’opera musicale «Norma»?",
+      "options": [
+        "Vincenzo Bellini",
+        "Maurice Ravel",
+        "George Gershwin",
+        "Antonio Vivaldi"
+      ],
+      "correctIndex": 0,
+      "explanation": "«Norma» è attribuita a Vincenzo Bellini.",
+      "source": "https://it.wikipedia.org/wiki/Norma",
+      "inspiration": "https://it.wikipedia.org/wiki/Norma"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-16",
+      "q": "A chi è attribuita l’opera musicale «Turandot»?",
+      "options": [
+        "Giuseppe Verdi",
+        "Giacomo Puccini",
+        "Wolfgang Amadeus Mozart",
+        "George Gershwin"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Turandot» è attribuita a Giacomo Puccini.",
+      "source": "https://it.wikipedia.org/wiki/Turandot",
+      "inspiration": "https://it.wikipedia.org/wiki/Turandot"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-17",
+      "q": "A chi è attribuita l’opera musicale «Aida»?",
+      "options": [
+        "Giuseppe Verdi",
+        "Antonín Dvořák",
+        "George Gershwin",
+        "Giacomo Puccini"
+      ],
+      "correctIndex": 0,
+      "explanation": "«Aida» è attribuita a Giuseppe Verdi.",
+      "source": "https://it.wikipedia.org/wiki/Aida",
+      "inspiration": "https://it.wikipedia.org/wiki/Aida"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-18",
+      "q": "A chi è attribuita l’opera musicale «Carmen»?",
+      "options": [
+        "Antonín Dvořák",
+        "Georges Bizet",
+        "György Ligeti",
+        "Gioachino Rossini"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Carmen» è attribuita a Georges Bizet.",
+      "source": "https://it.wikipedia.org/wiki/Carmen",
+      "inspiration": "https://it.wikipedia.org/wiki/Carmen"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-19",
+      "q": "A chi è attribuita l’opera musicale «Il flauto magico»?",
+      "options": [
+        "Claude Debussy",
+        "Wolfgang Amadeus Mozart",
+        "Philip Glass",
+        "Maurice Ravel"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Il flauto magico» è attribuita a Wolfgang Amadeus Mozart.",
+      "source": "https://it.wikipedia.org/wiki/Il_flauto_magico",
+      "inspiration": "https://it.wikipedia.org/wiki/Il_flauto_magico"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-20",
+      "q": "A chi è attribuita l’opera musicale «L'anello del Nibelungo»?",
+      "options": [
+        "Pëtr Il'ič Čajkovskij",
+        "Aleksandr Borodin",
+        "Richard Wagner",
+        "Arnold Schönberg"
+      ],
+      "correctIndex": 2,
+      "explanation": "«L'anello del Nibelungo» è attribuita a Richard Wagner.",
+      "source": "https://it.wikipedia.org/wiki/L%27anello_del_Nibelungo",
+      "inspiration": "https://it.wikipedia.org/wiki/L%27anello_del_Nibelungo"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-21",
+      "q": "A chi è attribuita l’opera musicale «Carmina Burana»?",
+      "options": [
+        "Arnold Schönberg",
+        "Claude Debussy",
+        "Maurice Ravel",
+        "Carl Orff"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Carmina Burana» è attribuita a Carl Orff.",
+      "source": "https://it.wikipedia.org/wiki/Carmina_Burana",
+      "inspiration": "https://it.wikipedia.org/wiki/Carmina_Burana"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-22",
+      "q": "A chi è attribuita l’opera musicale «Pierrot lunaire»?",
+      "options": [
+        "Richard Wagner",
+        "Modest Musorgskij",
+        "Arnold Schönberg",
+        "Antonio Vivaldi"
+      ],
+      "correctIndex": 2,
+      "explanation": "«Pierrot lunaire» è attribuita a Arnold Schönberg.",
+      "source": "https://it.wikipedia.org/wiki/Pierrot_lunaire",
+      "inspiration": "https://it.wikipedia.org/wiki/Pierrot_lunaire"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-23",
+      "q": "A chi è attribuita l’opera musicale «Il principe Igor»?",
+      "options": [
+        "Arnold Schönberg",
+        "Aleksandr Borodin",
+        "Pëtr Il'ič Čajkovskij",
+        "Giacomo Puccini"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Il principe Igor» è attribuita a Aleksandr Borodin.",
+      "source": "https://it.wikipedia.org/wiki/Il_principe_Igor",
+      "inspiration": "https://it.wikipedia.org/wiki/Il_principe_Igor"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-24",
+      "q": "A chi è attribuita l’opera musicale «Porgy and Bess»?",
+      "options": [
+        "Béla Bartók",
+        "Claude Debussy",
+        "Vincenzo Bellini",
+        "George Gershwin"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Porgy and Bess» è attribuita a George Gershwin.",
+      "source": "https://it.wikipedia.org/wiki/Porgy_and_Bess",
+      "inspiration": "https://it.wikipedia.org/wiki/Porgy_and_Bess"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-25",
+      "q": "A chi è attribuita l’opera musicale «Rhapsody in Blue»?",
+      "options": [
+        "Edvard Grieg",
+        "George Gershwin",
+        "Carl Orff",
+        "Johann Sebastian Bach"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Rhapsody in Blue» è attribuita a George Gershwin.",
+      "source": "https://it.wikipedia.org/wiki/Rhapsody_in_Blue",
+      "inspiration": "https://it.wikipedia.org/wiki/Rhapsody_in_Blue"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-26",
+      "q": "A chi è attribuita l’opera musicale «Einstein on the Beach»?",
+      "options": [
+        "Philip Glass",
+        "Modest Musorgskij",
+        "George Gershwin",
+        "Aleksandr Borodin"
+      ],
+      "correctIndex": 0,
+      "explanation": "«Einstein on the Beach» è attribuita a Philip Glass.",
+      "source": "https://it.wikipedia.org/wiki/Einstein_on_the_Beach",
+      "inspiration": "https://it.wikipedia.org/wiki/Einstein_on_the_Beach"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-27",
+      "q": "A chi è attribuita l’opera musicale «Music for 18 Musicians»?",
+      "options": [
+        "Steve Reich",
+        "Aleksandr Borodin",
+        "Gaetano Donizetti",
+        "Maurice Ravel"
+      ],
+      "correctIndex": 0,
+      "explanation": "«Music for 18 Musicians» è attribuita a Steve Reich.",
+      "source": "https://it.wikipedia.org/wiki/Music_for_18_Musicians",
+      "inspiration": "https://it.wikipedia.org/wiki/Music_for_18_Musicians"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-28",
+      "q": "A chi è attribuita l’opera musicale «Atmosphères»?",
+      "options": [
+        "Claude Debussy",
+        "György Ligeti",
+        "Béla Bartók",
+        "Georges Bizet"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Atmosphères» è attribuita a György Ligeti.",
+      "source": "https://it.wikipedia.org/wiki/Atmosph%C3%A8res",
+      "inspiration": "https://it.wikipedia.org/wiki/Atmosph%C3%A8res"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-29",
+      "q": "A chi è attribuito l’album «Kind of Blue»?",
+      "options": [
+        "Herbie Hancock",
+        "John Coltrane",
+        "Charles Mingus",
+        "Miles Davis"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Kind of Blue» è attribuito a Miles Davis.",
+      "source": "https://it.wikipedia.org/wiki/Kind_of_Blue",
+      "inspiration": "https://it.wikipedia.org/wiki/Kind_of_Blue"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-30",
+      "q": "A chi è attribuito l’album «A Love Supreme»?",
+      "options": [
+        "Dave Brubeck Quartet",
+        "Keith Jarrett",
+        "Herbie Hancock",
+        "John Coltrane"
+      ],
+      "correctIndex": 3,
+      "explanation": "«A Love Supreme» è attribuito a John Coltrane.",
+      "source": "https://it.wikipedia.org/wiki/A_Love_Supreme",
+      "inspiration": "https://it.wikipedia.org/wiki/A_Love_Supreme"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-31",
+      "q": "A chi è attribuito l’album «Mingus Ah Um»?",
+      "options": [
+        "Charles Mingus",
+        "Herbie Hancock",
+        "Thelonious Monk",
+        "John Coltrane"
+      ],
+      "correctIndex": 0,
+      "explanation": "«Mingus Ah Um» è attribuito a Charles Mingus.",
+      "source": "https://it.wikipedia.org/wiki/Mingus_Ah_Um",
+      "inspiration": "https://it.wikipedia.org/wiki/Mingus_Ah_Um"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-32",
+      "q": "A chi è attribuito l’album «Head Hunters»?",
+      "options": [
+        "Keith Jarrett",
+        "Miles Davis",
+        "Charles Mingus",
+        "Herbie Hancock"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Head Hunters» è attribuito a Herbie Hancock.",
+      "source": "https://it.wikipedia.org/wiki/Head_Hunters",
+      "inspiration": "https://it.wikipedia.org/wiki/Head_Hunters"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-33",
+      "q": "A chi è attribuito l’album «Time Out»?",
+      "options": [
+        "Keith Jarrett",
+        "Miles Davis",
+        "Dave Brubeck Quartet",
+        "Herbie Hancock"
+      ],
+      "correctIndex": 2,
+      "explanation": "«Time Out» è attribuito a Dave Brubeck Quartet.",
+      "source": "https://it.wikipedia.org/wiki/Time_Out",
+      "inspiration": "https://it.wikipedia.org/wiki/Time_Out"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-34",
+      "q": "A chi è attribuito l’album «Blue Train»?",
+      "options": [
+        "Herbie Hancock",
+        "John Coltrane",
+        "Thelonious Monk",
+        "Keith Jarrett"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Blue Train» è attribuito a John Coltrane.",
+      "source": "https://it.wikipedia.org/wiki/Blue_Train",
+      "inspiration": "https://it.wikipedia.org/wiki/Blue_Train"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-35",
+      "q": "A chi è attribuito l’album «Maiden Voyage»?",
+      "options": [
+        "Herbie Hancock",
+        "Keith Jarrett",
+        "Charles Mingus",
+        "Thelonious Monk"
+      ],
+      "correctIndex": 0,
+      "explanation": "«Maiden Voyage» è attribuito a Herbie Hancock.",
+      "source": "https://it.wikipedia.org/wiki/Maiden_Voyage",
+      "inspiration": "https://it.wikipedia.org/wiki/Maiden_Voyage"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-36",
+      "q": "A chi è attribuito l’album «Bitches Brew»?",
+      "options": [
+        "Thelonious Monk",
+        "Dave Brubeck Quartet",
+        "Miles Davis",
+        "Keith Jarrett"
+      ],
+      "correctIndex": 2,
+      "explanation": "«Bitches Brew» è attribuito a Miles Davis.",
+      "source": "https://it.wikipedia.org/wiki/Bitches_Brew",
+      "inspiration": "https://it.wikipedia.org/wiki/Bitches_Brew"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-37",
+      "q": "A chi è attribuito l’album «In a Silent Way»?",
+      "options": [
+        "John Coltrane",
+        "Dave Brubeck Quartet",
+        "Miles Davis",
+        "Thelonious Monk"
+      ],
+      "correctIndex": 2,
+      "explanation": "«In a Silent Way» è attribuito a Miles Davis.",
+      "source": "https://it.wikipedia.org/wiki/In_a_Silent_Way",
+      "inspiration": "https://it.wikipedia.org/wiki/In_a_Silent_Way"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-38",
+      "q": "A chi è attribuito l’album «The Köln Concert»?",
+      "options": [
+        "John Coltrane",
+        "Keith Jarrett",
+        "Dave Brubeck Quartet",
+        "Thelonious Monk"
+      ],
+      "correctIndex": 1,
+      "explanation": "«The Köln Concert» è attribuito a Keith Jarrett.",
+      "source": "https://it.wikipedia.org/wiki/The_K%C3%B6ln_Concert",
+      "inspiration": "https://it.wikipedia.org/wiki/The_K%C3%B6ln_Concert"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-39",
+      "q": "A chi è attribuito l’album «Misterioso»?",
+      "options": [
+        "Keith Jarrett",
+        "Thelonious Monk",
+        "John Coltrane",
+        "Miles Davis"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Misterioso» è attribuito a Thelonious Monk.",
+      "source": "https://it.wikipedia.org/wiki/Misterioso",
+      "inspiration": "https://it.wikipedia.org/wiki/Misterioso"
+    },
+    {
+      "deck": "difficile",
+      "category": "musica",
+      "id": "musica-opera-40",
+      "q": "A chi è attribuito l’album «The Black Saint and the Sinner Lady»?",
+      "options": [
+        "Keith Jarrett",
+        "Charles Mingus",
+        "John Coltrane",
+        "Herbie Hancock"
+      ],
+      "correctIndex": 1,
+      "explanation": "«The Black Saint and the Sinner Lady» è attribuito a Charles Mingus.",
+      "source": "https://it.wikipedia.org/wiki/The_Black_Saint_and_the_Sinner_Lady",
+      "inspiration": "https://it.wikipedia.org/wiki/The_Black_Saint_and_the_Sinner_Lady"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-1",
+      "q": "Quale risposta è associata a questo fatto: l’iscrizione di Behistun?",
+      "options": [
+        "Johannes Gutenberg",
+        "Dario I",
+        "Pedro Álvares Cabral",
+        "Enrico IV di Francia"
+      ],
+      "correctIndex": 1,
+      "explanation": "La risposta associata è Dario I.",
+      "source": "https://it.wikipedia.org/wiki/Behistun",
+      "inspiration": "https://it.wikipedia.org/wiki/Behistun"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-2",
+      "q": "Quale risposta è associata a questo fatto: la conquista di Costantinopoli nel 1453?",
+      "options": [
+        "Johannes Gutenberg",
+        "Pedro Álvares Cabral",
+        "Maometto II",
+        "Francisco Pizarro"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta associata è Maometto II.",
+      "source": "https://it.wikipedia.org/wiki/Caduta_di_Costantinopoli",
+      "inspiration": "https://it.wikipedia.org/wiki/Caduta_di_Costantinopoli"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-3",
+      "q": "Quale risposta è associata a questo fatto: la vittoria macedone a Gaugamela?",
+      "options": [
+        "Pedro Álvares Cabral",
+        "Vasco da Gama",
+        "Spartaco",
+        "Alessandro Magno"
+      ],
+      "correctIndex": 3,
+      "explanation": "La risposta associata è Alessandro Magno.",
+      "source": "https://it.wikipedia.org/wiki/Battaglia_di_Gaugamela",
+      "inspiration": "https://it.wikipedia.org/wiki/Battaglia_di_Gaugamela"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-4",
+      "q": "Quale risposta è associata a questo fatto: la promulgazione dell’editto di Nantes?",
+      "options": [
+        "Dario I",
+        "Juan Sebastián Elcano",
+        "Enrico IV di Francia",
+        "Narmer"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta associata è Enrico IV di Francia.",
+      "source": "https://it.wikipedia.org/wiki/Editto_di_Nantes",
+      "inspiration": "https://it.wikipedia.org/wiki/Editto_di_Nantes"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-5",
+      "q": "Quale risposta è associata a questo fatto: la convocazione del concilio di Trento?",
+      "options": [
+        "Alessandro Magno",
+        "Paolo III",
+        "Enrico IV di Francia",
+        "Johannes Gutenberg"
+      ],
+      "correctIndex": 1,
+      "explanation": "La risposta associata è Paolo III.",
+      "source": "https://it.wikipedia.org/wiki/Concilio_di_Trento",
+      "inspiration": "https://it.wikipedia.org/wiki/Concilio_di_Trento"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-6",
+      "q": "Quale risposta è associata a questo fatto: la riforma religiosa in Egitto legata al culto di Aton?",
+      "options": [
+        "Vasco da Gama",
+        "Scipione Africano",
+        "Akhenaton",
+        "Spartaco"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta associata è Akhenaton.",
+      "source": "https://it.wikipedia.org/wiki/Akhenaton",
+      "inspiration": "https://it.wikipedia.org/wiki/Akhenaton"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-7",
+      "q": "Quale risposta è associata a questo fatto: la costruzione della cupola di Santa Maria del Fiore?",
+      "options": [
+        "Toussaint Louverture",
+        "Spartaco",
+        "Horatio Nelson",
+        "Filippo Brunelleschi"
+      ],
+      "correctIndex": 3,
+      "explanation": "La risposta associata è Filippo Brunelleschi.",
+      "source": "https://it.wikipedia.org/wiki/Cupola_del_Brunelleschi",
+      "inspiration": "https://it.wikipedia.org/wiki/Cupola_del_Brunelleschi"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-8",
+      "q": "Quale risposta è associata a questo fatto: la spedizione portoghese che raggiunse l’India doppiando l’Africa nel 1498?",
+      "options": [
+        "Kublai Khan",
+        "Vasco da Gama",
+        "Akhenaton",
+        "Alessandro Magno"
+      ],
+      "correctIndex": 1,
+      "explanation": "La risposta associata è Vasco da Gama.",
+      "source": "https://it.wikipedia.org/wiki/Vasco_da_Gama",
+      "inspiration": "https://it.wikipedia.org/wiki/Vasco_da_Gama"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-9",
+      "q": "Quale risposta è associata a questo fatto: la prima circumnavigazione terrestre completata nel 1522?",
+      "options": [
+        "Kublai Khan",
+        "Horatio Nelson",
+        "Juan Sebastián Elcano",
+        "Pedro Álvares Cabral"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta associata è Juan Sebastián Elcano.",
+      "source": "https://it.wikipedia.org/wiki/Juan_Sebasti%C3%A1n_Elcano",
+      "inspiration": "https://it.wikipedia.org/wiki/Juan_Sebasti%C3%A1n_Elcano"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-10",
+      "q": "Quale risposta è associata a questo fatto: il viaggio dell’Endeavour nel Pacifico partito nel 1768?",
+      "options": [
+        "Narmer",
+        "Paolo III",
+        "James Cook",
+        "Scipione Africano"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta associata è James Cook.",
+      "source": "https://it.wikipedia.org/wiki/James_Cook",
+      "inspiration": "https://it.wikipedia.org/wiki/James_Cook"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-11",
+      "q": "Quale risposta è associata a questo fatto: la rivolta degli schiavi a Roma iniziata nel 73 a.C.?",
+      "options": [
+        "Horatio Nelson",
+        "Alessandro Magno",
+        "Spartaco",
+        "Martin Lutero"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta associata è Spartaco.",
+      "source": "https://it.wikipedia.org/wiki/Terza_guerra_servile",
+      "inspiration": "https://it.wikipedia.org/wiki/Terza_guerra_servile"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-12",
+      "q": "Quale risposta è associata a questo fatto: la fondazione dell’impero mongolo nel 1206?",
+      "options": [
+        "Johannes Gutenberg",
+        "James Cook",
+        "Toussaint Louverture",
+        "Gengis Khan"
+      ],
+      "correctIndex": 3,
+      "explanation": "La risposta associata è Gengis Khan.",
+      "source": "https://it.wikipedia.org/wiki/Gengis_Khan",
+      "inspiration": "https://it.wikipedia.org/wiki/Gengis_Khan"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-13",
+      "q": "Quale risposta è associata a questo fatto: la riforma protestante avviata a Wittenberg nel 1517?",
+      "options": [
+        "Guglielmo il Conquistatore",
+        "Juan Sebastián Elcano",
+        "Martin Lutero",
+        "Toussaint Louverture"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta associata è Martin Lutero.",
+      "source": "https://it.wikipedia.org/wiki/Martin_Lutero",
+      "inspiration": "https://it.wikipedia.org/wiki/Martin_Lutero"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-14",
+      "q": "Quale risposta è associata a questo fatto: la conquista normanna dell’Inghilterra nel 1066?",
+      "options": [
+        "Guglielmo il Conquistatore",
+        "Juan Sebastián Elcano",
+        "Martin Lutero",
+        "Johannes Gutenberg"
+      ],
+      "correctIndex": 0,
+      "explanation": "La risposta associata è Guglielmo il Conquistatore.",
+      "source": "https://it.wikipedia.org/wiki/Guglielmo_il_Conquistatore",
+      "inspiration": "https://it.wikipedia.org/wiki/Guglielmo_il_Conquistatore"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-15",
+      "q": "Quale risposta è associata a questo fatto: l’unificazione dell’Alto e Basso Egitto attribuita alla prima dinastia?",
+      "options": [
+        "Kublai Khan",
+        "Francisco Pizarro",
+        "Narmer",
+        "Dario I"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta associata è Narmer.",
+      "source": "https://it.wikipedia.org/wiki/Narmer",
+      "inspiration": "https://it.wikipedia.org/wiki/Narmer"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-16",
+      "q": "Quale risposta è associata a questo fatto: la guida dei Cartaginesi nella traversata delle Alpi durante la seconda guerra punica?",
+      "options": [
+        "Annibale",
+        "Francisco Pizarro",
+        "Juan Sebastián Elcano",
+        "Filippo Brunelleschi"
+      ],
+      "correctIndex": 0,
+      "explanation": "La risposta associata è Annibale.",
+      "source": "https://it.wikipedia.org/wiki/Annibale",
+      "inspiration": "https://it.wikipedia.org/wiki/Annibale"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-17",
+      "q": "Quale risposta è associata a questo fatto: la vittoria romana a Zama nel 202 a.C.?",
+      "options": [
+        "Vasco da Gama",
+        "Toussaint Louverture",
+        "Scipione Africano",
+        "Maometto II"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta associata è Scipione Africano.",
+      "source": "https://it.wikipedia.org/wiki/Battaglia_di_Zama",
+      "inspiration": "https://it.wikipedia.org/wiki/Battaglia_di_Zama"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-18",
+      "q": "Quale risposta è associata a questo fatto: la guida della rivolta haitiana nella sua fase iniziale?",
+      "options": [
+        "Juan Sebastián Elcano",
+        "Johannes Gutenberg",
+        "Alessandro Magno",
+        "Toussaint Louverture"
+      ],
+      "correctIndex": 3,
+      "explanation": "La risposta associata è Toussaint Louverture.",
+      "source": "https://it.wikipedia.org/wiki/Toussaint_Louverture",
+      "inspiration": "https://it.wikipedia.org/wiki/Toussaint_Louverture"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-19",
+      "q": "Quale risposta è associata a questo fatto: la fondazione della dinastia Yuan in Cina?",
+      "options": [
+        "Pedro Álvares Cabral",
+        "James Cook",
+        "Toussaint Louverture",
+        "Kublai Khan"
+      ],
+      "correctIndex": 3,
+      "explanation": "La risposta associata è Kublai Khan.",
+      "source": "https://it.wikipedia.org/wiki/Kublai_Khan",
+      "inspiration": "https://it.wikipedia.org/wiki/Kublai_Khan"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-20",
+      "q": "Quale risposta è associata a questo fatto: l’istituzione del sistema decimale in Francia durante la Rivoluzione?",
+      "options": [
+        "Convenzione nazionale",
+        "Enrico IV di Francia",
+        "Francisco Pizarro",
+        "Scipione Africano"
+      ],
+      "correctIndex": 0,
+      "explanation": "La risposta associata è Convenzione nazionale.",
+      "source": "https://it.wikipedia.org/wiki/Convenzione_nazionale",
+      "inspiration": "https://it.wikipedia.org/wiki/Convenzione_nazionale"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-21",
+      "q": "Quale risposta è associata a questo fatto: la conquista spagnola dell’impero azteco?",
+      "options": [
+        "Vasco da Gama",
+        "Guglielmo il Conquistatore",
+        "Hernán Cortés",
+        "Martin Lutero"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta associata è Hernán Cortés.",
+      "source": "https://it.wikipedia.org/wiki/Hern%C3%A1n_Cort%C3%A9s",
+      "inspiration": "https://it.wikipedia.org/wiki/Hern%C3%A1n_Cort%C3%A9s"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-22",
+      "q": "Quale risposta è associata a questo fatto: la spedizione che conquistò l’impero inca per la Spagna?",
+      "options": [
+        "Spartaco",
+        "Annibale",
+        "Guglielmo il Conquistatore",
+        "Francisco Pizarro"
+      ],
+      "correctIndex": 3,
+      "explanation": "La risposta associata è Francisco Pizarro.",
+      "source": "https://it.wikipedia.org/wiki/Francisco_Pizarro",
+      "inspiration": "https://it.wikipedia.org/wiki/Francisco_Pizarro"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-23",
+      "q": "Quale risposta è associata a questo fatto: la diffusione della stampa europea a caratteri mobili nel Quattrocento?",
+      "options": [
+        "Juan Sebastián Elcano",
+        "Akhenaton",
+        "Narmer",
+        "Johannes Gutenberg"
+      ],
+      "correctIndex": 3,
+      "explanation": "La risposta associata è Johannes Gutenberg.",
+      "source": "https://it.wikipedia.org/wiki/Johannes_Gutenberg",
+      "inspiration": "https://it.wikipedia.org/wiki/Johannes_Gutenberg"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-24",
+      "q": "Quale risposta è associata a questo fatto: il primo viaggio europeo documentato fino alla costa del Brasile nel 1500?",
+      "options": [
+        "Hernán Cortés",
+        "Filippo Brunelleschi",
+        "Pedro Álvares Cabral",
+        "Guglielmo il Conquistatore"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta associata è Pedro Álvares Cabral.",
+      "source": "https://it.wikipedia.org/wiki/Pedro_%C3%81lvares_Cabral",
+      "inspiration": "https://it.wikipedia.org/wiki/Pedro_%C3%81lvares_Cabral"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-25",
+      "q": "Quale risposta è associata a questo fatto: la guida britannica nella battaglia navale di Trafalgar?",
+      "options": [
+        "Horatio Nelson",
+        "Maometto II",
+        "Pedro Álvares Cabral",
+        "Juan Sebastián Elcano"
+      ],
+      "correctIndex": 0,
+      "explanation": "La risposta associata è Horatio Nelson.",
+      "source": "https://it.wikipedia.org/wiki/Battaglia_di_Trafalgar",
+      "inspiration": "https://it.wikipedia.org/wiki/Battaglia_di_Trafalgar"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-26",
+      "q": "Quale risposta è associata a questo fatto: la guida francese a Waterloo nel 1815?",
+      "options": [
+        "Guglielmo il Conquistatore",
+        "Napoleone Bonaparte",
+        "Paolo III",
+        "Annibale"
+      ],
+      "correctIndex": 1,
+      "explanation": "La risposta associata è Napoleone Bonaparte.",
+      "source": "https://it.wikipedia.org/wiki/Battaglia_di_Waterloo",
+      "inspiration": "https://it.wikipedia.org/wiki/Battaglia_di_Waterloo"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-27",
+      "q": "Quale risposta è associata a questo fatto: la dinastia cinese che costruì gran parte della Grande Muraglia oggi visibile?",
+      "options": [
+        "Tang",
+        "Ming",
+        "Han",
+        "Qing"
+      ],
+      "correctIndex": 1,
+      "explanation": "La risposta associata è Ming.",
+      "source": "https://it.wikipedia.org/wiki/Dinastia_Ming",
+      "inspiration": "https://it.wikipedia.org/wiki/Dinastia_Ming"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-28",
+      "q": "Quale risposta è associata a questo fatto: la capitale dell’impero bizantino fino al 1453?",
+      "options": [
+        "Sarajevo",
+        "Filadelfia",
+        "Roma",
+        "Costantinopoli"
+      ],
+      "correctIndex": 3,
+      "explanation": "La risposta associata è Costantinopoli.",
+      "source": "https://it.wikipedia.org/wiki/Costantinopoli",
+      "inspiration": "https://it.wikipedia.org/wiki/Costantinopoli"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-29",
+      "q": "Quale risposta è associata a questo fatto: la città distrutta dall’eruzione del Vesuvio nel 79 e riscoperta nel Settecento?",
+      "options": [
+        "Roma",
+        "Costantinopoli",
+        "Pompei",
+        "Cusco"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta associata è Pompei.",
+      "source": "https://it.wikipedia.org/wiki/Pompei",
+      "inspiration": "https://it.wikipedia.org/wiki/Pompei"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-30",
+      "q": "Quale risposta è associata a questo fatto: la città dove fu firmata la Dichiarazione d’indipendenza degli Stati Uniti?",
+      "options": [
+        "Norimberga",
+        "Jalta",
+        "Versailles",
+        "Filadelfia"
+      ],
+      "correctIndex": 3,
+      "explanation": "La risposta associata è Filadelfia.",
+      "source": "https://it.wikipedia.org/wiki/Dichiarazione_d%27indipendenza_degli_Stati_Uniti_d%27America",
+      "inspiration": "https://it.wikipedia.org/wiki/Dichiarazione_d%27indipendenza_degli_Stati_Uniti_d%27America"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-31",
+      "q": "Quale risposta è associata a questo fatto: la città dove si riunì il concilio che condannò Jan Hus nel 1415?",
+      "options": [
+        "Roma",
+        "Pompei",
+        "Wittenberg",
+        "Costanza"
+      ],
+      "correctIndex": 3,
+      "explanation": "La risposta associata è Costanza.",
+      "source": "https://it.wikipedia.org/wiki/Concilio_di_Costanza",
+      "inspiration": "https://it.wikipedia.org/wiki/Concilio_di_Costanza"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-32",
+      "q": "Quale risposta è associata a questo fatto: la città che fu capitale dell’impero inca?",
+      "options": [
+        "Nicea",
+        "Parigi",
+        "Cusco",
+        "Filadelfia"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta associata è Cusco.",
+      "source": "https://it.wikipedia.org/wiki/Cusco",
+      "inspiration": "https://it.wikipedia.org/wiki/Cusco"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-33",
+      "q": "Quale risposta è associata a questo fatto: la città in cui si tenne il processo ai principali gerarchi nazisti dopo la Seconda guerra mondiale?",
+      "options": [
+        "Costanza",
+        "Norimberga",
+        "Wittenberg",
+        "Sarajevo"
+      ],
+      "correctIndex": 1,
+      "explanation": "La risposta associata è Norimberga.",
+      "source": "https://it.wikipedia.org/wiki/Processo_di_Norimberga",
+      "inspiration": "https://it.wikipedia.org/wiki/Processo_di_Norimberga"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-34",
+      "q": "Quale risposta è associata a questo fatto: la città dove fu assassinato l’arciduca Francesco Ferdinando nel 1914?",
+      "options": [
+        "Wittenberg",
+        "Jalta",
+        "Sarajevo",
+        "Roma"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta associata è Sarajevo.",
+      "source": "https://it.wikipedia.org/wiki/Attentato_di_Sarajevo",
+      "inspiration": "https://it.wikipedia.org/wiki/Attentato_di_Sarajevo"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-35",
+      "q": "Quale risposta è associata a questo fatto: la città dove fu siglato nel 1919 il trattato di pace con la Germania?",
+      "options": [
+        "Roma",
+        "Pompei",
+        "Nicea",
+        "Versailles"
+      ],
+      "correctIndex": 3,
+      "explanation": "La risposta associata è Versailles.",
+      "source": "https://it.wikipedia.org/wiki/Trattato_di_Versailles_(1919)",
+      "inspiration": "https://it.wikipedia.org/wiki/Trattato_di_Versailles_(1919)"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-36",
+      "q": "Quale risposta è associata a questo fatto: la città dove fu incoronato imperatore Carlo Magno nell’800?",
+      "options": [
+        "Filadelfia",
+        "Jalta",
+        "Roma",
+        "Sarajevo"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta associata è Roma.",
+      "source": "https://it.wikipedia.org/wiki/Carlo_Magno",
+      "inspiration": "https://it.wikipedia.org/wiki/Carlo_Magno"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-37",
+      "q": "Quale risposta è associata a questo fatto: la città che ospitò la conferenza alleata del 1945 in Crimea?",
+      "options": [
+        "Nicea",
+        "Roma",
+        "Sarajevo",
+        "Jalta"
+      ],
+      "correctIndex": 3,
+      "explanation": "La risposta associata è Jalta.",
+      "source": "https://it.wikipedia.org/wiki/Conferenza_di_Jalta",
+      "inspiration": "https://it.wikipedia.org/wiki/Conferenza_di_Jalta"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-38",
+      "q": "Quale risposta è associata a questo fatto: la città in cui iniziò la Rivoluzione francese con la presa della Bastiglia?",
+      "options": [
+        "Versailles",
+        "Pompei",
+        "Cusco",
+        "Parigi"
+      ],
+      "correctIndex": 3,
+      "explanation": "La risposta associata è Parigi.",
+      "source": "https://it.wikipedia.org/wiki/Presa_della_Bastiglia",
+      "inspiration": "https://it.wikipedia.org/wiki/Presa_della_Bastiglia"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-39",
+      "q": "Quale risposta è associata a questo fatto: la città dove Martin Lutero affisse secondo la tradizione le 95 tesi?",
+      "options": [
+        "Nicea",
+        "Jalta",
+        "Wittenberg",
+        "Pompei"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta associata è Wittenberg.",
+      "source": "https://it.wikipedia.org/wiki/Novantacinque_tesi",
+      "inspiration": "https://it.wikipedia.org/wiki/Novantacinque_tesi"
+    },
+    {
+      "deck": "difficile",
+      "category": "storia",
+      "id": "storia-associazione-40",
+      "q": "Quale risposta è associata a questo fatto: la città dove i rappresentanti della Chiesa si riunirono nel 325 per un celebre concilio?",
+      "options": [
+        "Nicea",
+        "Filadelfia",
+        "Sarajevo",
+        "Costanza"
+      ],
+      "correctIndex": 0,
+      "explanation": "La risposta associata è Nicea.",
+      "source": "https://it.wikipedia.org/wiki/Primo_concilio_di_Nicea",
+      "inspiration": "https://it.wikipedia.org/wiki/Primo_concilio_di_Nicea"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-1",
+      "q": "In quale sport o disciplina rientra «Il salto con l’asta»?",
+      "options": [
+        "Canottaggio",
+        "Equitazione",
+        "Ciclismo su pista",
+        "Atletica leggera"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Il salto con l’asta» rientra in Atletica leggera.",
+      "source": "https://it.wikipedia.org/wiki/Atletica_leggera",
+      "inspiration": "https://it.wikipedia.org/wiki/Atletica_leggera"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-2",
+      "q": "In quale sport o disciplina rientra «Il keirin»?",
+      "options": [
+        "Short track",
+        "Curling",
+        "Ciclismo su pista",
+        "Nuoto di fondo"
+      ],
+      "correctIndex": 2,
+      "explanation": "«Il keirin» rientra in Ciclismo su pista.",
+      "source": "https://it.wikipedia.org/wiki/Ciclismo_su_pista",
+      "inspiration": "https://it.wikipedia.org/wiki/Ciclismo_su_pista"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-3",
+      "q": "In quale sport o disciplina rientra «Il madison»?",
+      "options": [
+        "Curling",
+        "Nuoto artistico",
+        "Canottaggio",
+        "Ciclismo su pista"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Il madison» rientra in Ciclismo su pista.",
+      "source": "https://it.wikipedia.org/wiki/Ciclismo_su_pista",
+      "inspiration": "https://it.wikipedia.org/wiki/Ciclismo_su_pista"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-4",
+      "q": "In quale sport o disciplina rientra «La prova del trampolino da 3 metri»?",
+      "options": [
+        "Wushu",
+        "Tuffi",
+        "Short track",
+        "Atletica leggera"
+      ],
+      "correctIndex": 1,
+      "explanation": "«La prova del trampolino da 3 metri» rientra in Tuffi.",
+      "source": "https://it.wikipedia.org/wiki/Tuffi",
+      "inspiration": "https://it.wikipedia.org/wiki/Tuffi"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-5",
+      "q": "In quale sport o disciplina rientra «Il trampolino elastico individuale»?",
+      "options": [
+        "Wushu",
+        "Pattinaggio di velocità",
+        "Karate",
+        "Ginnastica"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Il trampolino elastico individuale» rientra in Ginnastica.",
+      "source": "https://it.wikipedia.org/wiki/Ginnastica",
+      "inspiration": "https://it.wikipedia.org/wiki/Ginnastica"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-6",
+      "q": "In quale sport o disciplina rientra «La spada»?",
+      "options": [
+        "Ciclismo su pista",
+        "Nuoto artistico",
+        "Canottaggio",
+        "Scherma"
+      ],
+      "correctIndex": 3,
+      "explanation": "«La spada» rientra in Scherma.",
+      "source": "https://it.wikipedia.org/wiki/Scherma",
+      "inspiration": "https://it.wikipedia.org/wiki/Scherma"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-7",
+      "q": "In quale sport o disciplina rientra «Il fioretto»?",
+      "options": [
+        "Nuoto artistico",
+        "Scherma",
+        "Equitazione",
+        "Canottaggio"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Il fioretto» rientra in Scherma.",
+      "source": "https://it.wikipedia.org/wiki/Scherma",
+      "inspiration": "https://it.wikipedia.org/wiki/Scherma"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-8",
+      "q": "In quale sport o disciplina rientra «La sciabola»?",
+      "options": [
+        "Short track",
+        "Pattinaggio di velocità",
+        "Scherma",
+        "Tuffi"
+      ],
+      "correctIndex": 2,
+      "explanation": "«La sciabola» rientra in Scherma.",
+      "source": "https://it.wikipedia.org/wiki/Scherma",
+      "inspiration": "https://it.wikipedia.org/wiki/Scherma"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-9",
+      "q": "In quale sport o disciplina rientra «Il singolo pesi leggeri»?",
+      "options": [
+        "Wushu",
+        "Biathlon",
+        "Canottaggio",
+        "Short track"
+      ],
+      "correctIndex": 2,
+      "explanation": "«Il singolo pesi leggeri» rientra in Canottaggio.",
+      "source": "https://it.wikipedia.org/wiki/Canottaggio",
+      "inspiration": "https://it.wikipedia.org/wiki/Canottaggio"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-10",
+      "q": "In quale sport o disciplina rientra «Il due senza»?",
+      "options": [
+        "Sci freestyle",
+        "Canottaggio",
+        "Nuoto artistico",
+        "Ciclismo su pista"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Il due senza» rientra in Canottaggio.",
+      "source": "https://it.wikipedia.org/wiki/Canottaggio",
+      "inspiration": "https://it.wikipedia.org/wiki/Canottaggio"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-11",
+      "q": "In quale sport o disciplina rientra «Il quattro di coppia»?",
+      "options": [
+        "Canoa slalom",
+        "Canottaggio",
+        "Curling",
+        "Sci alpino"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Il quattro di coppia» rientra in Canottaggio.",
+      "source": "https://it.wikipedia.org/wiki/Canottaggio",
+      "inspiration": "https://it.wikipedia.org/wiki/Canottaggio"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-12",
+      "q": "In quale sport o disciplina rientra «Il K1 slalom»?",
+      "options": [
+        "Tuffi",
+        "Canoa slalom",
+        "Skeleton",
+        "Salto con gli sci"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Il K1 slalom» rientra in Canoa slalom.",
+      "source": "https://it.wikipedia.org/wiki/Canoa_slalom",
+      "inspiration": "https://it.wikipedia.org/wiki/Canoa_slalom"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-13",
+      "q": "In quale sport o disciplina rientra «Il C1 slalom»?",
+      "options": [
+        "Karate",
+        "Canoa slalom",
+        "Sci alpino",
+        "Canottaggio"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Il C1 slalom» rientra in Canoa slalom.",
+      "source": "https://it.wikipedia.org/wiki/Canoa_slalom",
+      "inspiration": "https://it.wikipedia.org/wiki/Canoa_slalom"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-14",
+      "q": "In quale sport o disciplina rientra «Il kayak cross»?",
+      "options": [
+        "Nuoto artistico",
+        "Pattinaggio di velocità",
+        "Canoa slalom",
+        "Tuffi"
+      ],
+      "correctIndex": 2,
+      "explanation": "«Il kayak cross» rientra in Canoa slalom.",
+      "source": "https://it.wikipedia.org/wiki/Canoa_slalom",
+      "inspiration": "https://it.wikipedia.org/wiki/Canoa_slalom"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-15",
+      "q": "In quale sport o disciplina rientra «Il Nacra 17»?",
+      "options": [
+        "Canottaggio",
+        "Tuffi",
+        "Karate",
+        "Vela"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Il Nacra 17» rientra in Vela.",
+      "source": "https://it.wikipedia.org/wiki/Vela",
+      "inspiration": "https://it.wikipedia.org/wiki/Vela"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-16",
+      "q": "In quale sport o disciplina rientra «Il 49er»?",
+      "options": [
+        "Salto con gli sci",
+        "Pattinaggio di velocità",
+        "Wushu",
+        "Vela"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Il 49er» rientra in Vela.",
+      "source": "https://it.wikipedia.org/wiki/Vela",
+      "inspiration": "https://it.wikipedia.org/wiki/Vela"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-17",
+      "q": "In quale sport o disciplina rientra «Il dressage»?",
+      "options": [
+        "Pattinaggio di velocità",
+        "Canottaggio",
+        "Nuoto di fondo",
+        "Equitazione"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Il dressage» rientra in Equitazione.",
+      "source": "https://it.wikipedia.org/wiki/Equitazione",
+      "inspiration": "https://it.wikipedia.org/wiki/Equitazione"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-18",
+      "q": "In quale sport o disciplina rientra «Il concorso completo»?",
+      "options": [
+        "Sci alpino",
+        "Equitazione",
+        "Snowboard",
+        "Biathlon"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Il concorso completo» rientra in Equitazione.",
+      "source": "https://it.wikipedia.org/wiki/Equitazione",
+      "inspiration": "https://it.wikipedia.org/wiki/Equitazione"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-19",
+      "q": "In quale sport o disciplina rientra «Il kumite»?",
+      "options": [
+        "Karate",
+        "Bob",
+        "Lotta",
+        "Scherma"
+      ],
+      "correctIndex": 0,
+      "explanation": "«Il kumite» rientra in Karate.",
+      "source": "https://it.wikipedia.org/wiki/Karate",
+      "inspiration": "https://it.wikipedia.org/wiki/Karate"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-20",
+      "q": "In quale sport o disciplina rientra «Il kata»?",
+      "options": [
+        "Scherma",
+        "Canoa slalom",
+        "Karate",
+        "Bob"
+      ],
+      "correctIndex": 2,
+      "explanation": "«Il kata» rientra in Karate.",
+      "source": "https://it.wikipedia.org/wiki/Karate",
+      "inspiration": "https://it.wikipedia.org/wiki/Karate"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-21",
+      "q": "In quale sport o disciplina rientra «Il duo tecnico»?",
+      "options": [
+        "Canottaggio",
+        "Karate",
+        "Nuoto artistico",
+        "Pentathlon moderno"
+      ],
+      "correctIndex": 2,
+      "explanation": "«Il duo tecnico» rientra in Nuoto artistico.",
+      "source": "https://it.wikipedia.org/wiki/Nuoto_artistico",
+      "inspiration": "https://it.wikipedia.org/wiki/Nuoto_artistico"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-22",
+      "q": "In quale sport o disciplina rientra «La 10 km in acque libere»?",
+      "options": [
+        "Tuffi",
+        "Nuoto di fondo",
+        "Curling",
+        "Karate"
+      ],
+      "correctIndex": 1,
+      "explanation": "«La 10 km in acque libere» rientra in Nuoto di fondo.",
+      "source": "https://it.wikipedia.org/wiki/Nuoto_di_fondo",
+      "inspiration": "https://it.wikipedia.org/wiki/Nuoto_di_fondo"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-23",
+      "q": "In quale sport o disciplina rientra «Il Boulder & Lead»?",
+      "options": [
+        "Sci freestyle",
+        "Arrampicata sportiva",
+        "Snowboard",
+        "Pattinaggio di velocità"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Il Boulder & Lead» rientra in Arrampicata sportiva.",
+      "source": "https://it.wikipedia.org/wiki/Arrampicata_sportiva",
+      "inspiration": "https://it.wikipedia.org/wiki/Arrampicata_sportiva"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-24",
+      "q": "In quale disciplina olimpica esiste una gara denominata speed su una parete?",
+      "options": [
+        "Arrampicata sportiva",
+        "Scherma",
+        "Short track",
+        "Wushu"
+      ],
+      "correctIndex": 0,
+      "explanation": "Nell’arrampicata sportiva la speed è la gara di velocità sulla parete.",
+      "source": "https://it.wikipedia.org/wiki/Arrampicata_sportiva",
+      "inspiration": "https://it.wikipedia.org/wiki/Arrampicata_sportiva"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-25",
+      "q": "In quale sport o disciplina rientra «Il taolu»?",
+      "options": [
+        "Vela",
+        "Short track",
+        "Pentathlon moderno",
+        "Wushu"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Il taolu» rientra in Wushu.",
+      "source": "https://it.wikipedia.org/wiki/Wushu",
+      "inspiration": "https://it.wikipedia.org/wiki/Wushu"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-26",
+      "q": "In quale sport o disciplina rientra «Il greco-romano»?",
+      "options": [
+        "Nuoto artistico",
+        "Lotta",
+        "Curling",
+        "Short track"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Il greco-romano» rientra in Lotta.",
+      "source": "https://it.wikipedia.org/wiki/Lotta",
+      "inspiration": "https://it.wikipedia.org/wiki/Lotta"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-27",
+      "q": "A quale sport appartiene la specialità dello stile libero, in cui si possono attaccare le gambe?",
+      "options": [
+        "Sci freestyle",
+        "Canoa slalom",
+        "Lotta",
+        "Ciclismo su pista"
+      ],
+      "correctIndex": 2,
+      "explanation": "La lotta libera ammette attacchi alle gambe, a differenza della lotta greco-romana.",
+      "source": "https://it.wikipedia.org/wiki/Lotta",
+      "inspiration": "https://it.wikipedia.org/wiki/Lotta"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-28",
+      "q": "In quale sport o disciplina rientra «Il trampolino normale individuale»?",
+      "options": [
+        "Tuffi",
+        "Salto con gli sci",
+        "Nuoto di fondo",
+        "Nuoto artistico"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Il trampolino normale individuale» rientra in Salto con gli sci.",
+      "source": "https://it.wikipedia.org/wiki/Salto_con_gli_sci",
+      "inspiration": "https://it.wikipedia.org/wiki/Salto_con_gli_sci"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-29",
+      "q": "In quale sport o disciplina rientra «Il supergigante»?",
+      "options": [
+        "Atletica leggera",
+        "Nuoto artistico",
+        "Salto con gli sci",
+        "Sci alpino"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Il supergigante» rientra in Sci alpino.",
+      "source": "https://it.wikipedia.org/wiki/Sci_alpino",
+      "inspiration": "https://it.wikipedia.org/wiki/Sci_alpino"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-30",
+      "q": "In quale sport o disciplina rientra «Lo slalom gigante»?",
+      "options": [
+        "Sci alpino",
+        "Tuffi",
+        "Vela",
+        "Canottaggio"
+      ],
+      "correctIndex": 0,
+      "explanation": "«Lo slalom gigante» rientra in Sci alpino.",
+      "source": "https://it.wikipedia.org/wiki/Sci_alpino",
+      "inspiration": "https://it.wikipedia.org/wiki/Sci_alpino"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-31",
+      "q": "In quale sport o disciplina rientra «Il moguls»?",
+      "options": [
+        "Bob",
+        "Sci freestyle",
+        "Scherma",
+        "Ginnastica"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Il moguls» rientra in Sci freestyle.",
+      "source": "https://it.wikipedia.org/wiki/Sci_freestyle",
+      "inspiration": "https://it.wikipedia.org/wiki/Sci_freestyle"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-32",
+      "q": "In quale sport si scende su una slitta in posizione prona, con la testa in avanti?",
+      "options": [
+        "Nuoto di fondo",
+        "Wushu",
+        "Skeleton",
+        "Biathlon"
+      ],
+      "correctIndex": 2,
+      "explanation": "Nello skeleton l’atleta scende a pancia in giù, con la testa rivolta in avanti.",
+      "source": "https://it.wikipedia.org/wiki/Skeleton",
+      "inspiration": "https://it.wikipedia.org/wiki/Skeleton"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-33",
+      "q": "In quale sport o disciplina rientra «Il monobob»?",
+      "options": [
+        "Canoa slalom",
+        "Sci freestyle",
+        "Skeleton",
+        "Bob"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Il monobob» rientra in Bob.",
+      "source": "https://it.wikipedia.org/wiki/Bob",
+      "inspiration": "https://it.wikipedia.org/wiki/Bob"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-34",
+      "q": "In quale sport o disciplina rientra «Il doppio misto con stone e scope»?",
+      "options": [
+        "Sci alpino",
+        "Curling",
+        "Scherma",
+        "Ginnastica"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Il doppio misto con stone e scope» rientra in Curling.",
+      "source": "https://it.wikipedia.org/wiki/Curling",
+      "inspiration": "https://it.wikipedia.org/wiki/Curling"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-35",
+      "q": "In quale sport o disciplina rientra «Il halfpipe con tavola»?",
+      "options": [
+        "Short track",
+        "Snowboard",
+        "Vela",
+        "Ciclismo su pista"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Il halfpipe con tavola» rientra in Snowboard.",
+      "source": "https://it.wikipedia.org/wiki/Snowboard",
+      "inspiration": "https://it.wikipedia.org/wiki/Snowboard"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-36",
+      "q": "In quale sport o disciplina rientra «La sprint con carabina»?",
+      "options": [
+        "Biathlon",
+        "Scherma",
+        "Karate",
+        "Short track"
+      ],
+      "correctIndex": 0,
+      "explanation": "«La sprint con carabina» rientra in Biathlon.",
+      "source": "https://it.wikipedia.org/wiki/Biathlon",
+      "inspiration": "https://it.wikipedia.org/wiki/Biathlon"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-37",
+      "q": "In quale sport o disciplina rientra «La staffetta mista con carabina»?",
+      "options": [
+        "Sci freestyle",
+        "Biathlon",
+        "Lotta",
+        "Nuoto artistico"
+      ],
+      "correctIndex": 1,
+      "explanation": "«La staffetta mista con carabina» rientra in Biathlon.",
+      "source": "https://it.wikipedia.org/wiki/Biathlon",
+      "inspiration": "https://it.wikipedia.org/wiki/Biathlon"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-38",
+      "q": "In quale sport o disciplina rientra «La staffetta su pattini in pista corta»?",
+      "options": [
+        "Atletica leggera",
+        "Lotta",
+        "Pentathlon moderno",
+        "Short track"
+      ],
+      "correctIndex": 3,
+      "explanation": "«La staffetta su pattini in pista corta» rientra in Short track.",
+      "source": "https://it.wikipedia.org/wiki/Short_track",
+      "inspiration": "https://it.wikipedia.org/wiki/Short_track"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-39",
+      "q": "In quale sport o disciplina rientra «Il team pursuit sui pattini a lama lunga»?",
+      "options": [
+        "Canottaggio",
+        "Karate",
+        "Atletica leggera",
+        "Pattinaggio di velocità"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Il team pursuit sui pattini a lama lunga» rientra in Pattinaggio di velocità.",
+      "source": "https://it.wikipedia.org/wiki/Pattinaggio_di_velocit%C3%A0",
+      "inspiration": "https://it.wikipedia.org/wiki/Pattinaggio_di_velocit%C3%A0"
+    },
+    {
+      "deck": "difficile",
+      "category": "sport-giochi",
+      "id": "sport-disciplina-40",
+      "q": "In quale sport o disciplina rientra «La prova combinata laser run»?",
+      "options": [
+        "Nuoto artistico",
+        "Ciclismo su pista",
+        "Scherma",
+        "Pentathlon moderno"
+      ],
+      "correctIndex": 3,
+      "explanation": "«La prova combinata laser run» rientra in Pentathlon moderno.",
+      "source": "https://it.wikipedia.org/wiki/Pentathlon_moderno",
+      "inspiration": "https://it.wikipedia.org/wiki/Pentathlon_moderno"
+    },
+    {
+      "deck": "divertenti",
+      "category": "storia",
+      "id": "curiosita-storia-1",
+      "q": "Nell’antica Roma l’imperatore Vespasiano impose una tassa su quale liquido raccolto dalle latrine?",
+      "options": [
+        "Urina",
+        "Acqua di mare",
+        "Latte",
+        "Vino"
+      ],
+      "correctIndex": 0,
+      "explanation": "La risposta è Urina.",
+      "source": "https://it.wikipedia.org/wiki/Pecunia_non_olet",
+      "inspiration": "https://it.wikipedia.org/wiki/Pecunia_non_olet"
+    },
+    {
+      "deck": "divertenti",
+      "category": "storia",
+      "id": "curiosita-storia-2",
+      "q": "Durante il sinodo del cadavere fu processato il corpo di quale papa?",
+      "options": [
+        "Urbano II",
+        "Gregorio Magno",
+        "Formoso",
+        "Pio IX"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta è Formoso.",
+      "source": "https://it.wikipedia.org/wiki/Sinodo_del_cadavere",
+      "inspiration": "https://it.wikipedia.org/wiki/Sinodo_del_cadavere"
+    },
+    {
+      "deck": "divertenti",
+      "category": "storia",
+      "id": "curiosita-storia-3",
+      "q": "Quale oggetto dà il nome alla guerra combattuta nel 1325 tra Bologna e Modena?",
+      "options": [
+        "Una scarpa",
+        "Una secchia",
+        "Una campana",
+        "Un cappello"
+      ],
+      "correctIndex": 1,
+      "explanation": "La risposta è Una secchia.",
+      "source": "https://it.wikipedia.org/wiki/Guerra_della_secchia",
+      "inspiration": "https://it.wikipedia.org/wiki/Guerra_della_secchia"
+    },
+    {
+      "deck": "divertenti",
+      "category": "storia",
+      "id": "curiosita-storia-4",
+      "q": "Nel 1835 il New York Sun raccontò per scherzo di aver scoperto sulla Luna creature con quali ali?",
+      "options": [
+        "Ali di libellula",
+        "Ali di pipistrello",
+        "Ali di farfalla",
+        "Ali di pinguino"
+      ],
+      "correctIndex": 1,
+      "explanation": "La risposta è Ali di pipistrello.",
+      "source": "https://www.loc.gov/collections/finding-our-place-in-the-cosmos-with-carl-sagan/articles-and-essays/life-on-other-worlds/peoples-and-creatures-of-the-moon",
+      "inspiration": "https://www.loc.gov/collections/finding-our-place-in-the-cosmos-with-carl-sagan/articles-and-essays/life-on-other-worlds/peoples-and-creatures-of-the-moon"
+    },
+    {
+      "deck": "divertenti",
+      "category": "storia",
+      "id": "curiosita-storia-5",
+      "q": "Chi sconfisse Napoleone nella battaglia di Waterloo al comando delle forze alleate britanniche?",
+      "options": [
+        "Giuseppe Garibaldi",
+        "Duca di Wellington",
+        "Orazio Nelson",
+        "Oliver Cromwell"
+      ],
+      "correctIndex": 1,
+      "explanation": "La risposta è Duca di Wellington.",
+      "source": "https://it.wikipedia.org/wiki/Arthur_Wellesley%2C_I_duca_di_Wellington",
+      "inspiration": "https://it.wikipedia.org/wiki/Arthur_Wellesley%2C_I_duca_di_Wellington"
+    },
+    {
+      "deck": "divertenti",
+      "category": "storia",
+      "id": "curiosita-storia-6",
+      "q": "Quale invenzione permise a Josephine Cochrane di automatizzare il lavaggio dei piatti?",
+      "options": [
+        "Aspirapolvere",
+        "Asciugacapelli",
+        "Lavatrice",
+        "Lavastoviglie"
+      ],
+      "correctIndex": 3,
+      "explanation": "La risposta è Lavastoviglie.",
+      "source": "https://it.wikipedia.org/wiki/Josephine_Cochrane",
+      "inspiration": "https://it.wikipedia.org/wiki/Josephine_Cochrane"
+    },
+    {
+      "deck": "divertenti",
+      "category": "storia",
+      "id": "curiosita-storia-7",
+      "q": "Quale inventore brevettò un tappo di bottiglia a corona nel 1892?",
+      "options": [
+        "Alexander Bell",
+        "Nikola Tesla",
+        "William Painter",
+        "Thomas Edison"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta è William Painter.",
+      "source": "https://it.wikipedia.org/wiki/Tappo_a_corona",
+      "inspiration": "https://it.wikipedia.org/wiki/Tappo_a_corona"
+    },
+    {
+      "deck": "divertenti",
+      "category": "storia",
+      "id": "curiosita-storia-8",
+      "q": "Quale materiale sfruttò John Loud nel brevetto di una delle prime penne a sfera?",
+      "options": [
+        "Un pennello di piume",
+        "Una lamina magnetica",
+        "Una sfera rotante",
+        "Un getto di vapore"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta è Una sfera rotante.",
+      "source": "https://it.wikipedia.org/wiki/Penna_a_sfera",
+      "inspiration": "https://it.wikipedia.org/wiki/Penna_a_sfera"
+    },
+    {
+      "deck": "divertenti",
+      "category": "storia",
+      "id": "curiosita-storia-9",
+      "q": "Quale animale compare sul celebre mosaico romano con la scritta «Cave canem»?",
+      "options": [
+        "Un cane",
+        "Un gatto",
+        "Un cavallo",
+        "Un leone"
+      ],
+      "correctIndex": 0,
+      "explanation": "La risposta è Un cane.",
+      "source": "https://it.wikipedia.org/wiki/Cave_canem",
+      "inspiration": "https://it.wikipedia.org/wiki/Cave_canem"
+    },
+    {
+      "deck": "divertenti",
+      "category": "storia",
+      "id": "curiosita-storia-10",
+      "q": "Quale città diede il nome a un processo medievale a una salma papale?",
+      "options": [
+        "Roma",
+        "Lisbona",
+        "Berlino",
+        "Praga"
+      ],
+      "correctIndex": 0,
+      "explanation": "La risposta è Roma.",
+      "source": "https://it.wikipedia.org/wiki/Sinodo_del_cadavere",
+      "inspiration": "https://it.wikipedia.org/wiki/Sinodo_del_cadavere"
+    },
+    {
+      "deck": "divertenti",
+      "category": "storia",
+      "id": "curiosita-storia-11",
+      "q": "Quale animale regalato a Theodore Roosevelt nel 1904 era famoso per il lungo collo?",
+      "options": [
+        "Struzzo",
+        "Riccio",
+        "Pinguino",
+        "Tasso"
+      ],
+      "correctIndex": 0,
+      "explanation": "La risposta è Struzzo.",
+      "source": "https://www.smithsonianmag.com/blogs/national-museum-of-natural-history/2023/02/20/in-1904-theodore-roosevelt-won-a-presidential-electionand-a-pair-of-ostriches/",
+      "inspiration": "https://www.smithsonianmag.com/blogs/national-museum-of-natural-history/2023/02/20/in-1904-theodore-roosevelt-won-a-presidential-electionand-a-pair-of-ostriches/"
+    },
+    {
+      "deck": "divertenti",
+      "category": "storia",
+      "id": "curiosita-storia-12",
+      "q": "Quale oggetto veniva usato come moneta sull’isola di Yap?",
+      "options": [
+        "Piume di struzzo",
+        "Gusci di cocco dipinti",
+        "Mattoni di ghiaccio",
+        "Grandi dischi di pietra"
+      ],
+      "correctIndex": 3,
+      "explanation": "La risposta è Grandi dischi di pietra.",
+      "source": "https://it.wikipedia.org/wiki/Pietre_Rai",
+      "inspiration": "https://it.wikipedia.org/wiki/Pietre_Rai"
+    },
+    {
+      "deck": "divertenti",
+      "category": "storia",
+      "id": "curiosita-storia-13",
+      "q": "Che cosa misurava la clessidra ad acqua detta clepsydra nell’antichità?",
+      "options": [
+        "La temperatura",
+        "Il peso del grano",
+        "La profondità del mare",
+        "Il tempo"
+      ],
+      "correctIndex": 3,
+      "explanation": "La risposta è Il tempo.",
+      "source": "https://it.wikipedia.org/wiki/Clessidra_ad_acqua",
+      "inspiration": "https://it.wikipedia.org/wiki/Clessidra_ad_acqua"
+    },
+    {
+      "deck": "divertenti",
+      "category": "storia",
+      "id": "curiosita-storia-14",
+      "q": "Nelle antiche gare olimpiche quale attrezzo poteva essere decorato con immagini o poesie?",
+      "options": [
+        "Mazza da golf",
+        "Pallone da calcio",
+        "Disco",
+        "Racchetta da tennis"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta è Disco.",
+      "source": "https://www.olympics.com/ioc/ancient-olympic-games/long-jump-javelin-discus?displayAsWebViewlight=true",
+      "inspiration": "https://www.olympics.com/ioc/ancient-olympic-games/long-jump-javelin-discus?displayAsWebViewlight=true"
+    },
+    {
+      "deck": "divertenti",
+      "category": "storia",
+      "id": "curiosita-storia-15",
+      "q": "Nelle gare artistiche olimpiche del 1924 Alfréd Hajós vinse una medaglia per il progetto di quale edificio?",
+      "options": [
+        "Una stazione ferroviaria",
+        "Un faro",
+        "Una biblioteca",
+        "Uno stadio"
+      ],
+      "correctIndex": 3,
+      "explanation": "La risposta è Uno stadio.",
+      "source": "https://www.olympics.com/ioc/news/art-and-sport-pierre-de-coubertin-s-vision-is-just-as-relevant-today",
+      "inspiration": "https://www.olympics.com/ioc/news/art-and-sport-pierre-de-coubertin-s-vision-is-just-as-relevant-today"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-1",
+      "q": "In quale paese si trova la cittadina di Hell, il cui nome in inglese significa inferno?",
+      "options": [
+        "Spagna",
+        "Italia",
+        "Norvegia",
+        "Canada"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta è Norvegia.",
+      "source": "https://it.wikipedia.org/wiki/Hell_(Norvegia)",
+      "inspiration": "https://it.wikipedia.org/wiki/Hell_(Norvegia)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-2",
+      "q": "Quale frutto gigante dà nome alla Big Pineapple nel Queensland?",
+      "options": [
+        "Una banana",
+        "Un ananas",
+        "Una fragola",
+        "Una mela"
+      ],
+      "correctIndex": 1,
+      "explanation": "La risposta è Un ananas.",
+      "source": "https://it.wikipedia.org/wiki/Big_Pineapple",
+      "inspiration": "https://it.wikipedia.org/wiki/Big_Pineapple"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-3",
+      "q": "Quale celebre torre italiana sembra sfidare la gravità inclinandosi?",
+      "options": [
+        "Torre di Londra",
+        "Torre di Pisa",
+        "Torre degli Asinelli",
+        "Torre del Mangia"
+      ],
+      "correctIndex": 1,
+      "explanation": "La risposta è Torre di Pisa.",
+      "source": "https://it.wikipedia.org/wiki/Torre_di_Pisa",
+      "inspiration": "https://it.wikipedia.org/wiki/Torre_di_Pisa"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-4",
+      "q": "Quale grande scultura di Chicago è soprannominata «The Bean» per la sua forma?",
+      "options": [
+        "The Kiss",
+        "Cloud Gate",
+        "The Thinker",
+        "The Gates"
+      ],
+      "correctIndex": 1,
+      "explanation": "La risposta è Cloud Gate.",
+      "source": "https://it.wikipedia.org/wiki/Cloud_Gate",
+      "inspiration": "https://it.wikipedia.org/wiki/Cloud_Gate"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-5",
+      "q": "A Bruxelles quale statua raffigura un bambino che fa pipì in una fontana?",
+      "options": [
+        "La Sirenetta",
+        "David",
+        "Manneken Pis",
+        "Pietro il Grande"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta è Manneken Pis.",
+      "source": "https://it.wikipedia.org/wiki/Manneken_Pis",
+      "inspiration": "https://it.wikipedia.org/wiki/Manneken_Pis"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-6",
+      "q": "Quale monte statunitense mostra i volti scolpiti di quattro presidenti?",
+      "options": [
+        "Mount Rushmore",
+        "Monte Bianco",
+        "Monte Fuji",
+        "Monte Olimpo"
+      ],
+      "correctIndex": 0,
+      "explanation": "La risposta è Mount Rushmore.",
+      "source": "https://it.wikipedia.org/wiki/Monte_Rushmore",
+      "inspiration": "https://it.wikipedia.org/wiki/Monte_Rushmore"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-7",
+      "q": "A Praga la Casa danzante è nota anche con il nome di quale coppia di ballerini?",
+      "options": [
+        "Romeo e Giulietta",
+        "Stanlio e Ollio",
+        "Fred e Ginger",
+        "Tom e Jerry"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta è Fred e Ginger.",
+      "source": "https://it.wikipedia.org/wiki/Casa_danzante",
+      "inspiration": "https://it.wikipedia.org/wiki/Casa_danzante"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-8",
+      "q": "Quale isola italiana ospita una celebre Grotta Azzurra?",
+      "options": [
+        "Lampedusa",
+        "Ponza",
+        "Capri",
+        "Elba"
+      ],
+      "correctIndex": 2,
+      "explanation": "La risposta è Capri.",
+      "source": "https://it.wikipedia.org/wiki/Grotta_Azzurra_(Capri)",
+      "inspiration": "https://it.wikipedia.org/wiki/Grotta_Azzurra_(Capri)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-9",
+      "q": "A Seattle, il Gum Wall è un muro coperto di che cosa?",
+      "options": [
+        "Gomme da masticare",
+        "Francobolli",
+        "Tappi di sughero",
+        "Monete"
+      ],
+      "correctIndex": 0,
+      "explanation": "Il Gum Wall è ricoperto di gomme da masticare lasciate dai visitatori.",
+      "source": "https://it.wikipedia.org/wiki/Gum_Wall",
+      "inspiration": "https://it.wikipedia.org/wiki/Gum_Wall"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-10",
+      "q": "Al Cadillac Ranch in Texas, quale parte delle auto sporge dal terreno?",
+      "options": [
+        "La parte posteriore",
+        "Solo i volanti",
+        "Solo i fanali anteriori",
+        "I tetti interi"
+      ],
+      "correctIndex": 0,
+      "explanation": "Le Cadillac sono conficcate nel terreno con il muso in basso.",
+      "source": "https://it.wikipedia.org/wiki/Cadillac_Ranch",
+      "inspiration": "https://it.wikipedia.org/wiki/Cadillac_Ranch"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-11",
+      "q": "A Zagabria, che cosa raccoglie il Museo delle relazioni interrotte?",
+      "options": [
+        "Oggetti legati a relazioni finite",
+        "Solo fotografie di matrimoni felici",
+        "Automobili da corsa",
+        "Strumenti musicali antichi"
+      ],
+      "correctIndex": 0,
+      "explanation": "Il museo espone oggetti donati insieme alle storie di relazioni finite.",
+      "source": "https://it.wikipedia.org/wiki/Museum_of_Broken_Relationships",
+      "inspiration": "https://it.wikipedia.org/wiki/Museum_of_Broken_Relationships"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-12",
+      "q": "Nella foresta polacca di Krzywy Las, che cosa hanno di insolito molti pini?",
+      "options": [
+        "I tronchi sono curvi",
+        "Sono tutti blu",
+        "Crescono capovolti",
+        "Non hanno rami"
+      ],
+      "correctIndex": 0,
+      "explanation": "La foresta è conosciuta per i caratteristici tronchi curvi.",
+      "source": "https://it.wikipedia.org/wiki/Foresta_storta",
+      "inspiration": "https://it.wikipedia.org/wiki/Foresta_storta"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-13",
+      "q": "In quale città si trova la Casa danzante, soprannominata Fred e Ginger?",
+      "options": [
+        "Praga",
+        "Vienna",
+        "Berlino",
+        "Budapest"
+      ],
+      "correctIndex": 0,
+      "explanation": "La Casa danzante si trova a Praga.",
+      "source": "https://it.wikipedia.org/wiki/Casa_danzante",
+      "inspiration": "https://it.wikipedia.org/wiki/Casa_danzante"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-14",
+      "q": "Nella città australiana di Goulburn, la grande scultura Big Merino rappresenta quale animale?",
+      "options": [
+        "Una pecora",
+        "Un canguro",
+        "Un koala",
+        "Un cavallo"
+      ],
+      "correctIndex": 0,
+      "explanation": "Big Merino è una gigantesca scultura di un montone merino.",
+      "source": "https://en.wikipedia.org/wiki/Big_Merino",
+      "inspiration": "https://en.wikipedia.org/wiki/Big_Merino"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-15",
+      "q": "L’Atomium di Bruxelles ingrandisce il modello di quale struttura?",
+      "options": [
+        "Un cristallo di ferro",
+        "Una molecola di acqua",
+        "Una cellula umana",
+        "Un fiocco di neve"
+      ],
+      "correctIndex": 0,
+      "explanation": "L’Atomium rappresenta una cella cristallina del ferro ingrandita.",
+      "source": "https://en.wikipedia.org/wiki/Atomium",
+      "inspiration": "https://en.wikipedia.org/wiki/Atomium"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-16",
+      "q": "A Bruxelles, la statua Jeanneke Pis raffigura chi?",
+      "options": [
+        "Una bambina che fa pipì",
+        "Un cane che dorme",
+        "Un cuoco con una pentola",
+        "Un marinaio che pesca"
+      ],
+      "correctIndex": 0,
+      "explanation": "Jeanneke Pis è una fontana che raffigura una bambina accovacciata.",
+      "source": "https://it.wikipedia.org/wiki/Jeanneke_Pis",
+      "inspiration": "https://it.wikipedia.org/wiki/Jeanneke_Pis"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-17",
+      "q": "In Belgio, Zinneke Pis è una statua di quale animale?",
+      "options": [
+        "Un cane",
+        "Un gatto",
+        "Un cavallo",
+        "Un coniglio"
+      ],
+      "correctIndex": 0,
+      "explanation": "Zinneke Pis raffigura un cane che urina contro un paletto.",
+      "source": "https://it.wikipedia.org/wiki/Zinneke_Pis",
+      "inspiration": "https://it.wikipedia.org/wiki/Zinneke_Pis"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-18",
+      "q": "Nel Giardino dei Tarocchi in Toscana, a cosa si ispirano le grandi sculture di Niki de Saint Phalle?",
+      "options": [
+        "Agli arcani dei tarocchi",
+        "Ai pianeti del sistema solare",
+        "Ai personaggi di Pinocchio",
+        "Alle regioni italiane"
+      ],
+      "correctIndex": 0,
+      "explanation": "Il parco è ispirato alle figure degli arcani maggiori dei tarocchi.",
+      "source": "https://it.wikipedia.org/wiki/Giardino_dei_Tarocchi",
+      "inspiration": "https://it.wikipedia.org/wiki/Giardino_dei_Tarocchi"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-19",
+      "q": "A Oslo, il parco di sculture Vigeland è dedicato alle opere di quale artista?",
+      "options": [
+        "Gustav Vigeland",
+        "Edvard Munch",
+        "Salvador Dalí",
+        "Auguste Rodin"
+      ],
+      "correctIndex": 0,
+      "explanation": "Il parco raccoglie numerose sculture di Gustav Vigeland.",
+      "source": "https://it.wikipedia.org/wiki/Parco_di_Vigeland",
+      "inspiration": "https://it.wikipedia.org/wiki/Parco_di_Vigeland"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-20",
+      "q": "Il museo internazionale dei servizi igienici di Sulabh si trova in quale città indiana?",
+      "options": [
+        "Nuova Delhi",
+        "Mumbai",
+        "Calcutta",
+        "Chennai"
+      ],
+      "correctIndex": 0,
+      "explanation": "Il Sulabh International Museum of Toilets si trova a Nuova Delhi.",
+      "source": "https://en.wikipedia.org/wiki/Sulabh_International_Museum_of_Toilets",
+      "inspiration": "https://en.wikipedia.org/wiki/Sulabh_International_Museum_of_Toilets"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-21",
+      "q": "A Bessières, in Francia, una festa pasquale è famosa per una gigantesca preparazione di uova. Quale?",
+      "options": [
+        "Una frittata",
+        "Una meringa",
+        "Un uovo di cioccolato",
+        "Una crema pasticcera"
+      ],
+      "correctIndex": 0,
+      "explanation": "La festa è nota per la preparazione di una grande omelette collettiva.",
+      "source": "https://it.wikipedia.org/wiki/Bessi%C3%A8res",
+      "inspiration": "https://it.wikipedia.org/wiki/Bessi%C3%A8res"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-22",
+      "q": "Nel Parco dei Mostri di Bomarzo, quale grande figura di pietra sembra spalancare la bocca ai visitatori?",
+      "options": [
+        "Un orco",
+        "Un pinguino",
+        "Un astronauta",
+        "Una balena volante"
+      ],
+      "correctIndex": 0,
+      "explanation": "Tra le sculture del parco c’è la grande bocca dell’Orco.",
+      "source": "https://it.wikipedia.org/wiki/Parco_dei_Mostri",
+      "inspiration": "https://it.wikipedia.org/wiki/Parco_dei_Mostri"
+    },
+    {
+      "deck": "divertenti",
+      "category": "geografia",
+      "id": "curiosita-geografia-23",
+      "q": "Nella città belga di Dinant, quali grandi strumenti colorati decorano un ponte in omaggio ad Adolphe Sax?",
+      "options": [
+        "Sassofoni",
+        "Arpe",
+        "Fisarmoniche",
+        "Violoncello"
+      ],
+      "correctIndex": 0,
+      "explanation": "Dinant ricorda il suo celebre cittadino Adolphe Sax con sassofoni decorativi.",
+      "source": "https://it.wikipedia.org/wiki/Adolphe_Sax",
+      "inspiration": "https://it.wikipedia.org/wiki/Adolphe_Sax"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-1",
+      "q": "Quale di questi personaggi compare in «Shrek»?",
+      "options": [
+        "Gioia",
+        "Hei Hei",
+        "Ciuchino",
+        "Re Julien"
+      ],
+      "correctIndex": 2,
+      "explanation": "Ciuchino è un personaggio di «Shrek».",
+      "source": "https://it.wikipedia.org/wiki/Shrek_(film)",
+      "inspiration": "https://it.wikipedia.org/wiki/Shrek_(film)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-2",
+      "q": "Quale di questi personaggi compare in «Alla ricerca di Nemo»?",
+      "options": [
+        "Edna Mode",
+        "Dory",
+        "Hei Hei",
+        "Remy"
+      ],
+      "correctIndex": 1,
+      "explanation": "Dory è un personaggio di «Alla ricerca di Nemo».",
+      "source": "https://it.wikipedia.org/wiki/Alla_ricerca_di_Nemo",
+      "inspiration": "https://it.wikipedia.org/wiki/Alla_ricerca_di_Nemo"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-3",
+      "q": "Quale di questi personaggi compare in «Ratatouille»?",
+      "options": [
+        "Remy",
+        "Mike Wazowski",
+        "Stitch",
+        "Mavis"
+      ],
+      "correctIndex": 0,
+      "explanation": "Remy è un personaggio di «Ratatouille».",
+      "source": "https://it.wikipedia.org/wiki/Ratatouille_(film)",
+      "inspiration": "https://it.wikipedia.org/wiki/Ratatouille_(film)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-4",
+      "q": "Quale di questi personaggi compare in «Kung Fu Panda»?",
+      "options": [
+        "Po",
+        "Mavis",
+        "Kronk",
+        "Gaia"
+      ],
+      "correctIndex": 0,
+      "explanation": "Po è un personaggio di «Kung Fu Panda».",
+      "source": "https://it.wikipedia.org/wiki/Kung_Fu_Panda",
+      "inspiration": "https://it.wikipedia.org/wiki/Kung_Fu_Panda"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-5",
+      "q": "Quale di questi personaggi compare in «L'era glaciale»?",
+      "options": [
+        "Stitch",
+        "Scrat",
+        "Mike Wazowski",
+        "Mavis"
+      ],
+      "correctIndex": 1,
+      "explanation": "Scrat è un personaggio di «L'era glaciale».",
+      "source": "https://it.wikipedia.org/wiki/L%27era_glaciale_(film)",
+      "inspiration": "https://it.wikipedia.org/wiki/L%27era_glaciale_(film)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-6",
+      "q": "Quale di questi personaggi compare in «Monsters & Co.»?",
+      "options": [
+        "Kronk",
+        "Metro Man",
+        "Mike Wazowski",
+        "Remy"
+      ],
+      "correctIndex": 2,
+      "explanation": "Mike Wazowski è un personaggio di «Monsters & Co.».",
+      "source": "https://it.wikipedia.org/wiki/Monsters_%26_Co.",
+      "inspiration": "https://it.wikipedia.org/wiki/Monsters_%26_Co."
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-7",
+      "q": "Quale di questi personaggi compare in «Cattivissimo me»?",
+      "options": [
+        "Gru",
+        "Re Julien",
+        "Buzz Lightyear",
+        "Hei Hei"
+      ],
+      "correctIndex": 0,
+      "explanation": "Gru è un personaggio di «Cattivissimo me».",
+      "source": "https://it.wikipedia.org/wiki/Cattivissimo_me",
+      "inspiration": "https://it.wikipedia.org/wiki/Cattivissimo_me"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-8",
+      "q": "Quale di questi personaggi compare in «Madagascar»?",
+      "options": [
+        "Bruno Madrigal",
+        "Mavis",
+        "Re Julien",
+        "Remy"
+      ],
+      "correctIndex": 2,
+      "explanation": "Re Julien è un personaggio di «Madagascar».",
+      "source": "https://it.wikipedia.org/wiki/Madagascar_(film)",
+      "inspiration": "https://it.wikipedia.org/wiki/Madagascar_(film)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-9",
+      "q": "Quale di questi personaggi compare in «Gli Incredibili»?",
+      "options": [
+        "Re Julien",
+        "Edna Mode",
+        "Mavis",
+        "Hei Hei"
+      ],
+      "correctIndex": 1,
+      "explanation": "Edna Mode è un personaggio di «Gli Incredibili».",
+      "source": "https://it.wikipedia.org/wiki/Gli_Incredibili_-_Una_%22normale%22_famiglia_di_supereroi",
+      "inspiration": "https://it.wikipedia.org/wiki/Gli_Incredibili_-_Una_%22normale%22_famiglia_di_supereroi"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-10",
+      "q": "Quale di questi personaggi compare in «Toy Story»?",
+      "options": [
+        "Buzz Lightyear",
+        "Scrat",
+        "Stitch",
+        "Dory"
+      ],
+      "correctIndex": 0,
+      "explanation": "Buzz Lightyear è un personaggio di «Toy Story».",
+      "source": "https://it.wikipedia.org/wiki/Toy_Story_-_Il_mondo_dei_giocattoli",
+      "inspiration": "https://it.wikipedia.org/wiki/Toy_Story_-_Il_mondo_dei_giocattoli"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-11",
+      "q": "Quale di questi personaggi compare in «Le follie dell'imperatore»?",
+      "options": [
+        "Gromit",
+        "Nick Wilde",
+        "Dory",
+        "Kronk"
+      ],
+      "correctIndex": 3,
+      "explanation": "Kronk è un personaggio di «Le follie dell'imperatore».",
+      "source": "https://it.wikipedia.org/wiki/Le_follie_dell%27imperatore",
+      "inspiration": "https://it.wikipedia.org/wiki/Le_follie_dell%27imperatore"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-12",
+      "q": "Quale di questi personaggi compare in «Zootropolis»?",
+      "options": [
+        "Mike Wazowski",
+        "Gaia",
+        "Nick Wilde",
+        "Hei Hei"
+      ],
+      "correctIndex": 2,
+      "explanation": "Nick Wilde è un personaggio di «Zootropolis».",
+      "source": "https://it.wikipedia.org/wiki/Zootropolis",
+      "inspiration": "https://it.wikipedia.org/wiki/Zootropolis"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-13",
+      "q": "Quale di questi personaggi compare in «Hotel Transylvania»?",
+      "options": [
+        "Gromit",
+        "Dory",
+        "Bruno Madrigal",
+        "Mavis"
+      ],
+      "correctIndex": 3,
+      "explanation": "Mavis è un personaggio di «Hotel Transylvania».",
+      "source": "https://it.wikipedia.org/wiki/Hotel_Transylvania",
+      "inspiration": "https://it.wikipedia.org/wiki/Hotel_Transylvania"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-14",
+      "q": "Quale di questi personaggi compare in «Megamind»?",
+      "options": [
+        "Metro Man",
+        "Nick Wilde",
+        "Gaia",
+        "Gioia"
+      ],
+      "correctIndex": 0,
+      "explanation": "Metro Man è un personaggio di «Megamind».",
+      "source": "https://it.wikipedia.org/wiki/Megamind",
+      "inspiration": "https://it.wikipedia.org/wiki/Megamind"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-15",
+      "q": "Quale di questi personaggi compare in «Lilo & Stitch»?",
+      "options": [
+        "Kronk",
+        "Stitch",
+        "Nick Wilde",
+        "Gioia"
+      ],
+      "correctIndex": 1,
+      "explanation": "Stitch è un personaggio di «Lilo & Stitch».",
+      "source": "https://it.wikipedia.org/wiki/Lilo_%26_Stitch",
+      "inspiration": "https://it.wikipedia.org/wiki/Lilo_%26_Stitch"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-16",
+      "q": "Quale di questi personaggi compare in «Oceania»?",
+      "options": [
+        "Hei Hei",
+        "Gru",
+        "Edna Mode",
+        "Mike Wazowski"
+      ],
+      "correctIndex": 0,
+      "explanation": "Hei Hei è un personaggio di «Oceania».",
+      "source": "https://it.wikipedia.org/wiki/Oceania_(film_2016)",
+      "inspiration": "https://it.wikipedia.org/wiki/Oceania_(film_2016)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-17",
+      "q": "Quale di questi personaggi compare in «Encanto»?",
+      "options": [
+        "Ciuchino",
+        "Scrat",
+        "Stitch",
+        "Bruno Madrigal"
+      ],
+      "correctIndex": 3,
+      "explanation": "Bruno Madrigal è un personaggio di «Encanto».",
+      "source": "https://it.wikipedia.org/wiki/Encanto_(film)",
+      "inspiration": "https://it.wikipedia.org/wiki/Encanto_(film)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-18",
+      "q": "Quale di questi personaggi compare in «Inside Out»?",
+      "options": [
+        "Gioia",
+        "Stitch",
+        "Kronk",
+        "Po"
+      ],
+      "correctIndex": 0,
+      "explanation": "Gioia è un personaggio di «Inside Out».",
+      "source": "https://it.wikipedia.org/wiki/Inside_Out_(film_2015)",
+      "inspiration": "https://it.wikipedia.org/wiki/Inside_Out_(film_2015)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-19",
+      "q": "Quale di questi personaggi compare in «Up»?",
+      "options": [
+        "Dug",
+        "Dory",
+        "Gru",
+        "Gioia"
+      ],
+      "correctIndex": 0,
+      "explanation": "Dug è un personaggio di «Up».",
+      "source": "https://it.wikipedia.org/wiki/Up_(film_2009)",
+      "inspiration": "https://it.wikipedia.org/wiki/Up_(film_2009)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-20",
+      "q": "Quale di questi personaggi compare in «Wallace & Gromit: La maledizione del coniglio mannaro»?",
+      "options": [
+        "Gromit",
+        "Edna Mode",
+        "Mavis",
+        "Gru"
+      ],
+      "correctIndex": 0,
+      "explanation": "Gromit è un personaggio di «Wallace & Gromit: La maledizione del coniglio mannaro».",
+      "source": "https://it.wikipedia.org/wiki/Wallace_%26_Gromit_-_La_maledizione_del_coniglio_mannaro",
+      "inspiration": "https://it.wikipedia.org/wiki/Wallace_%26_Gromit_-_La_maledizione_del_coniglio_mannaro"
+    },
+    {
+      "deck": "divertenti",
+      "category": "cinema-serie-tv",
+      "id": "film-personaggi-21",
+      "q": "Quale di questi personaggi compare in «Galline in fuga»?",
+      "options": [
+        "Dory",
+        "Gaia",
+        "Hei Hei",
+        "Edna Mode"
+      ],
+      "correctIndex": 1,
+      "explanation": "Gaia è un personaggio di «Galline in fuga».",
+      "source": "https://it.wikipedia.org/wiki/Galline_in_fuga",
+      "inspiration": "https://it.wikipedia.org/wiki/Galline_in_fuga"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-1",
+      "q": "Chi ha reso celebre «What Does the Fox Say?»?",
+      "options": [
+        "The B-52s",
+        "Ylvis",
+        "Two Man Sound",
+        "Rednex"
+      ],
+      "correctIndex": 1,
+      "explanation": "«What Does the Fox Say?» è associata a Ylvis.",
+      "source": "https://it.wikipedia.org/wiki/The_Fox_(What_Does_the_Fox_Say%3F)",
+      "inspiration": "https://it.wikipedia.org/wiki/The_Fox_(What_Does_the_Fox_Say%3F)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-2",
+      "q": "Chi ha reso celebre «Gangnam Style»?",
+      "options": [
+        "Rita Pavone",
+        "Los del Río",
+        "Cochi e Renato",
+        "Psy"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Gangnam Style» è associata a Psy.",
+      "source": "https://it.wikipedia.org/wiki/Gangnam_Style",
+      "inspiration": "https://it.wikipedia.org/wiki/Gangnam_Style"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-3",
+      "q": "Chi ha reso celebre «Dragostea Din Tei»?",
+      "options": [
+        "Rino Gaetano",
+        "The Beatles",
+        "Crazy Frog",
+        "O-Zone"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Dragostea Din Tei» è associata a O-Zone.",
+      "source": "https://it.wikipedia.org/wiki/Dragostea_din_tei",
+      "inspiration": "https://it.wikipedia.org/wiki/Dragostea_din_tei"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-4",
+      "q": "Chi ha reso celebre «Axel F nella versione della rana animata»?",
+      "options": [
+        "Pinkfong",
+        "The Beatles",
+        "Rednex",
+        "Crazy Frog"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Axel F nella versione della rana animata» è associata a Crazy Frog.",
+      "source": "https://it.wikipedia.org/wiki/Axel_F_(Crazy_Frog)",
+      "inspiration": "https://it.wikipedia.org/wiki/Axel_F_(Crazy_Frog)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-5",
+      "q": "Chi ha reso celebre «La canzone del capitano»?",
+      "options": [
+        "Pinkfong",
+        "Eiffel 65",
+        "DJ Francesco",
+        "Rednex"
+      ],
+      "correctIndex": 2,
+      "explanation": "«La canzone del capitano» è associata a DJ Francesco.",
+      "source": "https://it.wikipedia.org/wiki/La_canzone_del_capitano",
+      "inspiration": "https://it.wikipedia.org/wiki/La_canzone_del_capitano"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-6",
+      "q": "Chi ha reso celebre «Supercafone»?",
+      "options": [
+        "Piotta",
+        "Enzo Jannacci",
+        "Eiffel 65",
+        "Lou Bega"
+      ],
+      "correctIndex": 0,
+      "explanation": "«Supercafone» è associata a Piotta.",
+      "source": "https://it.wikipedia.org/wiki/Supercafone",
+      "inspiration": "https://it.wikipedia.org/wiki/Supercafone"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-7",
+      "q": "Chi ha reso celebre «Rock Lobster»?",
+      "options": [
+        "Rednex",
+        "The B-52s",
+        "Aqua",
+        "Pinkfong"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Rock Lobster» è associata a The B-52s.",
+      "source": "https://it.wikipedia.org/wiki/Rock_Lobster",
+      "inspiration": "https://it.wikipedia.org/wiki/Rock_Lobster"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-8",
+      "q": "Chi ha reso celebre «Yellow Submarine»?",
+      "options": [
+        "Harry Nilsson",
+        "Eiffel 65",
+        "Piotta",
+        "The Beatles"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Yellow Submarine» è associata a The Beatles.",
+      "source": "https://it.wikipedia.org/wiki/Yellow_Submarine_(brano_musicale)",
+      "inspiration": "https://it.wikipedia.org/wiki/Yellow_Submarine_(brano_musicale)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-9",
+      "q": "Chi ha reso celebre «Coconut»?",
+      "options": [
+        "Lou Bega",
+        "The B-52s",
+        "Harry Nilsson",
+        "Rita Pavone"
+      ],
+      "correctIndex": 2,
+      "explanation": "«Coconut» è associata a Harry Nilsson.",
+      "source": "https://it.wikipedia.org/wiki/Coconut_(Harry_Nilsson)",
+      "inspiration": "https://it.wikipedia.org/wiki/Coconut_(Harry_Nilsson)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-10",
+      "q": "Chi ha reso celebre «Ragazzo fortunato»?",
+      "options": [
+        "Jovanotti",
+        "Psy",
+        "Crazy Frog",
+        "Daniele Silvestri"
+      ],
+      "correctIndex": 0,
+      "explanation": "«Ragazzo fortunato» è associata a Jovanotti.",
+      "source": "https://it.wikipedia.org/wiki/Ragazzo_fortunato",
+      "inspiration": "https://it.wikipedia.org/wiki/Ragazzo_fortunato"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-11",
+      "q": "Chi ha reso celebre «La terra dei cachi»?",
+      "options": [
+        "Enzo Jannacci",
+        "Rino Gaetano",
+        "Elio e le Storie Tese",
+        "O-Zone"
+      ],
+      "correctIndex": 2,
+      "explanation": "«La terra dei cachi» è associata a Elio e le Storie Tese.",
+      "source": "https://it.wikipedia.org/wiki/La_terra_dei_cachi",
+      "inspiration": "https://it.wikipedia.org/wiki/La_terra_dei_cachi"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-12",
+      "q": "Chi ha reso celebre «Servi della gleba»?",
+      "options": [
+        "Rita Pavone",
+        "Elio e le Storie Tese",
+        "The Beatles",
+        "Los del Río"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Servi della gleba» è associata a Elio e le Storie Tese.",
+      "source": "https://it.wikipedia.org/wiki/Servi_della_gleba",
+      "inspiration": "https://it.wikipedia.org/wiki/Servi_della_gleba"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-13",
+      "q": "Chi ha reso celebre «La canzone mononota»?",
+      "options": [
+        "Pinkfong",
+        "Elio e le Storie Tese",
+        "Two Man Sound",
+        "Psy"
+      ],
+      "correctIndex": 1,
+      "explanation": "«La canzone mononota» è associata a Elio e le Storie Tese.",
+      "source": "https://it.wikipedia.org/wiki/La_canzone_mononota",
+      "inspiration": "https://it.wikipedia.org/wiki/La_canzone_mononota"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-14",
+      "q": "Chi ha reso celebre «L'ombelico del mondo»?",
+      "options": [
+        "The Beatles",
+        "Jovanotti",
+        "Rednex",
+        "The B-52s"
+      ],
+      "correctIndex": 1,
+      "explanation": "«L'ombelico del mondo» è associata a Jovanotti.",
+      "source": "https://it.wikipedia.org/wiki/L%27ombelico_del_mondo",
+      "inspiration": "https://it.wikipedia.org/wiki/L%27ombelico_del_mondo"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-15",
+      "q": "Chi ha reso celebre «Salirò»?",
+      "options": [
+        "Ylvis",
+        "Daniele Silvestri",
+        "Rita Pavone",
+        "Eiffel 65"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Salirò» è associata a Daniele Silvestri.",
+      "source": "https://it.wikipedia.org/wiki/Salir%C3%B2",
+      "inspiration": "https://it.wikipedia.org/wiki/Salir%C3%B2"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-16",
+      "q": "Chi ha reso celebre «Il ballo del mattone»?",
+      "options": [
+        "Rita Pavone",
+        "Daniele Silvestri",
+        "Eiffel 65",
+        "Cochi e Renato"
+      ],
+      "correctIndex": 0,
+      "explanation": "«Il ballo del mattone» è associata a Rita Pavone.",
+      "source": "https://it.wikipedia.org/wiki/Il_ballo_del_mattone",
+      "inspiration": "https://it.wikipedia.org/wiki/Il_ballo_del_mattone"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-17",
+      "q": "Chi ha reso celebre «Ma il cielo è sempre più blu»?",
+      "options": [
+        "Rita Pavone",
+        "Rino Gaetano",
+        "Corrado",
+        "Elio e le Storie Tese"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Ma il cielo è sempre più blu» è associata a Rino Gaetano.",
+      "source": "https://it.wikipedia.org/wiki/Ma_il_cielo_%C3%A8_sempre_pi%C3%B9_blu",
+      "inspiration": "https://it.wikipedia.org/wiki/Ma_il_cielo_%C3%A8_sempre_pi%C3%B9_blu"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-18",
+      "q": "Chi ha reso celebre «Gianna»?",
+      "options": [
+        "Enzo Jannacci",
+        "Piotta",
+        "Daniele Silvestri",
+        "Rino Gaetano"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Gianna» è associata a Rino Gaetano.",
+      "source": "https://it.wikipedia.org/wiki/Gianna_(brano_musicale)",
+      "inspiration": "https://it.wikipedia.org/wiki/Gianna_(brano_musicale)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-19",
+      "q": "Chi ha reso celebre «Vengo anch'io. No, tu no»?",
+      "options": [
+        "Harry Nilsson",
+        "Enzo Jannacci",
+        "Los del Río",
+        "Las Ketchup"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Vengo anch'io. No, tu no» è associata a Enzo Jannacci.",
+      "source": "https://it.wikipedia.org/wiki/Vengo_anch%27io._No%2C_tu_no",
+      "inspiration": "https://it.wikipedia.org/wiki/Vengo_anch%27io._No%2C_tu_no"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-20",
+      "q": "Chi ha reso celebre «La canzone intelligente»?",
+      "options": [
+        "Harry Nilsson",
+        "Psy",
+        "The Beatles",
+        "Cochi e Renato"
+      ],
+      "correctIndex": 3,
+      "explanation": "«La canzone intelligente» è associata a Cochi e Renato.",
+      "source": "https://it.wikipedia.org/wiki/La_canzone_intelligente",
+      "inspiration": "https://it.wikipedia.org/wiki/La_canzone_intelligente"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-21",
+      "q": "Chi ha reso celebre «Carletto»?",
+      "options": [
+        "Pinkfong",
+        "Harry Nilsson",
+        "Corrado",
+        "Kaoma"
+      ],
+      "correctIndex": 2,
+      "explanation": "«Carletto» è associata a Corrado.",
+      "source": "https://it.wikipedia.org/wiki/Carletto_(brano_musicale)",
+      "inspiration": "https://it.wikipedia.org/wiki/Carletto_(brano_musicale)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-22",
+      "q": "Chi ha reso celebre «Disco Samba»?",
+      "options": [
+        "Enzo Jannacci",
+        "Two Man Sound",
+        "Los del Río",
+        "Rita Pavone"
+      ],
+      "correctIndex": 1,
+      "explanation": "«Disco Samba» è associata a Two Man Sound.",
+      "source": "https://it.wikipedia.org/wiki/Disco_Samba",
+      "inspiration": "https://it.wikipedia.org/wiki/Disco_Samba"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-23",
+      "q": "Chi ha reso celebre «Lambada»?",
+      "options": [
+        "Kaoma",
+        "Rednex",
+        "Lou Bega",
+        "Eiffel 65"
+      ],
+      "correctIndex": 0,
+      "explanation": "«Lambada» è associata a Kaoma.",
+      "source": "https://it.wikipedia.org/wiki/Lambada_(singolo)",
+      "inspiration": "https://it.wikipedia.org/wiki/Lambada_(singolo)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-24",
+      "q": "Chi ha reso celebre «Mambo No. 5»?",
+      "options": [
+        "Elio e le Storie Tese",
+        "Enzo Jannacci",
+        "Lou Bega",
+        "Crazy Frog"
+      ],
+      "correctIndex": 2,
+      "explanation": "«Mambo No. 5» è associata a Lou Bega.",
+      "source": "https://it.wikipedia.org/wiki/Mambo_No._5",
+      "inspiration": "https://it.wikipedia.org/wiki/Mambo_No._5"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-25",
+      "q": "Chi ha reso celebre «Macarena»?",
+      "options": [
+        "Los del Río",
+        "The Beatles",
+        "Eiffel 65",
+        "Rita Pavone"
+      ],
+      "correctIndex": 0,
+      "explanation": "«Macarena» è associata a Los del Río.",
+      "source": "https://it.wikipedia.org/wiki/Macarena_(brano_musicale)",
+      "inspiration": "https://it.wikipedia.org/wiki/Macarena_(brano_musicale)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-26",
+      "q": "Chi ha reso celebre «Barbie Girl»?",
+      "options": [
+        "Psy",
+        "Jovanotti",
+        "Lou Bega",
+        "Aqua"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Barbie Girl» è associata a Aqua.",
+      "source": "https://it.wikipedia.org/wiki/Barbie_Girl",
+      "inspiration": "https://it.wikipedia.org/wiki/Barbie_Girl"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-27",
+      "q": "Chi ha reso celebre «Blue (Da Ba Dee)»?",
+      "options": [
+        "Daniele Silvestri",
+        "Lou Bega",
+        "Eiffel 65",
+        "Aqua"
+      ],
+      "correctIndex": 2,
+      "explanation": "«Blue (Da Ba Dee)» è associata a Eiffel 65.",
+      "source": "https://it.wikipedia.org/wiki/Blue_(Da_Ba_Dee)",
+      "inspiration": "https://it.wikipedia.org/wiki/Blue_(Da_Ba_Dee)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-28",
+      "q": "Chi ha reso celebre «Cotton Eye Joe nella versione dance del 1994»?",
+      "options": [
+        "Corrado",
+        "The Beatles",
+        "Jovanotti",
+        "Rednex"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Cotton Eye Joe nella versione dance del 1994» è associata a Rednex.",
+      "source": "https://it.wikipedia.org/wiki/Cotton_Eye_Joe",
+      "inspiration": "https://it.wikipedia.org/wiki/Cotton_Eye_Joe"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-29",
+      "q": "Chi ha reso celebre «The Ketchup Song (Aserejé)»?",
+      "options": [
+        "Las Ketchup",
+        "Corrado",
+        "Elio e le Storie Tese",
+        "The B-52s"
+      ],
+      "correctIndex": 0,
+      "explanation": "«The Ketchup Song (Aserejé)» è associata a Las Ketchup.",
+      "source": "https://it.wikipedia.org/wiki/The_Ketchup_Song_(Aserej%C3%A9)",
+      "inspiration": "https://it.wikipedia.org/wiki/The_Ketchup_Song_(Aserej%C3%A9)"
+    },
+    {
+      "deck": "divertenti",
+      "category": "musica",
+      "id": "musica-ritornello-30",
+      "q": "Chi ha reso celebre «Baby Shark Dance»?",
+      "options": [
+        "Elio e le Storie Tese",
+        "Ylvis",
+        "Rino Gaetano",
+        "Pinkfong"
+      ],
+      "correctIndex": 3,
+      "explanation": "«Baby Shark Dance» è associata a Pinkfong.",
+      "source": "https://it.wikipedia.org/wiki/Baby_Shark",
+      "inspiration": "https://it.wikipedia.org/wiki/Baby_Shark"
     }
   ]
 }
