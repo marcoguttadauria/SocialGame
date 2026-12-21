@@ -15877,23 +15877,23 @@
       "deck": "difficile",
       "category": "musica",
       "id": "musica-opera-2",
-      "q": "A chi è attribuita l’opera musicale «Le quattro stagioni»?",
+      "q": "Nel primo movimento della «Primavera» di Vivaldi, quale suono della natura imitano i violini?",
       "options": [
-        "Antonio Vivaldi",
-        "Steve Reich",
-        "Vincenzo Bellini",
-        "Edvard Grieg"
+        "Il canto degli uccelli",
+        "Il ruggito dei leoni",
+        "Il verso delle balene",
+        "Il gracidare delle rane"
       ],
       "correctIndex": 0,
-      "explanation": "«Le quattro stagioni» è attribuita a Antonio Vivaldi.",
-      "source": "https://it.wikipedia.org/wiki/Le_quattro_stagioni",
-      "inspiration": "https://it.wikipedia.org/wiki/Le_quattro_stagioni"
+      "explanation": "La partitura del primo movimento descrive fra gli altri suoni il canto degli uccelli.",
+      "source": "https://www.tpo.or.jp/en/concert/pdf/20190913-22program-eng.pdf#page=1",
+      "inspiration": "https://www.tpo.or.jp/en/concert/pdf/20190913-22program-eng.pdf#page=1"
     },
     {
       "deck": "difficile",
       "category": "musica",
       "id": "musica-opera-3",
-      "q": "A chi è attribuita l’opera musicale «La mer»?",
+      "q": "Chi compose i tre schizzi sinfonici per orchestra intitolati «La Mer»?",
       "options": [
         "Modest Musorgskij",
         "Giacomo Puccini",
@@ -15901,8 +15901,8 @@
         "Claude Debussy"
       ],
       "correctIndex": 3,
-      "explanation": "«La mer» è attribuita a Claude Debussy.",
-      "source": "https://it.wikipedia.org/wiki/La_mer",
+      "explanation": "«La Mer» è una composizione orchestrale di Claude Debussy.",
+      "source": "https://pad.philharmoniedeparis.fr/download.ashx?id=CMTN000264500_01&typedoc=CMTN#page=11",
       "inspiration": "https://it.wikipedia.org/wiki/La_mer"
     },
     {
@@ -15934,14 +15934,14 @@
       ],
       "correctIndex": 0,
       "explanation": "«Il mandarino meraviglioso» è attribuita a Béla Bartók.",
-      "source": "https://it.wikipedia.org/wiki/Il_mandarino_meraviglioso",
+      "source": "https://www.bso.org/works/suite-from-the-miraculous-mandarin",
       "inspiration": "https://it.wikipedia.org/wiki/Il_mandarino_meraviglioso"
     },
     {
       "deck": "difficile",
       "category": "musica",
       "id": "musica-opera-6",
-      "q": "A chi è attribuita l’opera musicale «Quadri di un'esposizione»?",
+      "q": "Chi compose la suite per pianoforte «Quadri di un’esposizione», poi orchestrata anche da Ravel?",
       "options": [
         "Aleksandr Borodin",
         "Modest Musorgskij",
@@ -15949,8 +15949,8 @@
         "Wolfgang Amadeus Mozart"
       ],
       "correctIndex": 1,
-      "explanation": "«Quadri di un'esposizione» è attribuita a Modest Musorgskij.",
-      "source": "https://it.wikipedia.org/wiki/Quadri_di_un%27esposizione",
+      "explanation": "Musorgskij scrisse la suite per pianoforte; Ravel ne realizzò una celebre orchestrazione.",
+      "source": "https://www.tucsonsymphony.org/program-notes/mussorgsky/pictures-at-an-exhibition/",
       "inspiration": "https://it.wikipedia.org/wiki/Quadri_di_un%27esposizione"
     },
     {
@@ -15966,7 +15966,7 @@
       ],
       "correctIndex": 3,
       "explanation": "«Il carnevale degli animali» è attribuita a Camille Saint-Saëns.",
-      "source": "https://it.wikipedia.org/wiki/Il_carnevale_degli_animali",
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb13918517c",
       "inspiration": "https://it.wikipedia.org/wiki/Il_carnevale_degli_animali"
     },
     {
@@ -15982,14 +15982,14 @@
       ],
       "correctIndex": 1,
       "explanation": "«La Moldava» è attribuita a Bedřich Smetana.",
-      "source": "https://it.wikipedia.org/wiki/La_Moldava",
+      "source": "https://www.waso.com.au/files/resources/WASO_Symphonic_Stories_A5_28pp_Program_WEB.pdf#page=14",
       "inspiration": "https://it.wikipedia.org/wiki/La_Moldava"
     },
     {
       "deck": "difficile",
       "category": "musica",
       "id": "musica-opera-9",
-      "q": "A chi è attribuita l’opera musicale «Peer Gynt»?",
+      "q": "Chi compose le musiche di scena per il dramma «Peer Gynt» di Henrik Ibsen?",
       "options": [
         "George Gershwin",
         "Richard Wagner",
@@ -15997,8 +15997,8 @@
         "Gioachino Rossini"
       ],
       "correctIndex": 2,
-      "explanation": "«Peer Gynt» è attribuita a Edvard Grieg.",
-      "source": "https://it.wikipedia.org/wiki/Peer_Gynt",
+      "explanation": "Edvard Grieg compose le musiche di scena per il dramma di Ibsen.",
+      "source": "https://www.bso.org/works/grieg-peer-gynt-bill-barclay-adaptation",
       "inspiration": "https://it.wikipedia.org/wiki/Peer_Gynt"
     },
     {
@@ -16014,7 +16014,7 @@
       ],
       "correctIndex": 3,
       "explanation": "«Il lago dei cigni» è attribuita a Pëtr Il'ič Čajkovskij.",
-      "source": "https://it.wikipedia.org/wiki/Il_lago_dei_cigni",
+      "source": "https://www.bso.org/works/tchaikovsky-swan-lake",
       "inspiration": "https://it.wikipedia.org/wiki/Il_lago_dei_cigni"
     },
     {
@@ -16030,7 +16030,7 @@
       ],
       "correctIndex": 0,
       "explanation": "«La sinfonia dal Nuovo Mondo» è attribuita a Antonín Dvořák.",
-      "source": "https://it.wikipedia.org/wiki/La_sinfonia_dal_Nuovo_Mondo",
+      "source": "https://www.bso.org/works/dvorak-symphony-no-9-from-the-new-world",
       "inspiration": "https://it.wikipedia.org/wiki/La_sinfonia_dal_Nuovo_Mondo"
     },
     {
@@ -16046,24 +16046,24 @@
       ],
       "correctIndex": 1,
       "explanation": "«La sinfonia fantastica» è attribuita a Hector Berlioz.",
-      "source": "https://it.wikipedia.org/wiki/La_sinfonia_fantastica",
+      "source": "https://www.berliner-philharmoniker.de/en/programme-notes/hector-berlioz-symphonie-fantastique-op-14/",
       "inspiration": "https://it.wikipedia.org/wiki/La_sinfonia_fantastica"
     },
     {
       "deck": "difficile",
       "category": "musica",
       "id": "musica-opera-13",
-      "q": "A chi è attribuita l’opera musicale «Il barbiere di Siviglia»?",
+      "q": "Da quale opera Rossini riprese originariamente la sinfonia usata nel «Barbiere di Siviglia»?",
       "options": [
-        "Gioachino Rossini",
-        "Arnold Schönberg",
-        "Wolfgang Amadeus Mozart",
-        "Bedřich Smetana"
+        "Aureliano in Palmira",
+        "Guglielmo Tell",
+        "La Cenerentola",
+        "Semiramide"
       ],
       "correctIndex": 0,
-      "explanation": "«Il barbiere di Siviglia» è attribuita a Gioachino Rossini.",
-      "source": "https://it.wikipedia.org/wiki/Il_barbiere_di_Siviglia",
-      "inspiration": "https://it.wikipedia.org/wiki/Il_barbiere_di_Siviglia"
+      "explanation": "La sinfonia era stata scritta per «Aureliano in Palmira» e riutilizzata anche in un’altra opera prima del «Barbiere».",
+      "source": "https://www.sfopera.com/operas/the-barber-of-seville/articles/the-barber-of-pesaro/",
+      "inspiration": "https://www.sfopera.com/operas/the-barber-of-seville/articles/the-barber-of-pesaro/"
     },
     {
       "deck": "difficile",
@@ -16149,17 +16149,17 @@
       "deck": "difficile",
       "category": "musica",
       "id": "musica-opera-19",
-      "q": "A chi è attribuita l’opera musicale «Il flauto magico»?",
+      "q": "Chi scrisse il libretto del «Flauto magico» di Mozart?",
       "options": [
-        "Claude Debussy",
-        "Wolfgang Amadeus Mozart",
-        "Philip Glass",
-        "Maurice Ravel"
+        "Emanuel Schikaneder",
+        "Lorenzo Da Ponte",
+        "Arrigo Boito",
+        "Pietro Metastasio"
       ],
-      "correctIndex": 1,
-      "explanation": "«Il flauto magico» è attribuita a Wolfgang Amadeus Mozart.",
-      "source": "https://it.wikipedia.org/wiki/Il_flauto_magico",
-      "inspiration": "https://it.wikipedia.org/wiki/Il_flauto_magico"
+      "correctIndex": 0,
+      "explanation": "Schikaneder scrisse il libretto e interpretò Papageno alla prima.",
+      "source": "https://www.metopera.org/discover/education/educator-guides/the-magic-flute/the-operas-plot-and-creation/",
+      "inspiration": "https://www.metopera.org/discover/education/educator-guides/the-magic-flute/the-operas-plot-and-creation/"
     },
     {
       "deck": "difficile",
@@ -16181,7 +16181,7 @@
       "deck": "difficile",
       "category": "musica",
       "id": "musica-opera-21",
-      "q": "A chi è attribuita l’opera musicale «Carmina Burana»?",
+      "q": "Chi compose la cantata scenica «Carmina Burana» nel Novecento?",
       "options": [
         "Arnold Schönberg",
         "Claude Debussy",
@@ -16189,8 +16189,8 @@
         "Carl Orff"
       ],
       "correctIndex": 3,
-      "explanation": "«Carmina Burana» è attribuita a Carl Orff.",
-      "source": "https://it.wikipedia.org/wiki/Carmina_Burana",
+      "explanation": "Carl Orff compose la cantata usando testi di una raccolta medievale omonima.",
+      "source": "https://www.schott-music.com/en/blog/carl-orff-carmina-burana-paul-leonhard-schaeffer",
       "inspiration": "https://it.wikipedia.org/wiki/Carmina_Burana"
     },
     {
@@ -16517,17 +16517,17 @@
       "deck": "difficile",
       "category": "storia",
       "id": "storia-associazione-2",
-      "q": "Quale risposta è associata a questo fatto: la conquista di Costantinopoli nel 1453?",
+      "q": "In quale secolo fu costruita come chiesa Santa Sofia a Costantinopoli?",
       "options": [
-        "Johannes Gutenberg",
-        "Pedro Álvares Cabral",
-        "Maometto II",
-        "Francisco Pizarro"
+        "VI secolo",
+        "II secolo",
+        "XI secolo",
+        "XV secolo"
       ],
-      "correctIndex": 2,
-      "explanation": "La risposta associata è Maometto II.",
-      "source": "https://it.wikipedia.org/wiki/Caduta_di_Costantinopoli",
-      "inspiration": "https://it.wikipedia.org/wiki/Caduta_di_Costantinopoli"
+      "correctIndex": 0,
+      "explanation": "Santa Sofia fu costruita nel VI secolo come chiesa e trasformata in moschea nel 1453.",
+      "source": "https://whc.unesco.org/document/220840#page=35",
+      "inspiration": "https://whc.unesco.org/document/220840#page=35"
     },
     {
       "deck": "difficile",
@@ -16677,17 +16677,17 @@
       "deck": "difficile",
       "category": "storia",
       "id": "storia-associazione-12",
-      "q": "Quale risposta è associata a questo fatto: la fondazione dell’impero mongolo nel 1206?",
+      "q": "Come si chiama il più antico monastero buddhista conservato nella valle dell’Orkhon?",
       "options": [
-        "Johannes Gutenberg",
-        "James Cook",
-        "Toussaint Louverture",
-        "Gengis Khan"
+        "Erdene Zuu",
+        "Tōdai-ji",
+        "Borobudur",
+        "Wat Pho"
       ],
-      "correctIndex": 3,
-      "explanation": "La risposta associata è Gengis Khan.",
-      "source": "https://it.wikipedia.org/wiki/Gengis_Khan",
-      "inspiration": "https://it.wikipedia.org/wiki/Gengis_Khan"
+      "correctIndex": 0,
+      "explanation": "L’UNESCO identifica Erdene Zuu come il più antico monastero buddhista conservato nella valle.",
+      "source": "https://whc.unesco.org/en/list/1081/",
+      "inspiration": "https://whc.unesco.org/en/list/1081/"
     },
     {
       "deck": "difficile",
@@ -16933,17 +16933,17 @@
       "deck": "difficile",
       "category": "storia",
       "id": "storia-associazione-28",
-      "q": "Quale risposta è associata a questo fatto: la capitale dell’impero bizantino fino al 1453?",
+      "q": "Nella valle mongola dell’Orkhon, quale città fu capitale degli Uiguri tra VIII e IX secolo?",
       "options": [
-        "Sarajevo",
-        "Filadelfia",
-        "Roma",
-        "Costantinopoli"
+        "Khar Balgas",
+        "Samarkanda",
+        "Merv",
+        "Bukhara"
       ],
-      "correctIndex": 3,
-      "explanation": "La risposta associata è Costantinopoli.",
-      "source": "https://it.wikipedia.org/wiki/Costantinopoli",
-      "inspiration": "https://it.wikipedia.org/wiki/Costantinopoli"
+      "correctIndex": 0,
+      "explanation": "Khar Balgas precedette la capitale mongola di Karakorum nella storia della valle.",
+      "source": "https://whc.unesco.org/en/list/1081/",
+      "inspiration": "https://whc.unesco.org/en/list/1081/"
     },
     {
       "deck": "difficile",
@@ -17701,33 +17701,33 @@
       "deck": "difficile",
       "category": "sport-giochi",
       "id": "sport-disciplina-36",
-      "q": "In quale sport o disciplina rientra «La sprint con carabina»?",
+      "q": "Nello sprint di biathlon, quante soste al poligono compie ogni atleta?",
       "options": [
-        "Biathlon",
-        "Scherma",
-        "Karate",
-        "Short track"
+        "Due",
+        "Una",
+        "Tre",
+        "Quattro"
       ],
       "correctIndex": 0,
-      "explanation": "«La sprint con carabina» rientra in Biathlon.",
-      "source": "https://it.wikipedia.org/wiki/Biathlon",
-      "inspiration": "https://it.wikipedia.org/wiki/Biathlon"
+      "explanation": "Nello sprint ogni atleta si ferma due volte al poligono.",
+      "source": "https://www.olympics.com/ioc/international-biathlon-union",
+      "inspiration": "https://www.olympics.com/ioc/international-biathlon-union"
     },
     {
       "deck": "difficile",
       "category": "sport-giochi",
       "id": "sport-disciplina-37",
-      "q": "In quale sport o disciplina rientra «La staffetta mista con carabina»?",
+      "q": "Nella gara individuale di biathlon, quale penalità si aggiunge al tempo per ogni bersaglio mancato?",
       "options": [
-        "Sci freestyle",
-        "Biathlon",
-        "Lotta",
-        "Nuoto artistico"
+        "Un minuto",
+        "Dieci secondi",
+        "Due minuti",
+        "Cinque minuti"
       ],
-      "correctIndex": 1,
-      "explanation": "«La staffetta mista con carabina» rientra in Biathlon.",
-      "source": "https://it.wikipedia.org/wiki/Biathlon",
-      "inspiration": "https://it.wikipedia.org/wiki/Biathlon"
+      "correctIndex": 0,
+      "explanation": "Nella gara individuale ogni errore al tiro aggiunge un minuto al tempo totale.",
+      "source": "https://www.olympics.com/ioc/international-biathlon-union",
+      "inspiration": "https://www.olympics.com/ioc/international-biathlon-union"
     },
     {
       "deck": "difficile",
