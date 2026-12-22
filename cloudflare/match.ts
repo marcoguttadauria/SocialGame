@@ -20,7 +20,7 @@ type Action =
   | { type: 'test_start'; game: string }
   | { type: 'test_advance' | 'test_end' }
 
-type Event = { action: Action; time: number; draws: (string | number)[]; version?: 1 | 2 }
+type Event = { action: Action; time: number; draws: (string | number)[]; version?: 1 | 2 | 3 }
 
 export class Match extends DurableObject<Env> {
   private eventDraws: Event['draws'] = []
@@ -54,8 +54,9 @@ export class Match extends DurableObject<Env> {
         this.readDraw = 0
         // Earlier event logs only ended Infame's night at the deadline.
         // Preserve deadlines when replaying matches started before phase countdowns.
-        this.room.cfg.match.timers.transitionSec = version === 2 ? defaults.match.timers.transitionSec : 0
-        this.apply(action, time, version === undefined)
+        this.room.cfg.match.timers.transitionSec = (version ?? 0) >= 2 ? defaults.match.timers.transitionSec : 0
+        // Old matches have no recorded draws for the surprise schedule.
+        this.apply(action, time, version === undefined, version === 3)
       }
     } finally {
       this.room.cfg.match.timers.transitionSec = defaults.match.timers.transitionSec
@@ -70,12 +71,12 @@ export class Match extends DurableObject<Env> {
     return draw
   }
 
-  private apply(action: Action, now: number, keepNightTimer = false) {
+  private apply(action: Action, now: number, keepNightTimer = false, withSurprises = true) {
     switch (action.type) {
       case 'tick':
         return this.room.tick(now)
       case 'start':
-        return this.room.start(now)
+        return this.room.start(now, withSurprises)
       case 'test_start':
         return this.room.startTest(action.game, now)
       case 'test_advance':
@@ -102,7 +103,7 @@ export class Match extends DurableObject<Env> {
       case 'reset':
         return this.room.resetConfig(structuredClone(defaults))
       case 'manage':
-        return this.room.manage(action.id, action.command, now)
+        return this.room.manage(action.id, action.command, now, withSurprises)
       case 'join':
         return this.room.join(action.name)
       case 'resume':
@@ -124,7 +125,7 @@ export class Match extends DurableObject<Env> {
     this.eventDraws = []
     const result = this.apply(action, time)
     if (result !== false) {
-      const event: Event = { action, time, draws: this.eventDraws, version: 2 }
+      const event: Event = { action, time, draws: this.eventDraws, version: 3 }
       this.ctx.storage.sql.exec('INSERT INTO events (payload) VALUES (?)', JSON.stringify(event))
     }
     return result

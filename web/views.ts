@@ -143,6 +143,9 @@ export function networkSetup() {
 export function rulesDialog(s: State) {
   const inLobby = s.phase === 'LOBBY'
   const heading = `<div class="row"><h2 id="dialog-title">${inLobby ? 'Regole generali' : 'Regole'}</h2><button data-action="close" aria-label="Chiudi">${icon('close')}</button></div>`
+  if (s.flash)
+    return `${heading}<h3>${esc(s.flash.title)}</h3><p>${esc(s.flash.instructions)}</p><p>${esc(s.flash.scoring)}</p>
+      <p>Un tentativo a testa. Nessuna penalità.</p>`
   if (inLobby)
     return `${heading}
     <h3>Entrare e iniziare</h3>
@@ -150,6 +153,7 @@ export function rulesDialog(s: State) {
     <h3>Giocare</h3>
     <p>Segui le istruzioni sullo schermo comune e gioca dal telefono. Nelle fasi a scelta puoi cambiare risposta fino alla conferma o allo scadere del timer, quando vale l’ultima scelta valida.</p>
     <h3>Punteggi</h3>
+    <p>Tra i round possono comparire sfide lampo a sorpresa. Valgono fino a 100 punti extra, senza penalità.</p>
     <p>I punti si sommano da un round all’altro. La classifica compare tra i round e il podio a fine partita. Durante ogni round puoi aprire «Regole» per consultare le istruzioni del minigioco.</p>
     <h3>Rientrare in partita</h3>
     <p>Se perdi la connessione, hai ${s.timers.reconnectGraceSec} secondi per rientrare dallo stesso browser. Il timer continua.</p>
@@ -698,6 +702,55 @@ function question(s: State, host: boolean) {
   )
 }
 
+function flashView(s: State, host: boolean) {
+  const flash = s.flash!
+  const { kind, stage, result, watch, options, signal } = flash
+  const hideClock = stage === 'play' && (kind === 'timer' || kind === 'signal')
+  const callout = (label: string) => `<strong class="flash-call">${esc(label)}</strong>`
+  const statement = (label: string) => `<p>${esc(label)}</p>`
+  function content() {
+    if (result) {
+      const scores = [...result.scores].sort((a, b) => b.bonus - a.bonus)
+      const rows = scores.map(({ id, label, bonus }) => {
+        const player = s.players.find((p) => p.id === id)!
+        return `<div class="flash-score ${id === s.me ? 'mine' : ''}">
+          ${avatar(player.avatar)}<span>${esc(player.name)}</span><b>${esc(label)}</b>
+          <strong>${signed(bonus)}</strong></div>`
+      })
+      return `<h2>${esc(result.solution)}</h2><div class="flash-scores">${rows.join('')}</div>`
+    }
+    if (stage === 'intro') return statement(flash.instructions) + `<small>${esc(flash.scoring)}</small>`
+    if (stage === 'watch') {
+      if (!watch) return callout('Occhi sullo schermo comune!')
+      return `<div class="flash-grid ${kind}">${watch.map((item) => `<span>${esc(item)}</span>`).join('')}</div>`
+    }
+    if (flash.submitted) return callout(kind === 'solo' ? 'Ti sei buttato!' : 'Fatto!')
+    if (!host && !flash.canAnswer) return statement('Attendi i risultati.')
+    if (kind === 'timer') {
+      return `<strong class="flash-call" data-stopwatch></strong>` +
+        (host ? statement('Ferma il tempo a 10 secondi') : '<button class="primary flash-tap" data-action="flash" data-value="tap">STOP</button>')
+    }
+    if (kind === 'signal') {
+      if (host) return callout(signal!)
+      return `<button class="primary flash-tap" data-action="flash" data-value="${esc(signal!)}">${esc(signal!)}</button>`
+    }
+    if (kind === 'solo') return host ? callout('Chi si butta?') :
+      '<button class="primary flash-tap" data-action="flash" data-value="tap">MI BUTTO</button>'
+    const prompt = kind === 'intruder' ? 'Qual è l’icona nuova?' :
+      kind === 'ducks' ? 'Quante paperelle hai visto?' : 'Ripeti la sequenza'
+    if (host) return callout(prompt)
+    const buttons = options!.map((option, i) =>
+      `<button class="secondary" data-action="flash" data-value="${kind === 'sequence' ? i : esc(option)}">${esc(option)}</button>`,
+    )
+    const sequence = kind === 'sequence' ? '<output data-sequence="">_ _ _</output>' : ''
+    return statement(prompt) + sequence + `<div class="flash-grid ${kind}">${buttons.join('')}</div>`
+  }
+  return `<section class="panel flash ${stage}">
+    <div class="row"><span class="tag">${icon('bolt')} Sfida lampo</span>${hideClock ? '' : timer}</div>
+    ${hideClock ? '' : timeTrack}
+    <h1>${esc(flash.title)}</h1>${content()}</section>`
+}
+
 function scoreboard(s: State, sharedScreen: boolean) {
   const final = s.phase === 'GAME_OVER'
   const sorted = [...s.players].sort((a, b) => b.points - a.points)
@@ -750,12 +803,14 @@ export function page(s: State, host: boolean) {
       <p>${esc(guide.instructions)}</p><p>${esc(guide.scoring)}</p>
       <div class="ready-progress"><progress value="${s.readyCount}" max="${Math.max(1, s.active)}" aria-label="Giocatori pronti"></progress><strong>${s.readyCount} / ${s.active} pronti</strong></div>
       ${host ? '<p>Il round inizia quando tutti premono “Sono pronto” sul telefono.</p>' : s.ready ? '<p>Sei pronto! Aspetta gli altri giocatori.</p>' : `<button class="primary" data-action="ready">${icon('check')} Sono pronto</button>`}</div></section>`
-  } else if (s.question) content = question(s, host)
+  } else if (s.flash) content = flashView(s, host)
+  else if (s.question) content = question(s, host)
   else content = scoreboard(s, host)
   const identity =
     me && s.phase !== 'LOBBY'
       ? `<div class="identity">${avatar(me.avatar)} ${esc(me.name)} <b>${me.points} pt</b></div>`
       : ''
+  if (s.flash) return identity + content
   if (!host && s.question && s.phase !== 'ROUND_INTRO')
     return content + identity + reactions(s)
   return identity + content + (host ? '' : reactions(s))

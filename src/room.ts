@@ -1,4 +1,5 @@
 import { bunnyHops } from './games/bunny_hops.ts'
+import { createFlash, flashPlan } from './flash.ts'
 import { finale } from './games/finale.ts'
 import { infame } from './games/infame.ts'
 import { preferiresti } from './games/preferiresti.ts'
@@ -27,7 +28,7 @@ const games: Record<GameId, Game> = {
   infame,
   finale,
 }
-type Phase = 'LOBBY' | 'ROUND_INTRO' | 'PHASE_PLAY' | 'PHASE_REVEAL' | 'ROUND_SCOREBOARD' | 'GAME_OVER'
+type Phase = 'LOBBY' | 'ROUND_INTRO' | 'PHASE_PLAY' | 'PHASE_REVEAL' | 'ROUND_SCOREBOARD' | 'FLASH' | 'GAME_OVER'
 
 type Member = Player & { token: string; reactionAt: number }
 export type EndMatch = { type: 'end_match'; matchNumber: number }
@@ -50,6 +51,8 @@ export class Room {
   readyPlayers = new Set<string>()
   private hostId?: string
   private settings?: MatchSettings
+  private surprises?: ReturnType<typeof flashPlan>
+  private flash?: ReturnType<typeof createFlash>
   private drafts = new Map<string, { choice: string; apply: () => void }>()
 
   constructor(cfg: Config, randomness: GameRandomness = liveRandomness) {
@@ -90,7 +93,7 @@ export class Room {
     }
   }
 
-  manage(id: string, command: HostCommand, now: number) {
+  manage(id: string, command: HostCommand, now: number, withSurprises = true) {
     if (this.testGame || id !== this.hostId || !this.active.some((member) => member.id === id))
       throw new Error('Solo l’host può gestire la partita.')
     switch (command.type) {
@@ -98,7 +101,7 @@ export class Room {
       case 'unpause':
         return this.setPause(command, now)
       case 'start':
-        return this.start(now)
+        return this.start(now, withSurprises)
       case 'end_match':
         return this.endMatch(command.matchNumber)
       case 'replay':
@@ -200,10 +203,11 @@ export class Room {
     this.deadline = seconds ? now + this.phaseDurationMs : 0
   }
 
-  start(now: number) {
+  start(now: number, withSurprises = true) {
     if (this.phase !== 'LOBBY') throw new Error('Partita già in corso.')
     if (this.active.length < this.cfg.match.minPlayers) throw new Error('Giocatori insufficienti.')
     this.matchNumber++
+    if (withSurprises) this.surprises = flashPlan(this.roundOrder.length, this.deck.randomness)
     this.intro(now)
   }
 
@@ -274,6 +278,23 @@ export class Room {
     else this.enter('PHASE_REVEAL', now, this.revealSec)
   }
 
+  private nextRound(now: number) {
+    if (this.testGame || this.roundIndex + 1 >= this.roundOrder.length ||
+        this.active.length < this.cfg.match.minPlayers) {
+      this.enter('GAME_OVER', now)
+      return
+    }
+    const surprise = this.surprises?.get(this.roundIndex)
+    if (surprise) {
+      this.surprises!.delete(this.roundIndex)
+      this.flash = createFlash(surprise, this.active, this.deck.randomness)
+      this.enter('FLASH', now, this.flash.seconds)
+      return
+    }
+    this.roundIndex++
+    this.intro(now)
+  }
+
   tick(now: number) {
     let changed = false
     for (const m of this.members) {
@@ -299,13 +320,14 @@ export class Room {
         this.reveal(now)
         break
       case 'ROUND_SCOREBOARD':
-        if (
-          !this.testGame && this.roundIndex + 1 < this.roundOrder.length &&
-          this.active.length >= this.cfg.match.minPlayers
-        ) {
-          this.roundIndex++
-          this.intro(now)
-        } else this.enter('GAME_OVER', now)
+        this.nextRound(now)
+        break
+      case 'FLASH':
+        if (this.flash!.next()) this.enter('FLASH', now, this.flash!.seconds)
+        else {
+          this.flash = undefined
+          this.nextRound(now)
+        }
         break
     }
     return true
@@ -321,13 +343,20 @@ export class Room {
   ) {
     if (
       this.pausedAt !== null ||
-      this.phase !== 'PHASE_PLAY' ||
+      (this.phase !== 'PHASE_PLAY' && this.phase !== 'FLASH') ||
       now < this.deadline - this.phaseDurationMs ||
       now >= this.deadline ||
-      this.round!.view().id !== questionId ||
+      (this.flash?.id ?? this.round!.view().id) !== questionId ||
       !this.active.some((m) => m.id === id)
     )
       throw new Error('Votazione chiusa.')
+    if (this.flash) {
+      if (draft || typeof choice !== 'string') throw new Error('Tentativo non valido.')
+      const elapsed = now - (this.deadline - this.phaseDurationMs)
+      if (!this.flash.answer(id, choice, elapsed)) return 'player'
+      this.enter('FLASH', now, this.flash.seconds)
+      return
+    }
     if (draft || choice === null) {
       const question = this.round!.view(id)
       if (!question.canRevise || !question.canAnswer) throw new Error('Scelta non valida.')
@@ -363,6 +392,7 @@ export class Room {
       !m ||
       this.pausedAt !== null ||
       !crowd.enabled ||
+      this.phase === 'FLASH' ||
       !crowd.buttons.includes(button) ||
       now < m.reactionAt ||
       (this.phase === 'PHASE_PLAY' && this.round!.view(id).canAnswer)
@@ -384,6 +414,8 @@ export class Room {
   }
 
   private returnToLobby() {
+    this.surprises = undefined
+    this.flash = undefined
     this.readyPlayers.clear()
     this.deck.clearPhotos()
     this.photoCount = 0
@@ -414,6 +446,7 @@ export class Room {
     if (question && id) question.draft = this.drafts.get(id)?.choice
     return {
       phase: this.phase,
+      flash: this.flash?.view(id),
       pausedAt: this.pausedAt,
       gameTimers: gameTimers(this.roundConfig, this.gameId),
       matchNumber: this.matchNumber,

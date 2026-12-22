@@ -231,6 +231,11 @@ function clock() {
   roundClock(now)
   if (state.deadline) {
     const ms = Math.min(state.phaseDurationMs || Infinity, Math.max(0, state.deadline - now))
+    if (state.flash?.kind === 'timer' && state.flash.stage === 'play') {
+      const stopwatch = main.querySelector('[data-stopwatch]')
+      const elapsed = state.phaseDurationMs - ms
+      if (stopwatch) stopwatch.textContent = elapsed < 2000 ? (elapsed / 1000).toFixed(1).replace('.', ',') + ' s' : '?,? s'
+    }
     const remaining = String(Math.ceil(ms / 1000))
     for (const timer of main.querySelectorAll('#seconds, [data-drawing-seconds]')) {
       if (timer.textContent !== remaining) timer.textContent = remaining
@@ -253,6 +258,7 @@ function announce() {
   if (state.phase === 'LOBBY') message = `Lobby. ${state.active} giocatori connessi.`
   else if (state.phase === 'ROUND_INTRO')
     message = `${state.title}. ${state.readyCount} di ${state.active} pronti.`
+  else if (state.flash) message = phaseName(state) + '. ' + (state.flash.result?.solution ?? state.flash.instructions)
   else if (q) {
     const title = main.querySelector('h1')?.textContent ?? state.title
     message = q.result
@@ -337,7 +343,8 @@ function connect() {
     }
     if (msg.type === 'reaction') effect(msg.button)
     if (msg.type !== 'state' || joining) return
-    const resetScroll = state?.phase !== msg.phase || state?.question?.id !== msg.question?.id
+    const resetScroll = state?.phase !== msg.phase || state?.question?.id !== msg.question?.id ||
+      state?.flash?.stage !== msg.flash?.stage
     const previousPhase = state?.phase
     const openDetails =
       !resetScroll && main.querySelector('details[open].game-rules, details[open].round-plan')
@@ -356,6 +363,9 @@ function connect() {
       !resetScroll &&
       state?.question?.canAnswer &&
       msg.question?.canAnswer
+    const keepSequence = !resetScroll && msg.flash?.kind === 'sequence' && msg.flash.canAnswer &&
+      state?.flash?.id === msg.flash.id && main.querySelector('[data-sequence]') &&
+      main.querySelector('[data-action=flash]:enabled')
     const previousQuestion = state && questionForPlayer(state)
     const nextQuestion = questionForPlayer(msg)
     const keepDraftChoices =
@@ -403,7 +413,7 @@ function connect() {
       else if (!keepDrawing) renderTest()
     } else if (keepLiveDrawing) {
       refreshLiveDrawing()
-    } else if (!keepForm && !keepChoices) {
+    } else if (!keepForm && !keepChoices && !keepSequence) {
       main.innerHTML = page(state, host)
       if (savedSettingsTimer) main.querySelector('.match-lobby')?.classList.add('saved')
       mountGameView()
@@ -437,7 +447,7 @@ function connect() {
     if (dialog.open) {
       if (dialog.classList.contains('rules-dialog')) {
         const rulesEnded = previousPhase === 'LOBBY' ? state.phase !== 'LOBBY' : !inRound() || newRound
-        if (rulesEnded) dialog.close()
+        if (rulesEnded || (state.flash && previousPhase !== 'FLASH')) dialog.close()
         else updateRulesStatus()
       } else if (dialog.classList.contains('end-match')) {
         if (
@@ -657,6 +667,27 @@ function selectAnswer(choice: string) {
     draft: true,
   })
 }
+function flashTap(button: HTMLButtonElement) {
+  const flash = state.flash
+  if (!flash?.canAnswer || socket.readyState !== WebSocket.OPEN) return
+  let choice = button.dataset.value!
+  if (flash.kind === 'sequence') {
+    const output = main.querySelector<HTMLOutputElement>('[data-sequence]')!
+    choice = output.dataset.sequence! + choice
+    output.dataset.sequence = choice
+    output.value = [...choice.padEnd(3, '_')].map((n) => flash.options![Number(n)] ?? '_').join(' ')
+    if (choice.length < 3) return
+  }
+  for (const control of main.querySelectorAll<HTMLButtonElement>('[data-action=flash]')) control.disabled = true
+  send('answer', { choice, question: flash.id })
+}
+
+// For timed taps use first contact, including when a decoy changes before release.
+main.addEventListener('pointerdown', (event) => {
+  const button = (event.target as Element).closest<HTMLButtonElement>('button.flash-tap')
+  if (button && !button.disabled && event.button === 0) flashTap(button)
+})
+
 document.addEventListener('click', async (event) => {
   const button = (event.target as Element).closest('button')
   if (host && !muted && button?.dataset.action !== 'sound') {
@@ -666,6 +697,9 @@ document.addEventListener('click', async (event) => {
   if (!button || button.disabled) return
   const { action, value } = button.dataset
   switch (action) {
+    case 'flash':
+      if (!button.classList.contains('flash-tap') || event.detail === 0) flashTap(button)
+      break
     case 'pause':
     case 'unpause':
       send(action, { matchNumber: state.matchNumber })

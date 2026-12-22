@@ -9,10 +9,12 @@ LOBBY
             └─ scadenza o completamento → PHASE_REVEAL (quando previsto)
                  └─ altra attività del round → PHASE_PLAY
                  └─ round concluso → ROUND_SCOREBOARD
-                      ├─ altri round e minimo di connessi → ROUND_INTRO
+                      ├─ altri round e minimo di connessi → FLASH (se sorteggiata) → ROUND_INTRO
                       └─ altrimenti → GAME_OVER
                            └─ ritorno in lobby → LOBBY
 ```
+
+Le [sfide lampo](./regole.md#sfide-lampo) usano le sottofasi di `FLASH` per istruzioni, eventuale osservazione, gioco e risultati. Prima di aprire il round successivo la stanza ricontrolla il minimo di connessi.
 
 L’introduzione non ha un timer: aspetta le conferme dei giocatori connessi. Alcune sottofasi saltano la rivelazione; le altre la mostrano per la durata configurata. La classifica usa la stessa durata. Quando il numero di connessi scende sotto il minimo, il round in corso termina e la partita passa al podio, senza iniziare un altro round. L’host può anche chiudere anticipatamente la partita e tornare in lobby.
 

@@ -104,6 +104,7 @@ export function gameGuide(s: Snapshot): Guide {
 }
 
 export function phaseName(s: Snapshot): string {
+  if (s.flash) return 'Sfida lampo · ' + s.flash.title
   const q = s.question
   if (s.phase === 'ROUND_INTRO') return 'Preparazione'
   if (s.phase === 'ROUND_SCOREBOARD') return 'Classifica del round'

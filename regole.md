@@ -8,6 +8,21 @@ Ogni round inizia quando tutti i giocatori connessi confermano di essere pronti.
 
 Nelle fasi a scelta, il bonus velocità considera prima gli invii confermati. Tra le risposte automatiche conta l’ordine in cui è stata ricevuta l’ultima modifica. Nei giochi che li prevedono, i valori iniziali sono: penalità AFK −100, risposta senza voti −50, voto a una risposta vincente (Cecchino) +40, bonus velocità +50 e bonus serie +100 al raggiungimento di tre quiz corretti consecutivi. Nei confronti creativi il premio vincente può essere moltiplicato per 1,5 in un triello, per 1,5 se riceve almeno il 75% dei voti validi e per 2 se nel gruppo è presente un altro giocatore in testa alla classifica. I moltiplicatori si applicano insieme quando previsti. I punteggi dei confronti creativi e di Preferiresti sono arrotondati alla decina più vicina. I dettagli e le eccezioni sono nelle sezioni seguenti.
 
+## Sfide lampo
+
+Dopo la classifica può partire una sfida a sorpresa. Le partite fino a tre round saltano le sfide. Quelle da quattro o cinque ne includono una. Da sei round in su ne compaiono due diverse, in pause non consecutive. Il sorteggio avviene a ogni partita.
+
+La sfida parte automaticamente dopo 5 secondi di istruzioni. Ogni giocatore ha un solo tentativo. I risultati appaiono insieme per 5 secondi e i bonus si sommano subito al totale. Errori e risposte mancanti valgono zero.
+
+| Sfida | Come si gioca | Bonus |
+| --- | --- | --- |
+| Dieci netti | Premi STOP a 10 secondi. Il cronometro sparisce dopo 2 secondi. Il tempo si ferma quando il server riceve il tocco. | 100 punti entro ±0,25 s, 60 entro ±0,60 s, 30 entro ±1 s |
+| Intruso lampo | Guarda sei icone sullo schermo comune per 3 secondi. Tra le sei sul telefono, tocca quella nuova. | 100 punti per l’icona giusta |
+| Tre indizi, quattro tasti | Memorizza tre icone in 3 secondi e ripetile in ordine sul telefono. La stessa icona può apparire più volte. | 100 punti per la sequenza esatta |
+| Falso via | Tocca solo quando compare «VIA!». Ogni segnale dura un secondo. | 100 punti per un tocco sul segnale giusto |
+| Quanti erano? | Conta le paperelle in 2 secondi, poi scegli il numero sul telefono. | 100 punti per il numero esatto, 60 per un errore di una, 30 per un errore di due |
+| Uno solo | Hai 8 secondi per decidere se premere «Mi butto» in segreto. | 100 punti a chi preme se tutti gli altri si astengono |
+
 ## Sputtanamento
 
 La partita predefinita comprende un round di sei domande, con tre quiz alternati a tre sondaggi. Ci sono 20 secondi per scegliere. La domanda si chiude prima se tutti confermano.
