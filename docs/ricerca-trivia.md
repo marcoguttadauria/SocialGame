@@ -10,6 +10,12 @@ Per il mazzo divertente la battuta parte dalla premessa verificata. In «Barbie�
 
 ## Stato della raccolta
 
-Le carte sono raccolte in `docs/trivia-domande-bozza.json`. Si tratta di materiale di lavoro, da rivedere e completare prima di usarlo in partita. Ogni voce riporta quattro opzioni, l’indice della soluzione, una spiegazione, una fonte sul fatto e un quiz usato come spunto tematico. Alcuni collegamenti rimandano a raccolte generali e richiedono un controllo puntuale. La difficoltà è una valutazione editoriale iniziale.
+La raccolta in [trivia-domande-bozza.json](./trivia-domande-bozza.json) contiene 1.200 carte, 50 per ogni combinazione di mazzo e categoria. Ogni carta riporta quattro opzioni, l’indice della soluzione, una spiegazione e i riferimenti. La revisione editoriale comprende il confronto di domanda, risposta e spiegazione con il passaggio pertinente della fonte. Le schede che rimandano a raccolte generali richiedono ancora un controllo puntuale.
+
+Il confronto fra le carte include anche le domande formulate al contrario. La carta sulla traversata delle Alpi ripeteva lo stesso fatto su Annibale ed è stata sostituita con una domanda su Archimede a Siracusa. Le due carte lituane trattano ora fatti distinti, la confluenza dei fiumi a Kaunas e il porto sulla laguna dei Curi. [Polibio, *Storie*, libro VIII](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Polybius/8%2A.html) · [Kaunas IN, castello di Kaunas](https://kaunasin.lt/en/locations/kaunas-castle/) · [Autorità portuale di Klaipėda](https://portofklaipeda.lt/en/port/worth-a-visit/)
+
+Il [registro di revisione](./trivia-revisione.tsv) conserva lo stato di ogni carta. Per riprendere il lavoro, esegui `node scripts/trivia-revisione.mjs --aperte`. L’elenco include le schede parziali, quelle ancora da verificare e quelle modificate dopo il controllo.
+
+Dopo aver controllato ogni carta, registra subito l’esito con `node scripts/trivia-revisione.mjs --registra ID verificata "Pagina, sezione o altro riscontro"`. Usa `parziale` se manca una conferma e annota che cosa resta aperto. Se sostituisci un doppione, registra il riscontro della nuova domanda dopo averla salvata nella raccolta.
 
 Per geografia sono stati consultati quiz di JetPunk, FunTrivia e Mapcade, confrontando i fatti con fonti tra cui UNESCO, autorità locali e carte geografiche. Il mazzo divertente include luoghi e curiosità connesse a geografia, animali e attrazioni. [JetPunk, geografia](https://www.jetpunk.com/tags/geography) · [FunTrivia, nomi insoliti](https://www.funtrivia.com/trivia-quiz/Geography/Strange-and-Unusual-Place-Names-323033.html) · [Mapcade, Odd Places](https://mapcade.app/play/odd-places/) · [UNESCO, Patrimonio mondiale](https://whc.unesco.org/en/list)
