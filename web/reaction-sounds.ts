@@ -1,3 +1,5 @@
+import { createBackgroundMusic } from './background-music.ts'
+
 // Sintesi mono a frequenza fissa, indipendente dalla scheda audio del Mac.
 const rate = 24000
 const tau = 2 * Math.PI
@@ -98,8 +100,9 @@ export function createReactionAudio() {
   limiter.connect(context.destination)
 
   return {
+    music: createBackgroundMusic(context),
     resume() {
-      if (context.state !== 'running') void context.resume()
+      if (context.state !== 'running') void context.resume().catch(() => {})
     },
     stop() {
       for (const source of playing) source.stop()

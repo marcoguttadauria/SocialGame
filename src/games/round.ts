@@ -24,15 +24,18 @@ export interface Outcome {
 }
 export const bunnyTeams = ['A', 'B'] as const
 export type BunnyTeam = typeof bunnyTeams[number]
+export type BunnyCardResult = 'correct' | 'pass' | 'wrong'
 
 export interface QuestionView {
   id: string
   kind:
     | 'arcade'
     | 'bunny'
+    | 'debate'
     | 'final_bet'
     | 'final_quiz'
     | 'infame'
+    | 'impostore'
     | 'prefer_vote'
     | 'prefer_speech'
     | 'quiz'
@@ -68,7 +71,12 @@ export interface QuestionView {
   image?: string
   drawing?: string
   drawings?: Record<string, string>
+  actorId?: string
   guessArtist?: boolean
+  guessers?: { id: string; guessed: boolean }[]
+  guessAttempts?: { playerId: string; correct: boolean; text?: string }[]
+  guessFailed?: boolean
+  chainInitial?: boolean
   chainSteps?: ChainEntry[]
   captions?: Record<string, string>
   finalRole?: 'finalist' | 'spectator'
@@ -76,6 +84,28 @@ export interface QuestionView {
   secretRole?: string
   roleInfo?: string
   roleRule?: string
+  impostore?: {
+    stage: 'clue' | 'discussion' | 'vote' | 'extra_clue' | 'runoff' | 'guess'
+    count: number
+    clueRound?: { index: number; count: number }
+    finalists?: string[]
+    word?: string
+    revealedRoles?: string[]
+    guess?: string
+  }
+  debate?: {
+    stage: 'assign' | 'prepare' | 'speech' | 'verdict'
+    criterion: string
+    rule: string
+    judge: string
+    teams: { id: 'A' | 'B'; members: string[]; cards: number; helps: number }[]
+    attacking?: 'A' | 'B'
+    speaking?: 'A' | 'B'
+    exchange: number
+    helpTeam?: 'A' | 'B'
+    hints?: { attack: string; defense: string }
+    finished: boolean
+  }
   bunny?: {
     category: string
     stage: 'prepare' | 'play' | 'result'
@@ -86,6 +116,7 @@ export interface QuestionView {
     instruction: string
     restriction: string
     card?: string
+    cards?: { label: string; status: BunnyCardResult }[]
     song: boolean
     canUndo: boolean
   }
@@ -111,11 +142,12 @@ export type ChainEntry = {
 export type CommitChoice = (apply: () => void) => void
 
 export interface Round {
-  duration: number
+  duration: number | undefined
   skipReveal?: boolean
+  completeOnExpiry?: boolean
   arcade?: ArcadeRound
   next(): boolean
-  answer(id: string, choice: string, commit?: CommitChoice): void | 'screen'
+  answer(id: string, choice: string, commit?: CommitChoice, elapsedMs?: number): void | 'screen'
   complete(keepNightTimer?: boolean): boolean
   reveal(): void
   view(id?: string): QuestionView
@@ -123,5 +155,5 @@ export interface Round {
 
 export interface Game {
   title: string
-  create(cfg: Config, players: Player[], deck: Deck): Round
+  create(cfg: Config, players: Player[], deck: Deck, legacyRules?: boolean): Round
 }

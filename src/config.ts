@@ -2,12 +2,14 @@ import { randomInt, randomUUID } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import defaults from '../config.default.json' with { type: 'json' }
 import deck from '../deck.json' with { type: 'json' }
+import debateCards from '../obiezione.json' with { type: 'json' }
+import impostoreCards from '../impostore.json' with { type: 'json' }
 import bunnyCards from '../bunny-decks.json' with { type: 'json' }
-import { isGameId } from './match-settings.ts'
+import { isGameId, parseDebateSettings, parseImpostorePack, type DebateLineup } from './match-settings.ts'
 import { parseTriviaSelection } from './trivia-cards.ts'
 import { definition as panicoTotale } from './arcade/panico_totale/index.ts'
 
-export type Config = typeof defaults
+export type Config = typeof defaults & { games: { obiezione: { lineup?: DebateLineup } } }
 export const reactions = ['booo', 'scoreggia', 'applauso_sarcastico', 'clown']
 
 export function validate(cfg: Config) {
@@ -18,6 +20,8 @@ export function validate(cfg: Config) {
   const guessing = games.indovina_parola
   const chain = games.catena_disegni
   const meme = games.fabbrica_meme
+  const debate = games.obiezione
+  const impostore = games.impostore
   const pref = games.preferiresti
   const infame = games.infame
   const finale = games.finale
@@ -43,6 +47,14 @@ export function validate(cfg: Config) {
     games.trivia.answerTimeSec <= 0 ||
     !Number.isSafeInteger(games.trivia.correctPoints) ||
     games.trivia.correctPoints < 0 ||
+    !debate ||
+    ![debate.assignTimeSec, debate.prepareTimeSec, debate.teamTimeSec, debate.verdictTimeSec]
+      .every((n) => Number.isFinite(n) && n > 0) ||
+    ![debate.cardPoints, debate.judgePoints].every((n) => Number.isSafeInteger(n) && n >= 0) ||
+    !impostore ||
+    ![impostore.clueTimeSec, impostore.discussionTimeSec, impostore.voteTimeSec, impostore.guessTimeSec]
+      .every((n) => Number.isFinite(n) && n > 0) ||
+    ![impostore.impostorPoints, impostore.detectivePoints].every((n) => Number.isSafeInteger(n) && n >= 0) ||
     !games.bunny_hops ||
     ![games.bunny_hops.turnTimeSec, games.bunny_hops.prepareTimeSec].every((n) => Number.isFinite(n) && n > 0) ||
     ![games.bunny_hops.winPoints, games.bunny_hops.losePoints, games.bunny_hops.tiePoints].every((n) => Number.isFinite(n) && n >= 0) ||
@@ -190,6 +202,8 @@ export function validate(cfg: Config) {
   ) {
     throw new Error('Configurazione non valida. Controlla config.json o ripristina i valori iniziali.')
   }
+  parseDebateSettings(debate)
+  parseImpostorePack(impostore.pack)
   parseTriviaSelection(games.trivia)
   panicoTotale.validateSettings(games.panico_totale)
   return cfg
@@ -206,6 +220,8 @@ export function loadConfig(file = 'config.json', reset = false): Config {
       ...defaults.games,
       ...saved.games,
       trivia: { ...defaults.games.trivia, ...saved.games?.trivia },
+      obiezione: { ...defaults.games.obiezione, ...saved.games?.obiezione },
+      impostore: { ...defaults.games.impostore, ...saved.games?.impostore },
     },
   }
   if (
@@ -263,6 +279,13 @@ export function loadConfig(file = 'config.json', reset = false): Config {
 }
 
 const nonempty = (s: string) => typeof s === 'string' && s.trim().length > 0
+if (![debateCards.bar, debateCards.uncensored].every((cards) =>
+  cards.length && cards.every((c) => [c.claim, c.attack, c.defense].every(nonempty))))
+  throw new Error('Controlla le carte in obiezione.json')
+if (!Object.values(impostoreCards).every((cards) =>
+  cards.length && cards.every((c) => nonempty(c.category) && nonempty(c.word) &&
+    c.word.length <= 120 && Array.isArray(c.aliases) && c.aliases.every((alias) => nonempty(alias) && alias.length <= 120))))
+  throw new Error('Controlla le carte in impostore.json')
 if (
   !Object.values(bunnyCards).every((cards) => cards.length >= 2 && cards.every(nonempty)) ||
   new Set(deck.indovina_parola).size < 3 ||
@@ -313,9 +336,24 @@ export const liveRandomness: GameRandomness = {
   fraction: Math.random,
 }
 
+function packPile<T>(contents: { bar: T[]; uncensored: T[] }, randomness: GameRandomness) {
+  const remaining = { bar: [...contents.bar], uncensored: [...contents.uncensored] }
+  return (pack: string) => {
+    const piles: (keyof typeof contents)[] =
+      pack === 'mixed' ? ['bar', 'uncensored'] : [pack === 'uncensored' ? 'uncensored' : 'bar']
+    if (piles.every((p) => !remaining[p].length))
+      for (const p of piles) remaining[p] = [...contents[p]]
+    const available = piles.filter((p) => remaining[p].length)
+    const cards = remaining[available[randomness.integer(available.length)]]
+    return cards.splice(randomness.integer(cards.length), 1)[0]
+  }
+}
+
 export function createDeck(randomness = liveRandomness) {
   const photos: string[] = []
   let images: string[] = []
+  const drawingWord = pile([...deck.indovina_parola, ...deck.indovina_parola_azioni], () => randomness.fraction())
+  const legacyDrawingWord = pile(deck.indovina_parola, () => randomness.fraction())
   return {
     randomness,
     bunnyCards,
@@ -331,12 +369,14 @@ export function createDeck(randomness = liveRandomness) {
       if (!images.length) images = [...deck.fabbrica_meme_images, ...photos]
       return images.splice(Math.floor(randomness.fraction() * images.length), 1)[0]
     },
+    debate: packPile(debateCards, randomness),
+    impostore: packPile(impostoreCards, randomness),
     dilemma: pile(deck.preferiresti, () => randomness.fraction()),
     memeCaption: pile(deck.fabbrica_meme_captions, () => randomness.fraction()),
     quiz: pile(deck.sputtanamento_quiz, () => randomness.fraction()),
     poll: pile(deck.sputtanamento_poll, () => randomness.fraction()),
     drawing: pile(deck.galleria_orrori, () => randomness.fraction()),
-    drawingWord: pile(deck.indovina_parola, () => randomness.fraction()),
+    drawingWord: (legacy = false) => (legacy ? legacyDrawingWord : drawingWord)(),
     prompt: pile(deck.botta_risposta, () => randomness.fraction()),
     panic: pile(deck.botta_risposta_panic, () => randomness.fraction()),
   }

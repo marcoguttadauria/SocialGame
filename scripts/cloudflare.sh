@@ -13,7 +13,7 @@ build() {
   npm run build
   mkdir -p dist/cloudflare-assets
   rm -f dist/cloudflare-assets/*.woff2
-  cp dist/app.js dist/app.css dist/*.woff2 web/index.html web/mascot.svg web/meme-*.svg dist/cloudflare-assets/
+  cp dist/app.js dist/app.css dist/*.woff2 web/index.html web/game.webmanifest web/mascot.svg web/meme-*.svg dist/cloudflare-assets/
   ./node_modules/.bin/tsc -p cloudflare/tsconfig.json
   "$cf" build
 }

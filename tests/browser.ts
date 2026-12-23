@@ -1,4 +1,4 @@
-import { chromium } from 'playwright'
+import { chromium, type Page } from 'playwright'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -38,6 +38,12 @@ const server = await serve(0, file, {
   },
 })
 const browser = await chromium.launch()
+async function checkFullscreen(page: Page) {
+  await page.getByRole('button', { name: 'Schermo intero', exact: true }).click()
+  await page.waitForFunction(() => document.fullscreenElement === document.documentElement)
+  await page.getByRole('button', { name: 'Esci da schermo intero' }).click()
+  await page.waitForFunction(() => !document.fullscreenElement)
+}
 try {
   const errors: string[] = []
   const host = await browser.newPage({ viewport: { width: 1366, height: 768 } })
@@ -48,6 +54,7 @@ try {
   host.setDefaultTimeout(5000)
   await host.goto(server.hostUrl)
   await host.waitForSelector('.lobby')
+  await checkFullscreen(host)
   await host.evaluate(() => document.fonts.ready)
   console.log('Schermate:', folder)
   await host.screenshot({ path: join(folder, 'lobby.png') })
@@ -107,6 +114,7 @@ try {
     return phone
   }
   const captain = await joinPhone('Gio')
+  await checkFullscreen(captain)
   assert.equal(await captain.locator('[data-action=start]').isDisabled(), true)
   await captain.click('[data-action=match-settings]')
   assert.equal(await captain.inputValue('#transition-sec'), '3')
@@ -131,7 +139,10 @@ try {
   assert.ok(await trivia.getByRole('checkbox', { name: 'Musica', exact: true }).isChecked())
   assert.ok(!(await trivia.getByRole('checkbox', { name: 'Facile', exact: true }).isChecked()))
   await captain.selectOption('#round-game-1', 'botta_risposta')
-  await captain.locator('.round-settings').nth(1).locator('summary').click()
+  const selectedRules = captain.locator('.round-settings').nth(1).locator('.round-game-rules')
+  await selectedRules.locator('summary').click()
+  await selectedRules.getByText(/Completa la frase sul telefono/).waitFor()
+  await captain.locator('.round-settings').nth(1).getByText('Tempi delle fasi').click()
   await captain.locator('input[name=time-1-writeTimeSec]').fill('43')
   const others = await Promise.all(['Ali', 'Luca', 'Bea'].map(joinPhone))
   const phones = [captain, ...others]
@@ -144,7 +155,7 @@ try {
   await captain.click('[data-action=match-settings]')
   assert.equal(await captain.inputValue('#transition-sec'), '2')
   await captain.selectOption('#round-count', '1')
-  await captain.locator('.round-settings summary').click()
+  await captain.locator('.round-settings').getByText('Tempi delle fasi').click()
   await captain.locator('input[name=time-0-answerTimeSec]').fill('14')
   await captain.click('#match-settings-form .primary')
   await host.getByText('14 s a domanda').waitFor()

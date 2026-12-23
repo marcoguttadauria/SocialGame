@@ -313,6 +313,51 @@ test('l’host configura i minigiochi e i tempi di ogni round prima di avviare l
   assert.equal(room.cfg.games.sputtanamento.answerTimeSec, 20)
 })
 
+test('Un round può ripetere il minigioco prima della classifica', () => {
+  const room = lobby()
+  room.cfg.games.sputtanamento.questionsCount = 1
+  const [host] = room.active
+  const configure = (turns: number) => room.manage(host.id, {
+    type: 'match_settings',
+    settings: {
+      rounds: [
+        { game: 'sputtanamento', turns, seconds: { answerTimeSec: 8 } },
+        { game: 'panico_totale', turns: 2, seconds: {} },
+      ],
+      revealSec: 2,
+    },
+  }, 0)
+  for (const invalid of [0, 1.5, 33]) assert.throws(() => configure(invalid), /turni per round/)
+  configure(2)
+  assert.equal(room.view(host.id).lobbySettings?.current.rounds[0].turns, 2)
+  room.manage(host.id, { type: 'start' }, 1000, false)
+  readyAll(room)
+  const first = room.view()
+  assert.equal(first.turnNumber, 1)
+  assert.equal(first.turnCount, 2)
+  room.tick(room.deadline)
+  room.tick(room.deadline)
+  const second = room.view()
+  assert.equal(second.phase, 'PHASE_PLAY')
+  assert.equal(second.roundNumber, 1)
+  assert.equal(second.turnNumber, 2)
+  assert.notEqual(second.question!.id, first.question!.id)
+  room.tick(room.deadline)
+  room.tick(room.deadline)
+  assert.equal(room.phase, 'ROUND_SCOREBOARD')
+  room.tick(room.deadline)
+  readyAll(room, 50000)
+  const arcade = room.view()
+  assert.equal(arcade.roundNumber, 2)
+  assert.equal(arcade.turnNumber, 1)
+  room.tick(room.deadline)
+  room.tick(room.deadline)
+  const repeatedArcade = room.view()
+  assert.equal(repeatedArcade.phase, 'PHASE_PLAY')
+  assert.equal(repeatedArcade.turnNumber, 2)
+  assert.notEqual(repeatedArcade.question!.id, arcade.question!.id)
+})
+
 test('l’host mantiene il ruolo al rientro e lo passa al primo giocatore connesso quando lascia o scade', () => {
   const room = lobby()
   const [first, second, third, fourth] = room.active

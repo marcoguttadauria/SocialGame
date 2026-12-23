@@ -70,6 +70,16 @@ const art: Partial<Record<GameId, GameArt>> = {
       <path d="M8 18h61l17 13-17 13H8Z"/><path fill="currentColor" d="M88 51H27L10 64l17 13h61Z"/>
       <path d="M26 36l6-11 6 11m-9-3h6M61 58v12h6q7-3 0-6 6-4 0-6Zm0 6h6" stroke-width="3"/>`,
   },
+  obiezione: {
+    color: '#ffac74',
+    motif: 'm8 13 6-7 14 12-6 7Zm10 9L8 34m14-2h12',
+    logo: `<g transform="rotate(36 50 36)">
+      <rect x="44" y="33" width="12" height="55" rx="5" fill="currentColor"/>
+      <rect x="24" y="15" width="52" height="29" rx="5"/>
+      <rect x="21" y="10" width="12" height="39" rx="4" fill="currentColor"/>
+      <rect x="67" y="10" width="12" height="39" rx="4" fill="currentColor"/></g>
+      <path d="M47 84v-5q0-5 5-5h28q5 0 5 5v5ZM79 28l7-6M84 40h6M10 41l8 3"/>`,
+  },
   bunny_hops: {
     color: '#ff9ae7',
     motif: 'M20 28Q2 12 13 7q6-1 7 21 3-23 11-18 7 6-11 18Z',
@@ -83,6 +93,14 @@ const art: Partial<Record<GameId, GameArt>> = {
     logo: `<path fill="#191920" d="M9 39 28 11l20 10 20-10 19 28-8 33-31 13-31-13Z"/>
       <path fill="currentColor" d="M8 32l40 12 40-12-7 29-21 8-12-9-12 9-21-8Z"/>
       <path d="m21 46 18 6q-15 11-18-6Zm54 0-18 6q15 11 18-6Z" stroke-width="3"/>`,
+  },
+  impostore: {
+    color: '#b5c3ff',
+    motif: 'M6 20q14-18 28 0-14 18-28 0Zm18 0a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+    logo: `<rect x="14" y="12" width="48" height="65" rx="8" fill="currentColor" transform="rotate(-16 38 44)"/>
+      <rect x="32" y="18" width="49" height="65" rx="8"/>
+      <path fill="currentColor" d="M37 50q19-22 39 0-20 22-39 0Z"/>
+      <circle cx="56.5" cy="50" r="6" fill="#191920"/>`,
   },
   finale: {
     color: '#ffdb54',

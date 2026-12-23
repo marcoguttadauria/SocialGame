@@ -37,7 +37,7 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
     res.setHeader('Referrer-Policy', 'no-referrer')
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
+      "default-src 'self'; img-src 'self' data:; media-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
     )
     const path = req.url?.split('?')[0] ?? ''
     if (path === '/host/status' && isHost) {
@@ -65,16 +65,15 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
       ? 'web/index.html'
       : /^\/(app\.(css|js)|[\w-]+\.woff2)$/.test(path)
         ? (test?.assetsDir ?? 'dist') + path
-        : /^\/meme-[1-4]\.svg$/.test(path)
+        : /^\/(?:meme-[1-4]\.svg|mascot\.svg|game\.webmanifest)$/.test(path)
           ? 'web' + path
-          : path === '/mascot.svg'
-            ? 'web/mascot.svg'
-            : ''
+          : ''
     const types: Record<string, string> = {
       html: 'text/html',
       css: 'text/css',
       js: 'text/javascript',
       svg: 'image/svg+xml',
+      webmanifest: 'application/manifest+json',
       woff2: 'font/woff2',
     }
     try {

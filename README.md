@@ -1,6 +1,6 @@
 # ZeroChiacchiere
 
-Party game locale per 4–16 persone. Il Mac mostra la partita e riproduce le reazioni. I telefoni sono i controller. Dopo l’installazione, la partita funziona anche senza accesso a Internet.
+Party game locale per 4–16 persone, anche in tre se giocate solo a **Obiezione!**. Il Mac mostra la partita e riproduce le reazioni. I telefoni sono i controller. Dopo l’installazione, la partita funziona anche senza accesso a Internet.
 
 ## Giocare online su Cloudflare
 
@@ -28,8 +28,12 @@ Sul Mac già configurato fai doppio clic su **ZeroChiacchiere.app** nella cartel
 
 1. Apri [lo schermo comune](http://127.0.0.1:3000/host) sul Mac. Se macOS chiede di accettare connessioni in ingresso, consentile per Node sulla rete locale. Un clic nella pagina abilita la riproduzione audio.
 2. Collega i telefoni alla rete locale del Mac oppure alla rete Wi-Fi che il Mac crea seguendo le istruzioni qui sotto. Inquadra il QR della partita o digita l’indirizzo mostrato sotto il codice. Ogni giocatore sceglie un nome diverso.
-3. Il primo giocatore che entra in lobby diventa l’host. Dal suo controller apre **Impostazioni partita**, sceglie quanti round giocare, il minigioco di ogni round e i tempi delle relative fasi. Può includere lo stesso minigioco più volte. Dopo aver salvato, preme **Inizia partita** quando ci sono almeno quattro giocatori connessi.
+3. Il primo giocatore che entra in lobby diventa l’host. Dal suo controller apre **Impostazioni partita**, sceglie quanti round giocare, il minigioco di ogni round e i tempi delle relative fasi. Può includere lo stesso minigioco più volte. Dopo aver salvato, preme **Inizia partita** quando ci sono almeno quattro giocatori connessi. Per giocare in tre scegli **Obiezione!** in tutti i round.
 4. Al podio l’host preme **Torna in lobby** per rigiocare con i partecipanti e le impostazioni della partita precedente. Per fermare il server avviato dall'app scegli **Esci da ZeroChiacchiere** nella barra dei menu.
+
+Il pulsante **Schermo intero** è nella barra in alto sul telefono e sullo schermo comune, anche in Edge su Mac. Su iPhone, se il browser non offre il tutto schermo nella scheda, usa **Condividi → Aggiungi alla schermata Home**, seleziona **Apri come app web** se disponibile e riapri il gioco dall’icona sulla Home.
+
+Il gioco prova a mantenere lo schermo acceso finché la pagina è visibile. Sulla rete locale via HTTP entra in funzione al primo tocco. Se il telefono va comunque in standby, il browser o il sistema può aver limitato la funzione. In quel caso si può prolungare il blocco automatico nelle impostazioni del telefono oppure usare la partita online via HTTPS.
 
 Durante un minigioco, **Regole** mostra le istruzioni, i tempi di ogni fase e il punteggio. Tocca una fase per approfondirla. La consultazione è personale e il tempo continua a scorrere.
 
@@ -67,16 +71,20 @@ La [guida alle regole](./regole.md) descrive svolgimento, tempi e punteggi inizi
 - [Catena di disegni](./regole.md#catena-di-disegni)
 - [Fabbrica del meme](./regole.md#fabbrica-del-meme)
 - [Preferiresti](./regole.md#preferiresti)
+- [Obiezione!](./regole.md#obiezione)
 - [Bunny Hops](./regole.md#bunny-hops)
 - [L’Infame tra Noi](./regole.md#linfame-tra-noi)
+- [L’Impostore](./regole.md#limpostore)
 - [La Ghigliottina](./regole.md#la-ghigliottina)
 
 ## Configurazione e contenuti
 
 - Al primo avvio il server crea `config.json` da [config.default.json](./config.default.json). Modifica la copia locale a server fermo. Nella lobby vuota, **Impostazioni → Ripristina impostazioni** sullo schermo comune sovrascrive la copia e ricarica i valori iniziali. Dal controller, **Usa i valori iniziali** ripropone le impostazioni della stanza per la prossima partita.
 - [deck.json](./deck.json) contiene 12 quiz, 12 sondaggi e i dilemmi di Preferiresti. Il server pesca senza ripetizioni fino a esaurimento di ciascun mazzo, anche fra rivincite. Ogni quiz ha quattro opzioni e un indice corretto da 0 a 3.
+- [obiezione.json](./obiezione.json) contiene 40 tesi **Da bar** e 40 **Senza filtri** (18+). Ogni carta contiene una tesi (`claim`) e due spunti privati (`attack` e `defense`). In **Impostazioni partita → Obiezione!** scegli il mazzo, gli interventi, gli aiuti, il traguardo e i tempi. Apri **Giudice e squadre** per assegnare i partecipanti o lascia **Auto**.
+- [impostore.json](./impostore.json) contiene 32 carte **Da bar** e 32 **Senza filtri** (18+). Ogni carta ha una categoria pubblica (`category`), una parola o frase segreta (`word`) e un elenco di risposte equivalenti (`aliases`). Aggiungi **L’Impostore** dai minigiochi in **Impostazioni partita** e scegli il mazzo, i turni e i tempi.
 - `match.timers.transitionSec` imposta il conto alla rovescia prima di ogni fase di gioco successiva alla prima. Il valore predefinito è 3 secondi. In **Impostazioni partita** l’host può modificare **Conto alla rovescia tra le fasi** per tutti i minigiochi o inserire 0 per disattivarlo. La modalità test salta il conto alla rovescia.
-- `match.roundOrder` definisce la sequenza predefinita. L’host può aggiungere Trivia, Indovina la parola, Catena di disegni e Panico totale dalle impostazioni in lobby. Panico totale dura fino a 54 secondi per round.
+- `match.roundOrder` definisce la sequenza predefinita. L’host può aggiungere Trivia, Indovina la parola, Catena di disegni, Obiezione! e Panico totale dalle impostazioni in lobby. Panico totale dura fino a 54 secondi per round.
 
 ## Sviluppo
 
@@ -96,6 +104,7 @@ Per una nuova copia servono Node.js 22.18 o successivo e npm. Installa le dipend
 | `npm run build`        | Controllo TypeScript e compilazione degli asset locali                                        |
 | `npm test`             | Regole, punteggi, sessioni, configurazione e casi limite                                      |
 | `npm run test:browser` | Partita completa, chiusura anticipata e nuova partita con quattro controller Chromium, su porta e configurazione temporanee |
+| `node tests/obiezione-browser.ts` | Dopo la build, verifica la configurazione, gli aiuti privati e il verdetto con tre controller e lo schermo comune |
 | `node tests/layout-browser.ts` | Dopo la build, verifica la lobby con 16 giocatori e i comandi su tutte le carte di Bunny Hops a 375×667 e 390×844 |
 
 Per il test nel browser installa Chromium una volta con `npx playwright install chromium`. Il test stampa la cartella temporanea delle schermate. Per il quarto gioco, esegui `node tests/meme-browser.ts` dopo la build.

@@ -32,7 +32,7 @@ let sent = 0
 const proxy = createServer((incoming, outgoing) => {
   if (
     incoming.method !== 'GET' ||
-    !/^\/(play|app\.(js|css)|mascot\.svg|[\w-]+\.woff2)?$/.test(incoming.url ?? '')
+    !/^\/(play|app\.(js|css)|mascot\.svg|game\.webmanifest|[\w-]+\.woff2)?$/.test(incoming.url ?? '')
   ) {
     outgoing.writeHead(404).end()
     return

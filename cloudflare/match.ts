@@ -23,7 +23,8 @@ type Action =
   | { type: 'arcade_input' | 'test_arcade_input'; id: string; input: ArcadeInput }
   | { type: 'test_advance' | 'test_end' }
 
-type Event = { action: Action; time: number; draws: (string | number)[]; version?: 1 | 2 | 3 }
+const eventVersion = 5
+type Event = { action: Action; time: number; draws: (string | number)[]; version?: 1 | 2 | 3 | 4 | typeof eventVersion }
 
 export class Match extends DurableObject<Env> {
   private eventDraws: Event['draws'] = []
@@ -61,7 +62,7 @@ export class Match extends DurableObject<Env> {
         // Preserve deadlines when replaying matches started before phase countdowns.
         this.room.cfg.match.timers.transitionSec = (version ?? 0) >= 2 ? defaults.match.timers.transitionSec : 0
         // Old matches have no recorded draws for the surprise schedule.
-        this.apply(action, time, version === undefined, version === 3)
+        this.apply(action, time, version ?? 0)
       }
     } finally {
       this.room.cfg.match.timers.transitionSec = defaults.match.timers.transitionSec
@@ -76,7 +77,27 @@ export class Match extends DurableObject<Env> {
     return draw
   }
 
-  private apply(action: Action, now: number, keepNightTimer = false, withSurprises = true) {
+  private apply(action: Action, now: number, version: number = eventVersion) {
+    const keepNightTimer = version === 0
+    const withSurprises = version >= 3
+    // Keep the rules used when a replayed match or test started, even after newer events arrive.
+    const startsMatch = action.type === 'start' || action.type === 'test_start' ||
+      (action.type === 'manage' && action.command.type === 'start')
+    if (!startsMatch) return this.applyAction(action, now, keepNightTimer, withSurprises)
+    const previous = this.room.useLegacyRoundRules
+    const previousImpostore = this.room.useLegacyImpostoreRules
+    this.room.useLegacyRoundRules = version < 4
+    this.room.useLegacyImpostoreRules = version < 5
+    try {
+      return this.applyAction(action, now, keepNightTimer, withSurprises)
+    } catch (error) {
+      this.room.useLegacyRoundRules = previous
+      this.room.useLegacyImpostoreRules = previousImpostore
+      throw error
+    }
+  }
+
+  private applyAction(action: Action, now: number, keepNightTimer: boolean, withSurprises: boolean) {
     switch (action.type) {
       case 'tick':
         return this.room.tick(now)
@@ -133,7 +154,7 @@ export class Match extends DurableObject<Env> {
     this.eventDraws = []
     const result = this.apply(action, time)
     if (result !== false) {
-      const event: Event = { action, time, draws: this.eventDraws, version: 3 }
+      const event: Event = { action, time, draws: this.eventDraws, version: eventVersion }
       this.ctx.storage.sql.exec('INSERT INTO events (payload) VALUES (?)', JSON.stringify(event))
     }
     return result

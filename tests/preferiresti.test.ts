@@ -34,6 +34,7 @@ test('maggioranza, dissidente e all-in con bonus velocità', () => {
 
 test('arringa: due interventi temporizzati e rivoto senza difensori', () => {
   const r = setup()
+  assert.equal(r.view().phaseDurationMs, 60000)
   vote(r, 0, 'a')
   vote(r, 1, 'a')
   vote(r, 2, 'b')
@@ -44,12 +45,15 @@ test('arringa: due interventi temporizzati e rivoto senza difensori', () => {
   )
   r.tick(r.deadline)
   assert.equal(r.view().question!.kind, 'prefer_speech')
+  assert.ok(r.members.slice(0, 2).some((p) => p.id === r.view().question!.actorId))
   assert.throws(() => vote(r, 0, 'a'))
   r.tick(r.deadline)
   r.tick(r.deadline)
   assert.equal(r.view().question!.kind, 'prefer_speech')
+  assert.ok(r.members.slice(2).some((p) => p.id === r.view().question!.actorId))
   r.tick(r.deadline)
   r.tick(r.deadline)
+  assert.equal(r.view().phaseDurationMs, 60000)
   const voters = r.members
     .map((p, i) => (r.view(p.id).question!.canAnswer ? i : -1))
     .filter((i) => i >= 0)
@@ -63,6 +67,7 @@ test('arringa: due interventi temporizzati e rivoto senza difensori', () => {
 
 test('cavia: scelta privata, indovini, scommessa e risposta assente', () => {
   const r = setup(4, true)
+  assert.equal(r.view().phaseDurationMs, 60000)
   const detail = r.view().question!.detail!
   const target = r.members.findIndex((p) => detail.includes(p.name))
   const others = [0, 1, 2, 3].filter((i) => i !== target)

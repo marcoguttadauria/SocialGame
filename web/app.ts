@@ -20,11 +20,13 @@ import {
   header,
   emoji,
   liveDrawing,
+  guessStatus,
   matchSettings,
   networkSetup,
   roundFields,
+  gameRulesContent,
   roundTimers,
-  roundTrivia,
+  roundOptions,
   triviaAvailability,
   draftOption,
   type State,
@@ -32,6 +34,7 @@ import {
 import { syncNetwork, showCodes } from './wifi.ts'
 import { createReactionAudio } from './reaction-sounds.ts'
 import { mountDrawingEditor, paintDrawing, paintDrawingPreviews } from './drawing.ts'
+import { appWindow, canEnterFullscreen, isFullscreen, keepScreenAwake, toggleFullscreen } from './screen.ts'
 
 registerArcadePresentation('panico_totale', panicoTotale)
 
@@ -62,10 +65,12 @@ const testGames: [string, string][] = [
   ['indovina_parola', 'Indovina la parola'],
   ['catena_disegni', 'Catena di disegni'],
   ['fabbrica_meme', 'Fabbrica del meme'],
+  ['obiezione', 'Obiezione!'],
   ['bunny_hops', 'Bunny Hops'],
   ['panico_totale', 'Panico totale'],
   ['preferiresti', 'Preferiresti'],
   ['infame', 'L’Infame tra Noi'],
+  ['impostore', 'L’Impostore'],
   ['finale', 'La Ghigliottina'],
 ]
 
@@ -275,6 +280,7 @@ function renderTest() {
 
 document.body.className = host ? 'host' : 'phone'
 document.title = host ? 'ZeroChiacchiere · Host' : 'ZeroChiacchiere · Gioca'
+const allowScreenSleep = keepScreenAwake()
 function notice(message: string) {
   const name = main.querySelector<HTMLInputElement>('#name')
   if (name && (message.startsWith('Nome') || message.startsWith('Usa da'))) {
@@ -344,7 +350,17 @@ function updateRulesStatus() {
 let previousHeader = ''
 function updateHeader() {
   const bar = document.querySelector('header')!
-  const html = header(host, muted || !audio, socket.readyState === WebSocket.OPEN, canEndMatch(), inRound(), state?.pausedAt != null, state?.phase === 'LOBBY', canEndMatch() || !!(state?.arcade && state?.testViews))
+  const html = header(
+    host,
+    muted || !audio,
+    socket.readyState === WebSocket.OPEN,
+    canEndMatch(),
+    inRound(),
+    state?.pausedAt != null,
+    state?.phase === 'LOBBY',
+    canEndMatch() || !!(state?.arcade && state?.testViews),
+    appWindow && !canEnterFullscreen() ? undefined : isFullscreen(),
+  )
   if (previousHeader === html) return
   const focused = bar.querySelector<HTMLElement>('button:focus')?.dataset.action
   bar.innerHTML = html
@@ -352,6 +368,8 @@ function updateHeader() {
   if (focused)
     bar.querySelector<HTMLElement>(`[data-action="${focused}"]`)?.focus({ preventScroll: true })
 }
+document.addEventListener('fullscreenchange', updateHeader)
+document.addEventListener('webkitfullscreenchange', updateHeader)
 function clock() {
   if (!state) return
   const now = state.pausedAt ?? Date.now() + offset
@@ -435,6 +453,7 @@ function connect() {
     if (joining) send('resume', { token })
   }
   socket.onclose = (e) => {
+    syncMusic()
     updateHeader()
     cancelArcade()
     arcadeSequences.clear()
@@ -443,6 +462,7 @@ function connect() {
     nextArcadePing = 0
     if (state) updateArcade()
     if (e.code === 4001 || e.code === 4002) {
+      allowScreenSleep()
       if (dialog.open) dialog.close()
       disposeArcade()
       document.querySelector('header .tools')?.remove()
@@ -509,7 +529,7 @@ function connect() {
     }
     // Un altro voto non deve sostituire i pulsanti sotto il dito del giocatore.
     const keepChoices =
-      msg.question?.kind !== 'bunny' &&
+      msg.question?.kind !== 'bunny' && msg.question?.kind !== 'debate' &&
       !host &&
       !resetScroll &&
       state?.question?.canAnswer &&
@@ -527,17 +547,23 @@ function connect() {
       nextQuestion.id === previousQuestion.id
     const keepLiveDrawing =
       host &&
+      !msg.testViews &&
       !resetScroll &&
       msg.question?.kind === 'guess_draw' &&
       !msg.question.result &&
-      msg.question.received === state.question?.received &&
-      msg.question.expected === state.question?.expected &&
       main.querySelector('[data-live-drawing]')
+    const guessStatusChanged = keepLiveDrawing && (
+      msg.question.guessAttempts?.length !== state.question?.guessAttempts?.length ||
+      msg.question.received !== state.question?.received ||
+      msg.question.expected !== state.question?.expected
+    )
     // A Mac server started before a rebuild can still serve the new static bundle.
     msg.gameId ??= testGames.find(([, title]) => title === msg.title)?.[0] ?? 'sputtanamento'
-    const newRound = state?.gameId !== msg.gameId || state?.roundNumber !== msg.roundNumber
+    const newRound = state?.gameId !== msg.gameId || state?.roundNumber !== msg.roundNumber ||
+      state?.turnNumber !== msg.turnNumber
     themeGame(main, msg.gameId)
     state = msg
+    syncMusic()
     updateHeader()
     offset = state.now - Date.now()
     const keepForm =
@@ -566,12 +592,19 @@ function connect() {
       else if (!keepDrawing) renderTest()
     } else if (keepLiveDrawing) {
       refreshLiveDrawing()
+      const status = main.querySelector('.guess-status')
+      if (guessStatusChanged && status) status.innerHTML = guessStatus(state)
     } else if (!keepForm && !keepChoices && !keepSequence) {
       disposeArcade()
       main.innerHTML = page(state, host)
       updateArcade()
       if (savedSettingsTimer) main.querySelector('.match-lobby')?.classList.add('saved')
       mountGameView()
+    }
+    const guessFeedback = main.querySelector('.guess-feedback')
+    if (guessFeedback) {
+      const feedback = nextQuestion?.guessFailed ? 'Tentativo sbagliato. Riprova!' : ''
+      if (guessFeedback.textContent !== feedback) guessFeedback.textContent = feedback
     }
     // A vote or ready update also rebuilds the view. Only animate real transitions.
     if ((newRound || resetScroll) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -599,7 +632,7 @@ function connect() {
       )
     if (!keepLiveDrawing && !keepChoices && !savedSettingsTimer) announce()
     if (resetScroll) window.scrollTo(0, 0)
-    if (dialog.open) {
+    if (dialog.open && !dialog.classList.contains('screen-help')) {
       if (dialog.classList.contains('rules-dialog')) {
         const rulesEnded = previousPhase === 'LOBBY' ? state.phase !== 'LOBBY' : !inRound() || newRound
         if (rulesEnded || (state.flash && previousPhase !== 'FLASH')) dialog.close()
@@ -676,7 +709,7 @@ dialog.addEventListener('change', (event) => {
     while (list.childElementCount > count) list.lastElementChild!.remove()
     for (let index = list.childElementCount; index < count; index++) {
       const round = defaults.rounds[index] ?? defaults.rounds[0]
-      list.insertAdjacentHTML('beforeend', roundFields(lobby, round, index))
+      list.insertAdjacentHTML('beforeend', roundFields(state, round, index))
     }
   }
   const round = field.closest<HTMLElement>('.round-settings')
@@ -684,8 +717,9 @@ dialog.addEventListener('change', (event) => {
   const index = Number(round.dataset.round)
   if (field.name === 'game') {
     const game = catalog.find(({ id }) => id === field.value)!
+    round.querySelector('.round-game-rules-content')!.innerHTML = gameRulesContent({ ...state, gameId: game.id, title: game.title, arcade: undefined })
     round.querySelector('.round-timers')!.innerHTML = roundTimers(game, index)
-    round.querySelector('.round-options')!.innerHTML = game.id === 'trivia' ? roundTrivia(lobby, index) : ''
+    round.querySelector('.round-options')!.innerHTML = roundOptions(state, index, { game: game.id })
   }
   if (field.name.startsWith('trivia-')) {
     const selection = triviaSelection(new FormData(field.form!), index)
@@ -705,10 +739,20 @@ dialog.addEventListener('submit', (event) => {
     const game = state.lobbySettings!.catalog.find((game) => game.id === id)!
     return {
       game: game.id,
+      turns: Number(data.get(`turns-${index}`)),
       seconds: Object.fromEntries(
         game.timers.map(({ key }) => [key, Number(data.get(`time-${index}-${key}`))]),
       ),
+      ...(game.id === 'obiezione' ? { debate: {
+        pack: data.get(`pack-${index}`),
+        target: Number(data.get(`target-${index}`)),
+        exchanges: Number(data.get(`exchanges-${index}`)),
+        helps: Number(data.get(`helps-${index}`)),
+        lineup: Object.fromEntries(state.players.map(({ id }) =>
+          [id, data.get(`role-${index}-${id}`)]).filter(([, role]) => role && role !== 'auto')),
+      } } : {}),
       ...(game.id === 'trivia' ? { trivia: triviaSelection(data, index) } : {}),
+      ...(game.id === 'impostore' ? { impostorePack: data.get(`pack-${index}`) } : {}),
     }
   })
   form.querySelector('.match-settings-error')!.textContent = ''
@@ -773,9 +817,9 @@ main.addEventListener('change', async (event) => {
 })
 main.addEventListener('submit', (event) => {
   event.preventDefault()
-  if (['guess-form', 'chain-form'].includes((event.target as HTMLFormElement).id)) {
+  if (['guess-form', 'chain-form', 'impostore-guess-form'].includes((event.target as HTMLFormElement).id)) {
     const reply = (event.target as HTMLFormElement).querySelector<HTMLInputElement>('#reply')!
-    send('answer', { choice: reply.value, question: state.question!.id })
+    send('answer', { choice: reply.value, question: questionForPlayer(state)!.id })
     if ((event.target as HTMLFormElement).id === 'guess-form') reply.select()
     return
   }
@@ -813,7 +857,18 @@ main.addEventListener('submit', (event) => {
 function enableAudio() {
   audio ??= createReactionAudio()
   audio.resume()
+  syncMusic()
   updateHeader()
+}
+function syncMusic() {
+  const question = state?.question
+  audio?.music(
+    !muted && inRound() && state.pausedAt === null && socket.readyState === WebSocket.OPEN &&
+    question?.kind !== 'prefer_speech' && question?.debate?.stage !== 'speech' &&
+    question?.impostore?.stage !== 'clue' && question?.impostore?.stage !== 'discussion' &&
+    question?.impostore?.stage !== 'extra_clue' &&
+    !(question?.bunny?.song && question.bunny.stage === 'play'),
+  )
 }
 function selectAnswer(choice: string) {
   const wager = main.querySelector<HTMLInputElement>('#prefer-allin')
@@ -902,14 +957,15 @@ document.addEventListener('click', async (event) => {
         for (const control of main.querySelectorAll<HTMLButtonElement>('.bunny-actions button'))
           control.disabled = true
       }
+      const actionQuestion = questionForPlayer(state)!
       send(action, {
         choice:
           value +
-          (state.question!.kind === 'prefer_vote' &&
+          (actionQuestion.kind === 'prefer_vote' &&
           (document.querySelector('#prefer-allin') as HTMLInputElement | null)?.checked
             ? ':allin'
             : ''),
-        question: state.question!.id,
+        question: actionQuestion.id,
       })
       break
     case 'ready':
@@ -928,6 +984,7 @@ document.addEventListener('click', async (event) => {
       if (muted) {
         audio?.stop()
         arcadeSound.stop()
+        syncMusic()
         updateHeader()
       } else {
         enableAudio()
@@ -1003,11 +1060,17 @@ document.addEventListener('click', async (event) => {
       break
     case 'fullscreen':
       try {
-        if (document.fullscreenElement) await document.exitFullscreen()
-        else await document.documentElement.requestFullscreen()
+        if (await toggleFullscreen()) break
       } catch {
-        notice('Schermo intero non disponibile su questo dispositivo.')
+        // Offer the browser's alternative if fullscreen is blocked.
       }
+      dialog.className = 'screen-help'
+      dialog.innerHTML = `<h2 id="dialog-title">Schermo intero</h2>
+        <p>${matchMedia('(pointer: coarse)').matches
+          ? 'Nel menu del browser o in Condividi scegli Aggiungi alla schermata Home e attiva Apri come app web, se compare. Poi apri il gioco dall’icona sulla Home.'
+          : 'Usa il comando Schermo intero nel menu del browser, se disponibile.'}</p>
+        <button class="secondary" data-action="close">Chiudi</button>`
+      dialog.showModal()
       break
     case 'copy':
       try {

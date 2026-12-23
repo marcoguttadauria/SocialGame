@@ -5,6 +5,8 @@ import { bunnyHops } from './games/bunny_hops.ts'
 import { createFlash, flashPlan } from './flash.ts'
 import { finale } from './games/finale.ts'
 import { infame } from './games/infame.ts'
+import { impostore } from './games/impostore.ts'
+import { obiezione } from './games/obiezione.ts'
 import { preferiresti } from './games/preferiresti.ts'
 import { createDeck, liveRandomness, type Config, type GameRandomness } from './config.ts'
 import type { Game, Player, Round } from './games/round.ts'
@@ -16,7 +18,7 @@ import { bottaRisposta } from './games/botta_risposta.ts'
 import { sputtanamento } from './games/sputtanamento.ts'
 import { trivia } from './games/trivia.ts'
 import { triviaOptions, triviaQuestionCount } from './trivia-cards.ts'
-import { gameTimers, isGameId, parseMatchSettings, type GameId, type MatchSettings } from './match-settings.ts'
+import { gameTimers, isGameId, parseImpostorePack, parseMatchSettings, type GameId, type MatchSettings } from './match-settings.ts'
 
 const games = {
   sputtanamento,
@@ -27,9 +29,11 @@ const games = {
   catena_disegni: catenaDisegni,
   fabbrica_meme: fabbricaMeme,
   preferiresti,
+  obiezione,
   bunny_hops: bunnyHops,
   panico_totale: arcadeGame(panicoTotale),
   infame,
+  impostore,
   finale,
 } satisfies Record<GameId, Game>
 type Phase = 'LOBBY' | 'ROUND_INTRO' | 'PHASE_PLAY' | 'PHASE_REVEAL' | 'ROUND_SCOREBOARD' | 'FLASH' | 'GAME_OVER'
@@ -48,6 +52,9 @@ export class Room {
   private phaseDurationMs = 0
   private matchNumber = 0
   roundIndex = 0
+  private turnNumber = 1
+  useLegacyRoundRules = false
+  useLegacyImpostoreRules = false
   round?: Round
   deck: ReturnType<typeof createDeck>
   photoCount = 0
@@ -80,6 +87,10 @@ export class Room {
   private get roundOrder() {
     return this.settings?.rounds.map((round) => round.game) ?? (this.cfg.match.roundOrder as GameId[])
   }
+  private get minPlayers() {
+    return this.cfg.match.minPlayers === 4 && this.roundOrder.every((game) => game === 'obiezione')
+      ? 3 : this.cfg.match.minPlayers
+  }
   private get maxRounds() {
     return Math.max(32, this.cfg.match.roundOrder.length)
   }
@@ -89,14 +100,35 @@ export class Room {
   private get transitionSec() {
     return this.testGame ? 0 : (this.settings?.transitionSec ?? this.cfg.match.timers.transitionSec)
   }
+  private get turnCount() {
+    return (this.testGame ? undefined : this.settings?.rounds[this.roundIndex]?.turns) ?? 1
+  }
   private get roundConfig(): Config {
     const round = this.settings?.rounds[this.roundIndex]
-    if (!round || this.testGame) return this.cfg
+    const games = this.useLegacyRoundRules
+      ? {
+          ...this.cfg.games,
+          catena_disegni: { ...this.cfg.games.catena_disegni, showTimeSec: 12 },
+          preferiresti: {
+            ...this.cfg.games.preferiresti,
+            standardVoteTimeSec: 12,
+            caviaVoteTimeSec: 10,
+            debateRevoteTimeSec: 10,
+          },
+        }
+      : this.cfg.games
+    if (!round || this.testGame) return games === this.cfg.games ? this.cfg : { ...this.cfg, games }
     return {
       ...this.cfg,
       games: {
-        ...this.cfg.games,
-        [round.game]: { ...this.cfg.games[round.game], ...round.seconds, ...round.trivia },
+        ...games,
+        [round.game]: {
+          ...games[round.game],
+          ...round.seconds,
+          ...round.trivia,
+          ...round.debate,
+          ...(round.impostorePack ? { pack: round.impostorePack } : {}),
+        },
       },
     }
   }
@@ -116,7 +148,7 @@ export class Room {
         return this.replay()
       case 'match_settings':
         if (this.phase !== 'LOBBY') throw new Error('Le impostazioni si possono cambiare solo in lobby.')
-        this.settings = parseMatchSettings(command.settings, this.cfg, this.maxRounds)
+        this.settings = parseMatchSettings(command.settings, this.cfg, this.maxRounds, this.members.map((p) => p.id))
     }
   }
 
@@ -134,6 +166,7 @@ export class Room {
       if (this.deadline) this.deadline += now - this.pausedAt
       this.pausedAt = null
       this.startIfReady(now)
+      this.completeAfterExpiry(now)
     }
   }
 
@@ -223,7 +256,7 @@ export class Room {
 
   start(now: number, withSurprises = true) {
     if (this.phase !== 'LOBBY') throw new Error('Partita già in corso.')
-    if (this.active.length < this.cfg.match.minPlayers) throw new Error('Giocatori insufficienti.')
+    if (this.active.length < this.minPlayers) throw new Error('Giocatori insufficienti.')
     this.matchNumber++
     if (withSurprises) this.surprises = flashPlan(this.roundOrder.length, this.deck.randomness)
     this.intro(now)
@@ -282,21 +315,41 @@ export class Room {
   }
 
   private intro(now: number) {
-    this.round = this.game.create(this.roundConfig, this.active, this.deck)
+    this.turnNumber = 1
+    this.createTurn()
     this.readyPlayers.clear()
     this.enter('ROUND_INTRO', now)
+  }
+
+  private createTurn() {
+    const legacyRules = this.gameId === 'impostore' ? this.useLegacyImpostoreRules : this.useLegacyRoundRules
+    this.round = this.game.create(this.roundConfig, this.active, this.deck, legacyRules)
   }
 
   private beginRound(now: number) {
     const delay = this.phase === 'ROUND_INTRO' ? 0 : this.transitionSec * 1000
     if (!this.round!.next()) {
-      this.enter('ROUND_SCOREBOARD', now, this.revealSec)
+      if (this.turnNumber >= this.turnCount || this.active.length < this.minPlayers) {
+        this.enter('ROUND_SCOREBOARD', now, this.revealSec)
+        return
+      }
+      this.turnNumber++
+      this.createTurn()
+      this.beginRound(now)
       return
     }
     this.enter('PHASE_PLAY', now + delay, this.round!.duration)
     const arcade = this.round!.arcade
     if (arcade && arcade.onlineCount() < this.cfg.match.minPlayers) this.finishArcade('forfeit', now)
     else if (arcade) this.tickArcade(now)
+  }
+
+  private completeAfterExpiry(now: number) {
+    if (this.pausedAt !== null || this.phase !== 'PHASE_PLAY' || !this.round?.completeOnExpiry ||
+        (this.deadline && now < this.deadline - this.phaseDurationMs) || !this.round.complete())
+      return false
+    this.reveal(now)
+    return true
   }
 
   private startIfReady(now: number) {
@@ -322,7 +375,7 @@ export class Room {
 
   private nextRound(now: number) {
     if (this.testGame || this.roundIndex + 1 >= this.roundOrder.length ||
-        this.active.length < this.cfg.match.minPlayers) {
+        this.active.length < this.minPlayers) {
       this.enter('GAME_OVER', now)
       return
     }
@@ -426,6 +479,7 @@ export class Room {
       if (!this.members.some((m) => m.id === this.hostId && !m.expired)) this.hostId = this.active[0]?.id
     }
     if (this.phase === 'PHASE_PLAY' && this.round?.arcade) return this.tickArcade(now) || changed
+    if (changed && this.completeAfterExpiry(now)) return true
     if (this.pausedAt !== null || !this.deadline || now < this.deadline) return changed
     switch (this.phase) {
       case 'PHASE_REVEAL':
@@ -456,14 +510,14 @@ export class Room {
     draft = false,
     keepNightTimer = false,
   ) {
+    const started = this.deadline - this.phaseDurationMs
     if (
       this.pausedAt !== null ||
       (this.phase === 'PHASE_PLAY' && !!this.round?.arcade) ||
       (this.phase !== 'PHASE_PLAY' && this.phase !== 'FLASH') ||
-      now < this.deadline - this.phaseDurationMs ||
-      now >= this.deadline ||
-      (this.flash?.id ?? this.round!.view().id) !== questionId ||
-      !this.active.some((m) => m.id === id)
+      (this.deadline !== 0 && (now < started || now >= this.deadline)) ||
+      !this.active.some((m) => m.id === id) ||
+      (this.flash?.id ?? this.round!.view(id).id) !== questionId
     )
       throw new Error('Votazione chiusa.')
     if (this.flash) {
@@ -494,7 +548,7 @@ export class Room {
       pending.apply()
     } else {
       if (typeof choice !== 'string') throw new Error('Risposta non valida.')
-      audience = this.round!.answer(id, choice)
+      audience = this.round!.answer(id, choice, undefined, this.deadline ? now - started : 0)
     }
     this.drafts.delete(id)
     if (this.round!.complete(keepNightTimer)) this.reveal(now)
@@ -575,7 +629,7 @@ export class Room {
       phaseDurationMs: this.phaseDurationMs,
       gameId: this.gameId,
       title: this.game.title,
-      min: match.minPlayers,
+      min: this.minPlayers,
       max: match.maxPlayers,
       active: this.active.length,
       hostId,
@@ -584,6 +638,8 @@ export class Room {
       roundIds: this.testGame ? [this.gameId] : [...this.roundOrder],
       roundTitles: this.testGame ? [this.game.title] : this.roundOrder.map((game) => games[game].title),
       roundNumber: this.roundIndex + 1,
+      turnNumber: this.turnNumber,
+      turnCount: this.turnCount,
       timers: { ...match.timers, revealPerItemSec: this.revealSec, transitionSec: this.transitionSec },
       rules: rules.sputtanamento,
       triviaRules: {
@@ -597,7 +653,9 @@ export class Room {
       drawingChainRules: rules.catena_disegni,
       memeRules: rules.fabbrica_meme,
       preferRules: rules.preferiresti,
+      debateRules: rules.obiezione,
       infameRules: rules.infame,
+      impostoreRules: rules.impostore,
       finaleRules: rules.finale,
       bunnyRules: rules.bunny_hops,
       allowPhotos: this.cfg.meta.allowCustomLobbyPhotos,
@@ -621,6 +679,7 @@ export class Room {
   private lobbySettings() {
     const { decks, categories } = this.cfg.games.trivia
     const triviaDefaults = { decks, categories }
+    const impostoreDefaultPack = parseImpostorePack(this.cfg.games.impostore.pack)
     const catalog = Object.keys(games).filter(isGameId).map((id) => ({
       id,
       title: games[id].title,
@@ -629,14 +688,16 @@ export class Room {
     const defaults: MatchSettings = {
       rounds: this.cfg.match.roundOrder.filter(isGameId).map((game) => ({
         game,
+        turns: 1,
         seconds: Object.fromEntries(gameTimers(this.cfg, game).map(({ key, seconds }) => [key, seconds])),
         ...(game === 'trivia' ? { trivia: triviaDefaults } : {}),
+        ...(game === 'impostore' ? { impostorePack: impostoreDefaultPack } : {}),
       })),
       revealSec: this.cfg.match.timers.revealPerItemSec,
       transitionSec: this.cfg.match.timers.transitionSec,
     }
     const current = { ...(this.settings ?? defaults), transitionSec: this.transitionSec }
-    return { current, defaults, catalog, maxRounds: this.maxRounds, triviaOptions, triviaDefaults }
+    return { current, defaults, catalog, maxRounds: this.maxRounds, triviaOptions, triviaDefaults, impostoreDefaultPack, debateDefaults: this.cfg.games.obiezione }
   }
 }
 

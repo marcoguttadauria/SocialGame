@@ -43,13 +43,11 @@ try {
       assert.equal(await game.locator('.game-name .game-logo').innerHTML(), logo)
     }
     await page.click('[data-action=rules]')
-    const sections = page.locator('.rules-dialog details')
-    if (id === 'panico_totale') await page.getByRole('dialog').getByText('Fino a 54 s').waitFor()
-    else assert.ok(await sections.count())
-    for (const section of await sections.all()) {
-      await section.locator('summary').click()
-      await section.locator('p').waitFor()
-    }
+    const rules = page.getByRole('dialog')
+    await rules.getByText('Punteggio ·', { exact: true }).waitFor()
+    if (id === 'panico_totale') await rules.getByText('Fino a 54 s').waitFor()
+    else await rules.getByRole('heading', { name: 'Tempi impostati' }).waitFor()
+    if (id === 'impostore') await rules.getByText(/da 15 a 16 quattro/).waitFor()
     await page.click('[data-action=close]')
   }
   await page.selectOption('#test-game', 'bunny_hops')

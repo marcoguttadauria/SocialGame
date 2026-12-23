@@ -15,10 +15,10 @@ function drawingRoom(game: string, count = 4) {
 }
 
 function answer(room: Room, player: string, value: string) {
-  return room.answer(player, room.view().question!.id, value, room.deadline - 1)
+  return room.answer(player, room.view().question!.id, value, room.deadline ? room.deadline - 1 : 10000)
 }
 
-test('Indovina la parola: parola privata, disegno in diretta, riconnessione e punteggi per ordine', () => {
+test('Indovina la parola: tentativi pubblici, soluzione privata e punti proporzionali al tempo', () => {
   const room = drawingRoom('indovina_parola')
   const [artist, first, second, third] = room.members
   const choices = room.view(artist.id).question!.options
@@ -42,18 +42,36 @@ test('Indovina la parola: parola privata, disegno in diretta, riconnessione e pu
   assert.equal(room.view(artist.id).question!.drawing, sketch)
   answer(room, artist.id, '[]')
   assert.equal(room.view().question!.drawing, undefined)
-  assert.throws(() => answer(room, first.id, 'parola inventata'), /Riprova/)
+  const duration = room.view().phaseDurationMs
+  const start = room.deadline - duration
+  const attempt = (p: typeof first, value: string, fraction: number, pauseMs = 0) =>
+    room.answer(p.id, room.view().question!.id, value, start + duration * fraction + pauseMs)
+  attempt(first, 'parola inventata', 0.05)
   assert.equal(room.view().question!.received, 0)
-  answer(room, first.id, `  ${label.toUpperCase()}  `)
+  assert.equal(room.view(first.id).question!.guessFailed, true)
+  assert.deepEqual(room.view().question!.guessAttempts, [
+    { playerId: first.id, correct: false, text: 'parola inventata' },
+  ])
+  attempt(first, `  ${label.toUpperCase()}  `, 0.1)
   assert.equal(room.view(first.id).question!.selected, 'corretta')
+  assert.equal(room.view().question!.guessAttempts?.at(-1)?.text, undefined)
+  assert.deepEqual(room.view().question!.guessers, [
+    { id: first.id, guessed: true },
+    { id: second.id, guessed: false },
+    { id: third.id, guessed: false },
+  ])
+  assert.equal(room.view(second.id).question!.guessAttempts, undefined)
   assert.throws(() => answer(room, first.id, label))
-  answer(room, second.id, label)
-  answer(room, third.id, label)
+  const matchNumber = room.view().matchNumber
+  room.setPause({ type: 'pause', matchNumber }, start + duration * 0.25)
+  room.setPause({ type: 'unpause', matchNumber }, start + duration * 0.25 + 20000)
+  attempt(second, label, 0.45, 20000)
+  attempt(third, label, 0.75, 20000)
   assert.equal(room.phase, 'PHASE_REVEAL')
   assert.equal(room.view().question!.prompt, label)
   assert.deepEqual(
     room.members.map((p) => p.points),
-    [50, 100, 50, 50],
+    [50, 90, 55, 25],
   )
   room.tick(room.deadline)
   assert.ok(room.view(first.id).question!.guessArtist)
@@ -64,7 +82,7 @@ test('Indovina la parola: parola privata, disegno in diretta, riconnessione e pu
   assert.equal(room.phase, 'PHASE_REVEAL')
   assert.deepEqual(
     room.members.map((p) => p.points),
-    [50, 100, 50, 50],
+    [50, 90, 55, 25],
   )
 })
 
@@ -73,6 +91,10 @@ for (const count of [4, 5, 16]) {
     const room = drawingRoom('catena_disegni', count)
     const players = room.members
     const steps = count === 4 ? 3 : 5
+    const late = 500000
+    const initialId = room.view().question!.id
+    assert.equal(room.deadline, 0)
+    assert.equal(room.tick(late), false)
     for (let step = 0; step < steps; step++) {
       assert.equal(room.view().question!.index, step + 1)
       assert.equal(room.view().question!.drawing, undefined)
@@ -80,7 +102,10 @@ for (const count of [4, 5, 16]) {
       for (const [i, p] of players.entries()) {
         const q = room.view(p.id).question!
         const origin = (i - step + count) % count
-        if (step === 0) answer(room, p.id, `Frase ${i + 1}`)
+        if (step === 0) {
+          assert.equal(q.id, initialId)
+          room.answer(p.id, initialId, `Frase ${i + 1}`, late + i)
+        }
         else if (step % 2) {
           assert.equal(q.kind, 'chain_draw')
           assert.equal(
@@ -104,7 +129,15 @@ for (const count of [4, 5, 16]) {
         Array.from({ length: steps }, (_, step) => players[(index + step) % count].name),
       )
       assert.equal(q.chainSteps?.[0].author, player.name)
-      room.tick(room.deadline)
+      assert.equal(room.view().phaseDurationMs, 120000)
+      if (index % 2 !== 0) room.tick(room.deadline)
+      else {
+        for (const p of players.slice(0, -1)) answer(room, p.id, 'seen')
+        assert.equal(room.view().question!.id, q.id)
+        assert.equal(room.view().question!.received, players.length - 1)
+        assert.throws(() => answer(room, players[0].id, 'seen'))
+        answer(room, players.at(-1)!.id, 'seen')
+      }
     }
     assert.equal(room.view().question!.kind, 'chain_vote')
     assert.throws(() => answer(room, players[0].id, players[0].id))
@@ -144,4 +177,16 @@ test('La catena riparte dall’ultimo contributo valido e divide il premio in ca
     players.map((p) => p.points),
     [75, 75, 0, 0],
   )
+})
+
+test('La prima frase attende una riconnessione o la scadenza della sessione', () => {
+  const room = drawingRoom('catena_disegni')
+  const [missing, ...others] = room.members
+  room.disconnect(missing.id, 10000)
+  for (const p of others) answer(room, p.id, 'Una frase')
+  const expires = 10000 + room.cfg.match.timers.reconnectGraceSec * 1000
+  room.tick(expires - 1)
+  assert.equal(room.view().question!.chainInitial, true)
+  room.tick(expires)
+  assert.equal(room.view().question!.index, 2)
 })

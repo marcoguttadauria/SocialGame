@@ -1,4 +1,5 @@
 import { arcadePresentation } from './arcade/core/presentation.ts'
+import { cardPacks, type CardPack } from '../src/match-settings.ts'
 import type { Snapshot } from '../src/room.ts'
 
 type Guide = {
@@ -63,15 +64,15 @@ export function gameGuide(s: Snapshot): Guide {
         activity: 'Disegno in diretta',
         duration: `${rules.guessTimeSec} s per turno`,
         instructions:
-          'A turno, scegli una parola e disegnala sul telefono senza lettere né numeri. Gli altri guardano lo schermo e provano a indovinare.',
-        scoring: `Il primo a indovinare guadagna ${rules.firstGuessPoints} punti, gli altri ${rules.guessPoints}. Chi disegna guadagna ${rules.artistPoints} punti se qualcuno indovina.`,
+          'A turno, scegli una parola o una frase e disegnala sul telefono senza lettere né numeri. Gli altri guardano lo schermo e provano a indovinare.',
+        scoring: `Ogni risposta corretta vale fino a ${rules.firstGuessPoints} punti, in proporzione al tempo rimanente. Chi disegna guadagna ${rules.artistPoints} punti se qualcuno indovina.`,
       }
     }
     case 'catena_disegni':
       return {
         activity: 'Frasi, disegni e descrizioni',
         instructions:
-          'Scrivi una frase, poi disegna o descrivi ciò che ricevi. Alla fine vedrete tutte le catene e voterete la più divertente.',
+          'Scrivi una frase senza limite di tempo. Quando tutti hanno inviato, ciascuno disegna o descrive ciò che riceve. Alla fine guardate tutte le catene e votate la più divertente.',
         scoring: `Chi ha scritto la frase iniziale della catena vincente guadagna ${s.drawingChainRules.winPoints} punti, divisi in caso di parità.`,
       }
     case 'fabbrica_meme':
@@ -89,12 +90,22 @@ export function gameGuide(s: Snapshot): Guide {
           'Scegli tra due opzioni. Nella Cavia prova a indovinare la sua scelta. Se il gruppo si spacca, ascolta le arringhe prima di rivotare.',
         scoring: `La maggioranza vale ${s.preferRules.majorityPoints} punti, la minoranza coraggiosa ${s.preferRules.braveMinorityPoints}. Indovinare la scelta della Cavia vale ${s.preferRules.caviaGuesserPoints} punti. L’arringa vincente premia il difensore con ${s.preferRules.debateWinnerPoints} punti e la squadra con ${s.preferRules.debateWinningSidePoints}.`,
       }
+    case 'obiezione': {
+      const r = s.debateRules
+      const pack = cardPacks[r.pack as CardPack]
+      return {
+        activity: `${pack} · ${r.target} ${r.target === 1 ? 'carta' : 'carte'} per vincere`,
+        duration: `${r.teamTimeSec} s per squadra e carta`,
+        instructions: `Il giudice legge la tesi e assegna i ruoli. Parla prima l’attacco, poi la difesa. Ogni squadra ha ${r.exchanges === 1 ? 'un intervento' : r.exchanges + ' interventi'}. Vale solo il criterio estratto. ${r.helps ? 'Solo la prima squadra che chiede aiuto vede gli spunti.' : 'Si gioca senza aiuti.'}`,
+        scoring: `Per ogni carta assegnata, ${r.cardPoints} punti a ciascun vincitore e ${r.judgePoints} al giudice. Vince il turno chi arriva a ${r.target} ${r.target === 1 ? 'carta' : 'carte'}.`,
+      }
+    }
     case 'bunny_hops':
       return {
         activity: 'Mimo, descrizione e canzoni',
         duration: `${s.bunnyRules.turnTimeSec} s per turno`,
         instructions:
-          'Due squadre, tre prove. Fai indovinare la carta solo con gesti, descrivendola senza dire la soluzione o canticchiando senza parole. Tieni nascosto il telefono. Puoi passare e annullare l’ultimo punto. Le carte possono essere volgari.',
+          'Due squadre, tre prove. Fai indovinare la carta solo con gesti, descrivendola senza dire la soluzione o canticchiando senza parole. Tieni nascosto il telefono. Segna la carta come indovinata, passata o sbagliata. Puoi annullare l’ultimo punto. Le carte possono essere volgari.',
         scoring: `Ogni prova vale 3 punti squadra, 1 a testa in parità con risposte. Premi individuali per chi ha indovinato almeno una carta in squadra · vittoria ${s.bunnyRules.winPoints}, parità ${s.bunnyRules.tiePoints}, sconfitta ${s.bunnyRules.losePoints}.`,
       }
     case 'infame':
@@ -104,6 +115,15 @@ export function gameGuide(s: Snapshot): Guide {
           'Scopri il tuo ruolo senza mostrare il telefono. Compi la tua azione di notte. Poi discutete e votate chi giustiziare.',
         scoring: `La vittoria vale ${s.infameRules.innocentWinPoints} punti per gli innocenti, ${s.infameRules.infameWinPoints} per gli Infami e ${s.infameRules.scemoWinPoints} per lo Scemo.`,
       }
+    case 'impostore': {
+      const r = s.impostoreRules
+      return {
+        activity: `Indizi e bluff · ${cardPacks[r.pack as CardPack]}`,
+        duration: `${r.clueTimeSec} s per indizio`,
+        instructions: 'Tutti vedono la categoria. Da 4 a 6 giocatori c’è un impostore, da 7 a 10 ce ne sono due, da 11 a 14 tre e da 15 a 16 quattro. Solo gli altri vedono la parola. Fate tre giri di indizi fino a sei giocatori e due da sette in su. Dopo l’ultimo giro, discutete e votate in segreto.',
+        scoring: `Ogni impostore riceve ${r.impostorPoints} punti se il ballottaggio resta senza verdetto, viene accusato un innocente o l’impostore accusato indovina la parola. Se il tentativo fallisce, ogni innocente che lo ha votato nella votazione decisiva riceve ${r.detectivePoints} punti. Se al primo voto non risponde nessuno, il turno vale zero punti.`,
+      }
+    }
     case 'finale':
       return {
         activity: 'Quiz, puntate e sabotaggi',
@@ -115,12 +135,41 @@ export function gameGuide(s: Snapshot): Guide {
   return { activity: s.title, instructions: '', scoring: '' }
 }
 
+// Dettagli comuni alle guide in lobby, nella configurazione e durante il round.
+export function gameDetails(s: Snapshot): string[] {
+  switch (s.gameId) {
+    case 'sputtanamento': return ['Nei sondaggi scegli tra i giocatori connessi; fino a sei candidati non puoi votare te stesso. In caso di parità sono validi tutti i più votati.']
+    case 'trivia': return ['L’host sceglie mazzi e categorie nelle impostazioni. Una risposta errata vale zero; una risposta mancante comporta la penalità indicata sotto.']
+    case 'botta_risposta': return ['Le risposte sono anonime fino alla rivelazione. Con più partecipanti si formano duelli o un triello. Le risposte mancanti e i voti mancati comportano la penalità AFK; possono applicarsi bonus e moltiplicatori per il risultato della votazione e la taglia sul leader.']
+    case 'galleria_orrori': return [s.galleryRules.variant === 'duels' ? 'I disegni sono anonimi fino alla rivelazione. Una tela vuota è una risposta mancante; possono applicarsi bonus e penalità dei confronti creativi.' : 'Per ogni disegno votano solo i giocatori diversi dall’autore del disegno e dall’autore del titolo falso.']
+    case 'indovina_parola': return ['Chi disegna non può usare lettere o numeri. Gli altri inviano tentativi e possono riprovare dopo un errore.']
+    case 'catena_disegni': return ['Le catene avanzano in parallelo: ognuno vede soltanto l’ultimo contributo. Con almeno cinque giocatori ci sono più passaggi. Se manca un contributo si passa avanti l’ultimo disponibile.']
+    case 'fabbrica_meme': return ['Le didascalie restano anonime fino alla rivelazione. Nei gruppi grandi votano i giocatori delle altre batterie; nell’arena unica non è permesso l’autovoto. Possono applicarsi bonus e penalità dei confronti creativi.']
+    case 'preferiresti': return ['La minoranza coraggiosa deve avere almeno due giocatori e rispettare la soglia prevista. Un dissidente solitario può perdere punti. Nella Cavia tutti provano a prevedere una scelta segreta; se la Cavia non risponde, le previsioni non assegnano punti.']
+    case 'obiezione': return ['Il giudice valuta il criterio estratto, non la propria opinione sulla tesi. I ruoli restano invariati per il turno. Se scade il tempo di rientro del giudice o di un’intera squadra, il turno si interrompe.']
+    case 'bunny_hops': return ['Nel mimo non usare parole, suoni, oggetti o lettere. Nella descrizione non usare parti o derivati della soluzione, gesti, suoni, traduzioni o indizi sulle lettere. Nelle canzoni canticchia senza parole, gesti, oggetti o registrazioni. I passaggi sono illimitati.', 'Se entrambe le squadre restano a zero non si assegnano punti. Se alla conclusione una squadra ha meno di due giocatori connessi il round è annullato.']
+    case 'infame': return ['Gli Infami si conoscono. Il Guardone vede la fazione iniziale; lo Scambiaruoli cambia i ruoli finali, che determinano la vittoria. Si può votare anche se stessi. Senza voti iniziali validi non viene giustiziato nessuno.', 'Se viene giustiziato uno Scemo, vince solo lo Scemo giustiziato. Altrimenti vincono gli innocenti se viene giustiziato almeno un Infame, oppure gli Infami se non ne viene giustiziato nessuno.']
+    case 'finale': return ['Fino a sei giocatori partecipano tutti; con più giocatori accedono i primi in classifica, inclusi i pari merito sulla soglia. La puntata si sceglie prima della domanda. Gli altri giocatori puntano su un finalista e ne scelgono uno da sabotare.']
+    case 'panico_totale': return ['Ogni round contiene dieci prove diverse in ordine casuale. Segui il comando sullo schermo o sul telefono. I risultati appaiono dopo ogni prova; chi resta inattivo per tutto il round riceve zero punti, senza penalità.']
+    default: return []
+  }
+}
+
 export function phaseName(s: Snapshot): string {
   if (s.flash) return 'Sfida lampo · ' + s.flash.title
   const q = s.question
   if (s.phase === 'ROUND_INTRO') return 'Preparazione'
   if (s.phase === 'ROUND_SCOREBOARD') return 'Classifica del round'
   if (!q) return 'Podio finale'
+  const clueRound = q.impostore?.clueRound
+  const impostoreStages = {
+    clue: clueRound && clueRound.count > 1 ? `Giro di indizi ${clueRound.index} di ${clueRound.count}` : 'Indizi',
+    discussion: 'Discussione',
+    vote: 'Votazione',
+    extra_clue: 'Indizi supplementari',
+    runoff: 'Ballottaggio',
+    guess: 'Ultimo tentativo',
+  }
   const labels = {
     quiz: 'Quiz', poll: 'Sondaggio', write: 'Scrittura', duel: 'Voto sulle risposte',
     draw: 'Disegno', art_vote: 'Voto sui disegni', title_write: 'Titolo falso',
@@ -133,15 +182,22 @@ export function phaseName(s: Snapshot): string {
     prefer_speech: q.stage === 'speechA' ? 'Arringa A' : 'Arringa B',
     infame: q.stage === 'night' ? 'Notte' : q.stage === 'discussion' ? 'Discussione' :
       q.stage === 'tiebreak' ? 'Ballottaggio' : 'Votazione',
+    impostore: q.impostore ? impostoreStages[q.impostore.stage] : 'Indizi',
     arcade: s.title,
+    debate: q.debate?.stage === 'assign' ? 'Scelta dei ruoli'
+      : q.debate?.stage === 'prepare' ? 'Preparazione'
+      : q.debate?.stage === 'speech' ? `${q.debate.speaking === q.debate.attacking ? 'Attacco' : 'Difesa'} · ${q.debate.exchange}/${s.debateRules.exchanges}`
+      : 'Verdetto',
     bunny: q.bunny?.stage === 'prepare' ? 'Preparazione' : q.bunny?.category ?? 'Turno',
   }
   const name = labels[q.kind]
   if (s.phase !== 'PHASE_REVEAL') return name
+  if (q.kind === 'debate') return q.debate?.finished ? 'Fine turno' : 'Carta conclusa'
   if (q.kind === 'guess_draw') return 'Soluzione'
   if (q.kind === 'final_bet') return 'Puntate chiuse'
   if (['write', 'draw', 'meme_write', 'title_write'].includes(q.kind)) return name + ' · Tempo concluso'
   if (q.kind === 'infame' && q.stage === 'night') return 'Fine della notte'
+  if (q.kind === 'impostore') return 'Risultato'
   return q.result && q.expected ? 'Risultati · ' + name : name + ' · Fine fase'
 }
 
@@ -170,14 +226,14 @@ export function phaseRules(s: Snapshot): Record<string, string> {
       }
     case 'indovina_parola':
       return {
-        chooseTimeSec: 'Chi disegna sceglie una delle tre parole. Se il tempo scade, viene selezionata la prima.',
+        chooseTimeSec: 'Chi disegna sceglie una delle tre proposte. Se il tempo scade, viene selezionata la prima.',
         guessTimeSec: 'Il disegno appare in diretta. Puoi riprovare dopo un errore. Il turno finisce quando tutti hanno indovinato o scade il tempo.',
       }
     case 'catena_disegni':
       return {
-        writeTimeSec: 'Inizia con una frase. Quando ricevi un disegno, descrivilo in massimo 180 caratteri.',
+        writeTimeSec: 'Quando ricevi un disegno, descrivilo in massimo 180 caratteri.',
         drawTimeSec: 'Disegna la frase ricevuta. Il prossimo giocatore vedrà solo il tuo disegno.',
-        showTimeSec: 'Guardate insieme come ogni frase è cambiata di mano in mano.',
+        showTimeSec: 'Premi Visualizzato dopo aver guardato la catena. Si prosegue quando tutti hanno confermato o quando scade il tempo.',
         voteTimeSec: 'Vota una catena diversa da quella che hai iniziato.',
       }
     case 'fabbrica_meme':
@@ -192,6 +248,13 @@ export function phaseRules(s: Snapshot): Record<string, string> {
         debateSpeechPerPlayerSec: 'Se il voto è equilibrato, un giocatore per parte difende la propria scelta. Parla prima A, poi B.',
         debateRevoteTimeSec: 'I difensori si astengono. Tutti gli altri votano di nuovo. In parità nessuna parte vince.',
       }
+    case 'obiezione':
+      return {
+        assignTimeSec: 'Il giudice (Dio) assegna attacco (Hitler) e difesa (Gandhi). Se non sceglie, attacca A sulle carte dispari e B sulle pari.',
+        prepareTimeSec: `Il giudice dà il via. ${s.debateRules.helps ? 'Ogni squadra parte con ' + s.debateRules.helps + (s.debateRules.helps === 1 ? ' gettone' : ' gettoni') + '. La prima a spenderne uno vede entrambi gli spunti solo sui propri telefoni.' : 'Aiuti disattivati.'}`,
+        teamTimeSec: 'Il tempo di ogni squadra è diviso in parti uguali tra gli interventi. Il giudice può chiudere un intervento in anticipo.',
+        verdictTimeSec: 'Il giudice assegna la carta. Senza scelta la carta si scarta. Dopo due mancate decisioni consecutive il turno finisce.',
+      }
     case 'bunny_hops':
       return {
         prepareTimeSec: 'Controlla la tua squadra e chi suggerisce. Ogni squadra affronta una volta ciascuna delle tre prove.',
@@ -203,6 +266,13 @@ export function phaseRules(s: Snapshot): Record<string, string> {
         discussionTimeSec: 'Discutete dei sospetti. Gli Infami devono evitare la condanna. Lo Scemo cerca di farsi condannare.',
         voteTimeSec: 'Contano i ruoli dopo lo scambio. Se viene condannato lo Scemo, vince lui. Altrimenti basta condannare un Infame per far vincere gli innocenti. Se nessun Infame viene condannato, vincono gli Infami.',
         tiebreakerVoteTimeSec: 'Si rivota solo tra i giocatori in parità. Se la parità persiste, decide il sorteggio.',
+      }
+    case 'impostore':
+      return {
+        clueTimeSec: 'Dai un indizio breve ad alta voce ogni volta che compare il tuo nome, poi premi «Ho dato l’indizio». Evita la soluzione, sue parti e derivati. In caso di parità al voto, solo i sospettati più votati danno un indizio supplementare di una sola parola.',
+        discussionTimeSec: 'Dopo l’ultimo giro, confrontate gli indizi e spiegate i vostri sospetti senza dire la soluzione.',
+        voteTimeSec: 'Vota una persona diversa da te. In caso di parità in testa, ascoltate gli indizi supplementari e poi votate di nuovo solo tra i sospettati a pari merito. Al ballottaggio votano gli altri giocatori. Se anche il ballottaggio è in parità o resta senza voti, vincono gli impostori.',
+        guessTimeSec: 'L’impostore più votato ha un solo tentativo privato. Se indovina, vincono tutti gli impostori. Allo scadere il tentativo mancante vale come errore.',
       }
     case 'finale':
       return {

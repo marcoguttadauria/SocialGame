@@ -13,7 +13,7 @@ const timerLabels: { [K in keyof Config['games']]: Partial<Record<keyof Config['
     },
     indovina_parola: { chooseTimeSec: 'Scelta della parola', guessTimeSec: 'Disegno e tentativi' },
     catena_disegni: {
-      writeTimeSec: 'Scrittura',
+      writeTimeSec: 'Descrizione del disegno',
       drawTimeSec: 'Disegno',
       showTimeSec: 'Presentazione di ogni catena',
       voteTimeSec: 'Voto',
@@ -24,6 +24,18 @@ const timerLabels: { [K in keyof Config['games']]: Partial<Record<keyof Config['
       caviaVoteTimeSec: 'Voto per la Cavia',
       debateSpeechPerPlayerSec: 'Arringa per giocatore',
       debateRevoteTimeSec: 'Voto dopo le arringhe',
+    },
+    obiezione: {
+      assignTimeSec: 'Assegnazione dei ruoli',
+      prepareTimeSec: 'Preparazione e aiuti',
+      teamTimeSec: 'Tempo totale per squadra e carta',
+      verdictTimeSec: 'Verdetto',
+    },
+    impostore: {
+      clueTimeSec: 'Indizio per giocatore',
+      discussionTimeSec: 'Discussione',
+      voteTimeSec: 'Voto',
+      guessTimeSec: 'Ultimo tentativo',
     },
     bunny_hops: { prepareTimeSec: 'Preparazione', turnTimeSec: 'Turno' },
     panico_totale: {},
@@ -37,7 +49,22 @@ const timerLabels: { [K in keyof Config['games']]: Partial<Record<keyof Config['
   }
 
 export type GameId = keyof typeof timerLabels
-export type RoundSettings = { game: GameId; seconds: Record<string, number>; trivia?: TriviaSelection }
+export const maxTurnsPerRound = 32
+export const cardPacks = { bar: 'Da bar', uncensored: 'Senza filtri · 18+', mixed: 'Entrambi · 18+' }
+export type CardPack = keyof typeof cardPacks
+export type DebateLineup = Record<string, 'judge' | 'A' | 'B'>
+export type DebateSettings = Pick<Config['games']['obiezione'], 'target' | 'exchanges' | 'helps'> & {
+  pack: CardPack
+  lineup: DebateLineup
+}
+export type RoundSettings = {
+  game: GameId
+  seconds: Record<string, number>
+  turns?: number
+  trivia?: TriviaSelection
+  debate?: DebateSettings
+  impostorePack?: CardPack
+}
 export type MatchSettings = { rounds: RoundSettings[]; revealSec: number; transitionSec?: number }
 export type GameSettings = {
   id: GameId
@@ -66,7 +93,48 @@ function isDuration(value: unknown): value is number {
   return typeof value === 'number' && value > 0 && value * 1000 <= Number.MAX_SAFE_INTEGER
 }
 
-export function parseMatchSettings(input: unknown, cfg: Config, maxRounds: number): MatchSettings {
+export function parseImpostorePack(value: unknown): CardPack {
+  if (typeof value !== 'string' || !Object.hasOwn(cardPacks, value))
+    throw new Error('Mazzo di L’Impostore non valido.')
+  return value as CardPack
+}
+
+export const debateFields = {
+  target: { label: 'Carte per vincere', min: 1, max: 10 },
+  exchanges: { label: 'Interventi per squadra e carta', min: 1, max: 3 },
+  helps: { label: 'Aiuti per squadra (0 per disattivarli)', min: 0, max: 5 },
+}
+
+export function parseDebateSettings(input: unknown, players: string[] = []): DebateSettings {
+  if (!isRecord(input)) throw new Error('Impostazioni di Obiezione! non valide.')
+  const { pack } = input
+  if (pack !== 'bar' && pack !== 'uncensored' && pack !== 'mixed') throw new Error('Mazzo di Obiezione! non valido.')
+  const fields = input
+  function value(key: keyof typeof debateFields) {
+    const { label, min, max } = debateFields[key]
+    const n = fields[key]
+    if (typeof n !== 'number' || !Number.isInteger(n) || n < min || n > max)
+      throw new Error(`${label} · scegli da ${min} a ${max}.`)
+    return n
+  }
+  const lineup: DebateLineup = {}
+  if (input.lineup !== undefined) {
+    if (!isRecord(input.lineup)) throw new Error('Squadre non valide.')
+    for (const [id, role] of Object.entries(input.lineup)) {
+      if (!players.includes(id) || (role !== 'judge' && role !== 'A' && role !== 'B'))
+        throw new Error('Controlla i partecipanti di Obiezione! e riapri le impostazioni.')
+      lineup[id] = role
+    }
+    const roles = Object.values(lineup)
+    if (roles.filter((r) => r === 'judge').length > 1) throw new Error('Scegli un solo giudice.')
+    const available = Math.max(3, players.length) - roles.length
+    if (available < 3 - new Set(roles).size)
+      throw new Error('Lascia spazio per un giudice e almeno un giocatore per squadra.')
+  }
+  return { pack, target: value('target'), exchanges: value('exchanges'), helps: value('helps'), lineup }
+}
+
+export function parseMatchSettings(input: unknown, cfg: Config, maxRounds: number, players: string[] = []): MatchSettings {
   if (
     !isRecord(input) ||
     !Array.isArray(input.rounds) ||
@@ -82,15 +150,27 @@ export function parseMatchSettings(input: unknown, cfg: Config, maxRounds: numbe
   const rounds = input.rounds.map((round: unknown): RoundSettings => {
     if (!isRecord(round) || !isGameId(round.game) || !isRecord(round.seconds))
       throw new Error('Minigioco non valido.')
+    const turns = round.turns === undefined ? 1 : round.turns
+    if (typeof turns !== 'number' || !Number.isInteger(turns) || turns < 1 || turns > maxTurnsPerRound)
+      throw new Error(`Scegli da 1 a ${maxTurnsPerRound} turni per round.`)
     const seconds: Record<string, number> = {}
     for (const { key } of gameTimers(cfg, round.game)) {
       const duration = round.seconds[key]
       if (!isDuration(duration)) throw new Error('Inserisci tempi positivi per tutte le fasi dei round.')
       seconds[key] = duration
     }
-    return round.game === 'trivia'
-      ? { game: round.game, seconds, trivia: parseTriviaSelection(round.trivia) }
-      : { game: round.game, seconds }
+    return {
+      game: round.game,
+      seconds,
+      ...(round.turns === undefined ? {} : { turns }),
+      ...(round.game === 'obiezione'
+        ? { debate: parseDebateSettings(round.debate === undefined ? cfg.games.obiezione : round.debate, players) }
+        : {}),
+      ...(round.game === 'trivia' ? { trivia: parseTriviaSelection(round.trivia) } : {}),
+      ...(round.game === 'impostore'
+        ? { impostorePack: parseImpostorePack(round.impostorePack === undefined ? cfg.games.impostore.pack : round.impostorePack) }
+        : {}),
+    }
   })
   return { rounds, revealSec: input.revealSec, transitionSec }
 }

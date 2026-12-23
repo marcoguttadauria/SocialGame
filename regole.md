@@ -91,6 +91,21 @@ Con i valori iniziali la maggioranza vale 100 punti, la minoranza di almeno due 
 
 Nella Cavia un giocatore sceglie per sé e gli altri provano a indovinarlo. La cavia guadagna punti se una parte del gruppo indovina. Chi scommette può modificare anche **ALL-IN** fino alla conferma o alla scadenza. La vincita base viene moltiplicata, mentre una scommessa perdente costa il premio base. Le risposte mancanti comportano la penalità AFK. Chi indovina riceve 150 punti e il primo a indovinare riceve altri 50. La cavia riceve 250 punti se indovina fra il 30% e il 70% delle previsioni valide, zero se indovinano tutti e −50 se non indovina nessuno; se non ci sono previsioni valide riceve zero. Se la cavia non risponde, le previsioni non assegnano punti. Nel rivoto si può scommettere di nuovo; una parità annulla le scommesse di quella fase.
 
+## Obiezione!
+
+Un giudice, due squadre e una tesi da sostenere o smontare ad alta voce. I ruoli corrispondono a Dio (giudice), Hitler (attacco) e Gandhi (difesa) nel regolamento di [Dio, Hitler e Gandhi entrano in un bar…](https://www.asmodee.it/product/dio-hitler-e-gandhi-entrano-in-un-bar/). Il ruolo assegnato può essere l’opposto di ciò che pensi.
+
+In lobby scegli **Da bar** (predefinito), **Senza filtri** (18+, sesso, satira e volgarità) o **Entrambi**. Le 80 carte sono scritte in italiano per ZeroChiacchiere. Alcuni temi si ispirano a esempi di [Debatable](https://www.mindmade.com/debatable/index.php) e alla sua espansione per adulti. Le carte già uscite restano fuori fino a esaurimento del mazzo selezionato.
+
+Ogni turno è una gara a 5 carte, modificabile da 1 a 10. Il giudice e le squadre restano gli stessi fino alla fine del turno. Puoi assegnarli in lobby. A ogni turno il gioco sorteggia i ruoli lasciati su **Auto**, bilancia i posti liberi e azzera carte e aiuti. Se manca qualcuno completa i ruoli necessari fra i presenti. Con la configurazione iniziale bastano tre persone se tutti i round sono di Obiezione!
+
+1. **Ruoli · 15 s.** Il gioco estrae una tesi e un criterio fra umorismo, dialettica, discorso ispirato, prontezza e improvvisazione. Con la prontezza conta soltanto la velocità. Con l’improvvisazione il giudice sceglie cosa premiare. Il giudice legge la tesi e decide chi attacca. Se il tempo scade, attacca A sulle carte dispari e B sulle pari.
+2. **Preparazione · 15 s.** Ciascuna squadra parte con 3 aiuti, configurabili da 0 a 5. Solo la prima che tocca **Chiedi aiuto** spende un gettone e vede entrambi gli spunti sui propri telefoni durante la preparazione e il dibattito.
+3. **Dibattito · 120 s per squadra e carta.** Il giudice dà il via oppure si parte allo scadere del tempo. Parla prima l’attacco, poi la difesa. Le squadre alternano tre interventi da 40 secondi ciascuna. Puoi scegliere da uno a tre interventi per squadra, tutti di uguale durata. Il giudice può chiudere un intervento in anticipo.
+4. **Verdetto · 20 s.** Il giudice valuta soltanto il criterio estratto e assegna la carta. Allo zero vale l’ultima selezione. Senza scelta si scarta la carta. Dopo due verdetti mancati di fila il turno finisce. Il turno si interrompe anche se scade il tempo di rientro del giudice o di un’intera squadra.
+
+La prima squadra che raggiunge il traguardo vince il turno. Per la classifica generale ogni carta vale **100 punti** per ciascun componente della squadra vincitrice e **50 punti** per il giudice. Puoi cambiare entrambi i valori in `games.obiezione` nella configurazione locale.
+
 ## Bunny Hops
 
 Due squadre casuali affrontano mimo, descrizione e canzoni in ordine casuale. Ogni prova prevede un turno di 60 secondi per squadra, preceduto da 10 secondi di preparazione. Un suggeritore diverso per prova vede la carta sul proprio telefono e aiuta i compagni a indovinare; usa **Indovinata**, **Passa** e, se serve, **Annulla ultima**. Le squadre controllano insieme la correttezza degli indizi. Il timer continua durante le contestazioni.
@@ -106,6 +121,25 @@ I mazzi si modificano in [bunny-decks.json](./bunny-decks.json): `mimo`, `descri
 Una notte, una discussione e una votazione compongono il round. I ruoli sono segreti: gli Infami si conoscono, il Guardone controlla la fazione di un altro giocatore e lo Scambiaruoli scambia i ruoli finali di due persone. Lo Scemo vince se viene giustiziato. La notte termina quando tutti confermano o quando scade il timer. Le azioni mancanti vengono saltate. Le informazioni del Guardone riguardano i ruoli iniziali; le vittorie dipendono dai ruoli finali.
 
 Il numero di giustiziati e la composizione dei ruoli dipendono dai partecipanti e sono configurabili nella tabella `games.infame.roleTable`. Si può votare anche sé stessi. Se c’è parità sul limite, segue un ballottaggio; un’ulteriore parità viene risolta a sorte. Senza voti iniziali validi non viene giustiziato nessuno. Se viene giustiziato uno Scemo, vince solo lo Scemo giustiziato (400 punti); altrimenti, se viene giustiziato almeno un Infame vincono gli innocenti, inclusi Guardone e Scambiaruoli (250 punti ciascuno). Se non viene giustiziato alcun Infame vincono gli Infami (300 punti ciascuno). Chi non vota nella prima votazione riceve la penalità AFK; chi vota un Infame giustiziato nella prima votazione o nel ballottaggio ottiene il bonus Cecchino quando vincono gli innocenti.
+
+## L’Impostore
+
+L’host può scegliere **Da bar** (predefinito), **Senza filtri** (18+) o **Entrambi**. Ogni turno usa una carta di [impostore.json](./impostore.json), con categoria pubblica e parola o frase segreta. Lo schermo comune mostra quanti impostori ci sono. Ogni impostore conosce solo il proprio ruolo e la categoria. Gli altri giocatori vedono anche la parola. Le carte già uscite restano fuori fino a esaurimento del mazzo selezionato, anche fra rivincite.
+
+| Giocatori al via del turno | Impostori | Giri di indizi |
+| --- | ---: | ---: |
+| 4–6 | 1 | 3 |
+| 7–10 | 2 | 2 |
+| 11–14 | 3 | 2 |
+| 15–16 | 4 | 2 |
+
+1. **Indizi · 15 s a testa in ogni giro.** Ogni giocatore dà un indizio breve ad alta voce per giro. L’ordine iniziale è casuale e la prima persona cambia a ogni giro. Evitate la parola segreta, parti della risposta e derivati. Premete **Ho dato l’indizio** per passare la parola. Gli impostori possono improvvisare usando la categoria e gli indizi già sentiti.
+2. **Discussione · 40 s.** Dopo l’ultimo giro, confrontate gli indizi e spiegate chi sospettate. Tenete la soluzione e il telefono per voi.
+3. **Voto segreto · 20 s.** Tutti possono votare un’altra persona. Se il più votato è un innocente, vincono gli impostori. Senza voti il turno vale zero punti.
+4. **Ballottaggio in caso di parità.** I sospettati a pari merito in testa danno un indizio supplementare di una sola parola ciascuno, con 15 secondi a testa. Solo gli altri giocatori rivotano fra quei sospettati, con 20 secondi per decidere. Se il ballottaggio finisce di nuovo in parità o resta senza voti, vincono gli impostori.
+5. **Ultimo tentativo · 15 s.** Se il più votato nella votazione decisiva è un impostore, solo lui prova a indovinare la parola scrivendola sul telefono. Il gioco accetta le risposte equivalenti previste dalla carta e ignora maiuscole, accenti e punteggiatura. Un tentativo corretto salva tutta la squadra degli impostori. Un errore o lo scadere del tempo chiude il turno.
+
+Se vincono gli impostori, prendono **300 punti a testa**. Se l’impostore accusato fallisce il tentativo, ogni innocente che lo ha votato nella votazione decisiva prende **200 punti**. Alla fine sono rivelati parola, impostori e conteggio della votazione decisiva. Per giocare altre carte nello stesso round, aumenta **Turni per round**.
 
 ## La Ghigliottina
 

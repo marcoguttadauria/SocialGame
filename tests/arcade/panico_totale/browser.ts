@@ -256,7 +256,7 @@ async function appChecks(browser: Browser) {
       entryNames: 'app',
       bundle: true,
       target,
-      loader: { '.woff2': 'file' },
+      loader: { '.woff2': 'file', '.mp4': 'dataurl' },
     })
     let now = Date.now()
     server = await serve(0, config, undefined, {

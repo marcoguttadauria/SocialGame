@@ -42,6 +42,13 @@ try {
   }
 
   const screen = await page()
+  await screen.addInitScript(() => {
+    const setTargetAtTime = AudioParam.prototype.setTargetAtTime
+    AudioParam.prototype.setTargetAtTime = function (target, time, constant) {
+      document.documentElement.dataset.musicGain = String(target)
+      return setTargetAtTime.call(this, target, time, constant)
+    }
+  })
   await screen.goto(server.hostUrl)
   async function joinPhone(name: string) {
     const phone = await page(true)
@@ -53,16 +60,22 @@ try {
   }
   const captain = await joinPhone('Ada')
   const phones = [captain, ...await Promise.all(['Bea', 'Gio', 'Luca'].map(joinPhone))]
+  const sound = screen.getByRole('button', { name: 'Audio di gioco' })
+  await sound.click()
   await captain.getByRole('button', { name: 'Impostazioni partita' }).click()
   await captain.selectOption('#round-count', '2')
   await captain.selectOption('#round-game-0', 'indovina_parola')
   await captain.selectOption('#round-game-1', 'catena_disegni')
   await captain.locator('#reveal-sec').fill('0.5')
-  await captain.locator('.round-settings summary').nth(1).click()
-  await captain.locator('[name=time-1-showTimeSec]').fill('1')
+  assert.equal(await captain.locator('#round-turns-1').inputValue(), '1')
   await captain.locator('#match-settings-form .primary').click()
   await captain.getByRole('button', { name: 'Inizia partita' }).click()
   await readyRound(phones)
+  await screen.waitForFunction(() => Number(document.documentElement.dataset.musicGain) > 0)
+  await sound.click()
+  await screen.waitForFunction(() => document.documentElement.dataset.musicGain === '0')
+  await sound.click()
+  await screen.waitForFunction(() => Number(document.documentElement.dataset.musicGain) > 0)
 
   // The actual turn order follows the order in which the sockets joined.
   const remaining = new Set(phones)
@@ -80,7 +93,11 @@ try {
     await waitForInk(screen, '[data-live-drawing]', true)
     const guessers = phones.filter((phone) => phone !== artist)
     if (turn === 0) {
-      assert.ok(!(await screen.locator('main').textContent())!.includes(word))
+      assert.equal(await artist.locator('.drawing-prompt').innerText(), word)
+      assert.ok(await artist.locator('.drawing-prompt').isVisible())
+      assert.equal(await screen.locator('main').getByText(word, { exact: true }).count(), 0, word)
+      assert.equal(await screen.locator('.guess-players svg.avatar').count(), 3)
+      assert.ok((await screen.locator('.guess-canvas canvas').boundingBox())!.width > 360)
       await artist.mouse.up()
       await artist.reload()
       await waitForInk(artist, '#drawing', true)
@@ -91,15 +108,22 @@ try {
       await guessers[0].locator('#reply').fill('parola sbagliata')
       await guessers[0].getByRole('button', { name: 'Prova' }).click()
       await guessers[0].getByText('Tentativo sbagliato. Riprova!').waitFor()
+      await screen.locator('.guess-attempts').getByText('parola sbagliata').waitFor()
     }
-    for (const guesser of guessers) {
+    for (const [index, guesser] of guessers.entries()) {
       await guesser.locator('#reply').fill(word)
       await guesser.getByRole('button', { name: 'Prova' }).click()
+      if (turn === 0 && index === 0) {
+        await screen.locator('.guess-players').getByText('Ha indovinato', { exact: true }).waitFor()
+        assert.equal(await screen.locator('main').getByText(word, { exact: true }).count(), 0, word)
+      }
     }
     await screen.getByRole('heading', { name: word, exact: true }).waitFor()
   }
 
   await readyRound(phones)
+  await screen.getByRole('heading', { name: 'Scrivete una frase' }).waitFor()
+  assert.equal(await screen.locator('[role=timer]').count(), 0)
   for (const [i, phone] of phones.entries()) {
     await phone.getByLabel('La tua frase').fill(`Una frase da disegnare ${i + 1}`)
     await phone.getByRole('button', { name: 'Invia', exact: true }).click()
@@ -115,6 +139,10 @@ try {
   }
   await screen.locator('.chain-entries').waitFor()
   assert.equal(await screen.locator('.chain-entries li').count(), 3)
+  for (let chain = 0; chain < phones.length; chain++) {
+    for (const phone of phones)
+      await phone.getByRole('button', { name: 'Visualizzato', exact: true }).click()
+  }
   for (const phone of phones) {
     await phone.getByRole('heading', { name: 'Quale catena ti ha fatto più ridere?' }).waitFor({ timeout: 8000 })
     assert.ok(await phone.getByRole('button', { name: '(la tua)' }).isDisabled())

@@ -18,7 +18,7 @@ await build({
   entryNames: 'app',
   bundle: true,
   target: ['safari16', 'chrome110'],
-  loader: { '.woff2': 'file' },
+  loader: { '.woff2': 'file', '.mp4': 'dataurl' },
 })
 const started = Date.now()
 let now = started

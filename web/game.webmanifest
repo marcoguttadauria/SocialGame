@@ -1,0 +1,7 @@
+{
+  "name": "ZeroChiacchiere",
+  "display": "standalone",
+  "background_color": "#141416",
+  "theme_color": "#141416",
+  "icons": [{ "src": "/mascot.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

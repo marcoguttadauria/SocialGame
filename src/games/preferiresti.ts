@@ -233,6 +233,8 @@ export const preferiresti: Game = {
         !stage.startsWith('speech') && voters().length > 0 && answers.size === voters().length,
       view: (id) => ({
         ...question,
+        actorId: stage === 'speechA' ? defenders[0].id : stage === 'speechB' ? defenders[1].id
+          : stage === 'vote' && cavia ? target?.id : undefined,
         stage: stage === 'vote' && cavia ? 'cavia' : stage,
         detail:
           stage === 'speechA' || stage === 'speechB'

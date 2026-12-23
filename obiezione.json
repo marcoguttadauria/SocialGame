@@ -1,0 +1,406 @@
+{
+  "bar": [
+    {
+      "claim": "Un hot dog è un panino.",
+      "attack": "Se tagli il pane fino in fondo cambia categoria? Il würstel ha un suo formato.",
+      "defense": "Pane, ripieno e salse. Nessuno chiede il passaporto alla mortadella."
+    },
+    {
+      "claim": "La parte migliore della lasagna è l’angolo bruciacchiato.",
+      "attack": "Se vuoi il croccante, mangiati una patatina. Il centro resta cremoso.",
+      "defense": "Due lati di crosta e un cuore morbido. Perché altrimenti tutti litigano per gli angoli?"
+    },
+    {
+      "claim": "Chi manda un vocale oltre il minuto deve allegare il riassunto.",
+      "attack": "Se avessi tempo di scrivere non avrei mandato un vocale.",
+      "defense": "Tu risparmi tempo a parlare e io devo interrompere la musica per scoprire che arrivi tardi."
+    },
+    {
+      "claim": "Il conto si divide sempre in parti uguali.",
+      "attack": "Il mio bicchiere d’acqua non deve finanziare il tuo terzo gin tonic.",
+      "defense": "Il tempo perso a fare i conti vale più di due patatine di differenza."
+    },
+    {
+      "claim": "Al cinema dovrebbe esserci un intervallo obbligatorio.",
+      "attack": "Interrompere un inseguimento per vendere popcorn è un delitto.",
+      "defense": "Prova a seguire il finale di un film di tre ore con la vescica piena."
+    },
+    {
+      "claim": "Il regalo migliore è una busta di soldi.",
+      "attack": "Il prezzo diventa l’unico messaggio del regalo.",
+      "defense": "Mai sbagliato taglia, colore o modello con una banconota."
+    },
+    {
+      "claim": "Chi cucina dovrebbe anche lavare i piatti.",
+      "attack": "Così chi mangia e basta viene premiato due volte.",
+      "defense": "Chi sporca dodici pentole per una frittata imparerà a organizzarsi."
+    },
+    {
+      "claim": "In vacanza bisogna poter abbandonare il gruppo senza dare spiegazioni.",
+      "attack": "Almeno avvisa chi sta prenotando il traghetto per otto.",
+      "defense": "Ho preso ferie dal lavoro, non per avere un altro capoufficio."
+    },
+    {
+      "claim": "Il karaoke dovrebbe essere vietato a chi sa cantare.",
+      "attack": "Ogni tanto ci vuole qualcuno che ricordi agli altri la melodia.",
+      "defense": "Dopo una voce da conservatorio chi trova il coraggio di stonare?"
+    },
+    {
+      "claim": "Chi dice «arrivo tra cinque minuti» deve condividere la posizione.",
+      "attack": "Trasformi un aperitivo in una missione di sorveglianza.",
+      "defense": "Vederti ancora a casa mi permette di ordinare senza sensi di colpa."
+    },
+    {
+      "claim": "Le riunioni di lavoro dovrebbero tenersi in piedi.",
+      "attack": "Punisci chi fa fatica a stare in piedi e lasci parlare il capo per un’ora.",
+      "defense": "Alla terza slide inutile tutti scoprono il dono della sintesi."
+    },
+    {
+      "claim": "Il lunedì si dovrebbe iniziare a lavorare a mezzogiorno.",
+      "attack": "La domenica sera si allungherebbe di tre ore e saremmo punto e a capo.",
+      "defense": "Meglio tre ore in meno che tre ore a fissare la posta senza capirla."
+    },
+    {
+      "claim": "A scuola dovrebbe esserci un voto per la capacità di perdere.",
+      "attack": "Chi decide quanta delusione è consentita dopo una sconfitta?",
+      "defense": "Saper stringere la mano all’avversario serve anche fuori dalla palestra."
+    },
+    {
+      "claim": "Il posto centrale in aereo ha diritto a entrambi i braccioli.",
+      "attack": "Le spalle larghe non spariscono per regolamento.",
+      "defense": "Uno ha il finestrino, uno ha il corridoio. Al terzo lasciamo almeno i gomiti."
+    },
+    {
+      "claim": "Dopo una settimana dall’uscita, gli spoiler sono leciti.",
+      "attack": "Chi lavora su turni si merita comunque il colpo di scena.",
+      "defense": "Quanto deve durare il silenzio mondiale per colpa della tua lista di serie arretrate?"
+    },
+    {
+      "claim": "Il vincitore di un gioco dovrebbe sempre riordinare la scatola.",
+      "attack": "Così si premia chi perde apposta per andare a dormire.",
+      "defense": "Gli altri hanno già sofferto abbastanza. Concedigli una piccola rivincita."
+    },
+    {
+      "claim": "La pizza del giorno dopo è più buona fredda.",
+      "attack": "La mozzarella è diventata una guarnizione di gomma.",
+      "defense": "La fetta si regge da sola e puoi mangiarla prima ancora di accendere il forno."
+    },
+    {
+      "claim": "I cani dovrebbero poter entrare in ufficio.",
+      "attack": "Fra allergie, abbai e riunioni online, chi porta i tappi per le orecchie?",
+      "defense": "Una passeggiata con il cane risolve più tensioni di una giornata di formazione."
+    },
+    {
+      "claim": "Alle feste è lecito sparire senza salutare.",
+      "attack": "Chi ti ha invitato passerà mezz’ora a cercarti fra i cappotti.",
+      "defense": "Un solo saluto innesca altri venti saluti e due bicchieri della staffa."
+    },
+    {
+      "claim": "La sveglia con il rinvio di cinque minuti va abolita.",
+      "attack": "Quei minuti sono l’unico lusso gratuito della mattina.",
+      "defense": "Chi divide il letto con te ha già sentito sei volte la stessa suoneria."
+    },
+    {
+      "claim": "I matrimoni dovrebbero avere una durata massima di quattro ore per legge.",
+      "attack": "Fra foto e parenti in ritardo restano venti minuti per ballare.",
+      "defense": "Quattro ore bastano per piangere, mangiare e capire chi è lo zio strano."
+    },
+    {
+      "claim": "A tavola il primo che prende il telefono paga il dolce a tutti.",
+      "attack": "Basta una chiamata della babysitter per rovinarti la serata.",
+      "defense": "Il rischio di comprare otto tiramisù rende tutti ottimi ascoltatori."
+    },
+    {
+      "claim": "Chi perde al fantacalcio deve smettere di commentare il calcio per un anno.",
+      "attack": "Scegliere una rosa e capire una partita sono talenti diversi.",
+      "defense": "Finalmente una conseguenza concreta per chi si crede un allenatore."
+    },
+    {
+      "claim": "Ogni città dovrebbe eleggere un sindaco adolescente per un giorno.",
+      "attack": "In un giorno non si impara neanche dove sono le chiavi del municipio.",
+      "defense": "Forse l’ultimo autobus smetterebbe di partire prima della fine del concerto."
+    },
+    {
+      "claim": "I musei dovrebbero far pagare l’uscita in base al gradimento.",
+      "attack": "Sarebbe impossibile programmare restauri e stipendi.",
+      "defense": "Più persone entrerebbero per curiosità e qualcuno pagherebbe anche il doppio."
+    },
+    {
+      "claim": "Chi fa la proposta di matrimonio in pubblico merita un no.",
+      "attack": "Se entrambi amano il palcoscenico, perché rovinargli il momento?",
+      "defense": "Un pubblico che applaude rende molto più difficile rispondere sinceramente."
+    },
+    {
+      "claim": "La patente andrebbe rifatta ogni cinque anni.",
+      "attack": "È una tassa sulla memoria dei quiz, non sulla prudenza.",
+      "defense": "Quante rotonde hai visto affrontare come un duello all’alba?"
+    },
+    {
+      "claim": "La settimana lavorativa dovrebbe durare quattro giorni, a parità di stipendio.",
+      "attack": "Nei servizi aperti ogni giorno bisogna coprire i turni mancanti.",
+      "defense": "Un giorno per le commissioni lascia finalmente due giorni di riposo vero."
+    },
+    {
+      "claim": "Gli animali domestici dovrebbero poter ereditare tutto.",
+      "attack": "Il gatto non può controllare se chi gestisce i soldi lo sta fregando.",
+      "defense": "Un parente che non ti ha mai chiamato ha meno meriti del cane che ti aspetta ogni sera."
+    },
+    {
+      "claim": "Nei ristoranti il menù cartaceo deve essere obbligatorio.",
+      "attack": "Un codice si aggiorna senza ristampare cinquanta copie ogni sera.",
+      "defense": "Per ordinare una carbonara non dovrei avere bisogno di batteria e campo."
+    },
+    {
+      "claim": "La musica in spiaggia dovrebbe essere permessa solo in cuffia.",
+      "attack": "Una partita di pallavolo senza colonna sonora perde metà del divertimento.",
+      "defense": "Il mare ha già una colonna sonora e il vicino non è il mio DJ."
+    },
+    {
+      "claim": "Chi invita a cena decide anche quando gli ospiti devono andarsene.",
+      "attack": "Con l’orario di uscita scritto sull’invito sembra una visita in carcere.",
+      "defense": "Se sto passando l’aspirapolvere sotto la tua sedia è già troppo tardi."
+    },
+    {
+      "claim": "Le recensioni online dovrebbero valere anche per i clienti.",
+      "attack": "Chi fa un reclamo giusto rischia una vendetta pubblica.",
+      "defense": "Sapere che il tavolo da dodici ha già saltato cinque prenotazioni serve."
+    },
+    {
+      "claim": "A Capodanno si dovrebbe andare a letto prima di mezzanotte.",
+      "attack": "L’unica tradizione che chiede di stare svegli e vuoi togliere anche quella?",
+      "defense": "La prima alba dell’anno è bellissima se riesci a tenere gli occhi aperti."
+    },
+    {
+      "claim": "È giusto mentire se qualcuno chiede come sta col nuovo taglio di capelli.",
+      "attack": "Se nessuno glielo dice lo rifarà identico per dieci anni.",
+      "defense": "Ormai li ha tagliati. Che beneficio trae dalla tua sincerità alle otto del mattino?"
+    },
+    {
+      "claim": "Una serie bella dovrebbe finire dopo una sola stagione.",
+      "attack": "Certi personaggi diventano interessanti solo quando invecchiano.",
+      "defense": "Meglio un finale voluto che tre stagioni per spiegare una resurrezione."
+    },
+    {
+      "claim": "Il lavoro da casa dovrebbe essere un diritto per chi può farlo.",
+      "attack": "Chi è appena arrivato impara anche ascoltando le conversazioni alla scrivania accanto.",
+      "defense": "Due ore di pendolarismo risparmiate al giorno sono dieci ore di vita alla settimana."
+    },
+    {
+      "claim": "I compleanni andrebbero festeggiati con un giorno di ferie pagato.",
+      "attack": "In una piccola attività basta avere due gemelli per mandare in crisi i turni.",
+      "defense": "È una ricorrenza prevedibile con un anno di anticipo, organizzarsi è facile."
+    },
+    {
+      "claim": "Ogni chat di gruppo dovrebbe scadere dopo un mese di silenzio.",
+      "attack": "Dove ritrovi l’indirizzo della casa al mare dell’anno scorso?",
+      "defense": "Nessuno vuole essere il primo a uscire dal gruppo della grigliata del 2017."
+    },
+    {
+      "claim": "L’ultima fetta di torta spetta a chi ha portato il dolce.",
+      "attack": "Se l’ha portata per offrirla dovrebbe lasciarla agli invitati.",
+      "defense": "L’ha scelta, trasportata in curva e tagliata per tutti. Un premio ci vuole."
+    }
+  ],
+  "uncensored": [
+    {
+      "claim": "Pagare per messaggi erotici personalizzati è già tradire.",
+      "attack": "Una fantasia commissionata resta una fantasia, come un romanzo scritto su misura.",
+      "defense": "Quando la fantasia ti saluta per nome e ti chiede com’è andata al lavoro, qualcosa cambia."
+    },
+    {
+      "claim": "Chi finge l’orgasmo perde il diritto di lamentarsi di come scopa il partner.",
+      "attack": "Una volta puoi averlo fatto per imbarazzo. Mica hai firmato un contratto a vita.",
+      "defense": "Hai dato cinque stelle a una prestazione di merda. Perché dovrebbe cambiare menù?"
+    },
+    {
+      "claim": "Al primo appuntamento bisognerebbe dichiarare subito le proprie perversioni.",
+      "attack": "Fra antipasto e primo vorrei almeno sapere come ti chiami.",
+      "defense": "Meglio dieci secondi di gelo che sei mesi a sperare che salti fuori una frusta."
+    },
+    {
+      "claim": "Guardare porno insieme dovrebbe contare come serata romantica.",
+      "attack": "Se per accendere la serata servono altre quattro persone sullo schermo, due domande me le farei.",
+      "defense": "Scegliete un film, condividete il divano e stavolta nessuno si addormenta."
+    },
+    {
+      "claim": "Scopare con un ex è una forma di riciclo responsabile.",
+      "attack": "Se l’hai buttato un motivo c’era. Controlla la data di scadenza.",
+      "defense": "Conosci già le istruzioni e risparmi tre settimane di chat imbarazzanti."
+    },
+    {
+      "claim": "Dopo una scopata deludente è lecito chiedere il rimborso del taxi.",
+      "attack": "Hai partecipato anche tu al disastro. Chi rimborsa l’altra metà?",
+      "defense": "Se il messaggio diceva «ti faccio vedere le stelle» e hai visto solo il soffitto, è pubblicità ingannevole."
+    },
+    {
+      "claim": "Le coppie dovrebbero poter rinegoziare la monogamia ogni anno.",
+      "attack": "Un ultimatum a scadenza fissa rende il rinnovo un incubo.",
+      "defense": "Parlare dei desideri prima che esplodano costa meno di un investigatore privato."
+    },
+    {
+      "claim": "Il numero di persone con cui hai scopato è un dato da portarsi nella tomba.",
+      "attack": "Può essere una conversazione divertente fra adulti che si fidano.",
+      "defense": "Un numero senza contesto diventa una classifica di cui nessuno ha chiesto l’iscrizione."
+    },
+    {
+      "claim": "Un vibratore è un regalo di nozze più utile di una planetaria.",
+      "attack": "Spiega tu alla nonna perché quel coso non ha le fruste.",
+      "defense": "Almeno questo elettrodomestico non finirà impolverato sopra il frigo."
+    },
+    {
+      "claim": "Chi manda una foto del cazzo non richiesta merita una recensione da una stella.",
+      "attack": "Anche una stroncatura regala al mittente l’attenzione che cercava.",
+      "defense": "Una risposta gelida sulla composizione fotografica stronca qualsiasi velleità da stallone."
+    },
+    {
+      "claim": "Fare sesso con i calzini è un segno di maturità.",
+      "attack": "Prova a sedurre qualcuno con due spugne da tennis e il logo sul polpaccio.",
+      "defense": "La vera sicurezza è sapere che puoi essere desiderabile anche coi piedi al caldo."
+    },
+    {
+      "claim": "Confessare una scappatella solo per sentirsi meglio è da stronzi.",
+      "attack": "Il partner ha diritto di scegliere con tutte le informazioni, anche se tu ti senti meglio.",
+      "defense": "Tu ti liberi del senso di colpa e regali all’altro sei mesi di insonnia."
+    },
+    {
+      "claim": "Una scopamicizia dovrebbe prevedere il preavviso di due settimane.",
+      "attack": "Il desiderio non è un rapporto di lavoro. Si può smettere in qualsiasi momento.",
+      "defense": "Un messaggio di cortesia evita di organizzare il venerdì attorno a una persona sparita."
+    },
+    {
+      "claim": "Un orgasmo deludente è peggio di una multa.",
+      "attack": "Prova a pagare il carro attrezzi con un abbraccio.",
+      "defense": "La multa almeno viene con una spiegazione precisa di cosa hai sbagliato."
+    },
+    {
+      "claim": "È più intimo condividere la cronologia del browser che farsi vedere nudi.",
+      "attack": "La cronologia è piena di ricerche fatte per scommessa. Il corpo è il tuo.",
+      "defense": "Il culo è uno. Le domande vergognose fatte alle tre di notte sono infinite."
+    },
+    {
+      "claim": "Il matrimonio dovrebbe scadere automaticamente ogni cinque anni.",
+      "attack": "Prova a chiedere un mutuo trentennale con un coniuge in prova.",
+      "defense": "Costringe a scegliersi di nuovo e rende inutile il divorzio per sfinimento."
+    },
+    {
+      "claim": "Ai funerali dovrebbe esserci un microfono aperto per chi odiava il defunto.",
+      "attack": "Il morto non può replicare e chi lo amava è già abbastanza a pezzi.",
+      "defense": "Persino il peggior stronzo del quartiere diventa un santo appena entra nella bara."
+    },
+    {
+      "claim": "Chi muore dovrebbe poter vietare ai parenti di pubblicare poesie di merda in sua memoria.",
+      "attack": "Il lutto appartiene anche a chi resta, rime baciate comprese.",
+      "defense": "Hai difeso la tua reputazione per ottant’anni e tua zia la distrugge con una colomba glitterata."
+    },
+    {
+      "claim": "Sul letto di morte è giusto rivelare tutti i segreti di famiglia.",
+      "attack": "Tu te ne vai e lasci agli altri la guerra civile al pranzo di Natale.",
+      "defense": "È l’ultima occasione per spiegare perché tutti somigliano al postino."
+    },
+    {
+      "claim": "Le bestemmie dovrebbero essere ammesse come attenuante dopo aver pestato un mattoncino a piedi nudi.",
+      "attack": "Se basta il dolore, ogni cantiere diventa un concilio al contrario.",
+      "defense": "È un riflesso involontario. Prova a dire «accipicchia» con un castello nel tallone."
+    },
+    {
+      "claim": "Le chiese vuote dovrebbero diventare discoteche.",
+      "attack": "Fra riverbero e vicini, il primo miracolo sarebbe ottenere i permessi.",
+      "defense": "Luci, fumo, gente che alza le mani e un tizio in consolle. Cambia pochissimo."
+    },
+    {
+      "claim": "Il paradiso sarebbe una rottura di coglioni dopo il primo secolo.",
+      "attack": "Con l’eternità davanti puoi finalmente imparare a suonare tutti gli strumenti.",
+      "defense": "Senza scadenze, tentazioni e pettegolezzi cosa racconti all’aperitivo?"
+    },
+    {
+      "claim": "La confessione dovrebbe prevedere il contraddittorio con l’ex.",
+      "attack": "Trasformi un momento di coscienza in una puntata di tribunale televisivo.",
+      "defense": "«Ho peccato un paio di volte» suona diverso quando entra chi ha gli screenshot."
+    },
+    {
+      "claim": "Un politico beccato a mentire dovrebbe leggere le proprie cazzate in diretta a cena.",
+      "attack": "Chi stabilisce il confine fra bugia, errore e promessa saltata?",
+      "defense": "La smentita in fondo al giornale non raggiunge chi ha sentito la balla in prima serata."
+    },
+    {
+      "claim": "I parlamentari dovrebbero vivere un anno con lo stipendio più basso che ritengono dignitoso.",
+      "attack": "Chi ha case e conti pieni supera la prova senza cambiare abitudini.",
+      "defense": "Prima di fare la predica sui sacrifici prova a scegliere tra dentista e affitto."
+    },
+    {
+      "claim": "La beneficenza filmata è pubblicità travestita da bontà.",
+      "attack": "Vedere una donazione può convincere altre cento persone a farne una.",
+      "defense": "Se la telecamera segue il benefattore anche quando piange, chi è il vero protagonista?"
+    },
+    {
+      "claim": "Chi evade le tasse dovrebbe avere il nome stampato sulle buche dell’asfalto.",
+      "attack": "Scaricare tutto sull’evasore è comodo per chi gestisce male i lavori.",
+      "defense": "Una targa rende visibile il costo collettivo del «senza fattura quanto viene?»."
+    },
+    {
+      "claim": "Il voto dovrebbe includere l’opzione «mandateli tutti a fanculo e riprovate».",
+      "attack": "Rischi di passare la vita in campagna elettorale.",
+      "defense": "Una scheda bianca non distingue la protesta da chi ha dimenticato la matita."
+    },
+    {
+      "claim": "È lecito fare battute di merda su qualsiasi tragedia, se fanno davvero ridere.",
+      "attack": "Una risata può uscire anche per disagio e non cancella il bersaglio della battuta.",
+      "defense": "L’umorismo nero è spesso il primo modo in cui chi c’era riesce a parlarne."
+    },
+    {
+      "claim": "Una battuta offensiva riuscita merita più rispetto di una scusa scritta dall’ufficio stampa.",
+      "attack": "Una bella battuta può comunque rendere la vita impossibile a chi la subisce.",
+      "defense": "Almeno per la battuta qualcuno si è preso la responsabilità di scrivere qualcosa di suo."
+    },
+    {
+      "claim": "Chi pretende sincerità assoluta dovrebbe accettare anche «tuo figlio mi sta sul cazzo».",
+      "attack": "La sincerità senza tatto è solo maleducazione con un alibi.",
+      "defense": "Se chiedi per la sesta volta quanto sia adorabile, accetta il rischio della risposta."
+    },
+    {
+      "claim": "I ristoranti dovrebbero poter applicare un supplemento per clienti rompicoglioni.",
+      "attack": "Un cameriere di cattivo umore potrebbe tassare pure chi segnala un’allergia.",
+      "defense": "Se fai rifare tre volte un cocktail per il colore del ghiaccio, il tempo del personale costa."
+    },
+    {
+      "claim": "Chi intasa il cesso a una festa ha il dovere morale di confessare.",
+      "attack": "Meglio risolvere in silenzio che convocare tutti davanti alla scena del crimine.",
+      "defense": "Il prossimo innocente che entra si prende la colpa e forse anche l’allagamento."
+    },
+    {
+      "claim": "Scorreggiare davanti al partner è un traguardo più serio del primo «ti amo».",
+      "attack": "Confondere l’intimità con la guerra chimica è il primo passo verso il divano.",
+      "defense": "Le parole si possono fingere. La fiducia necessaria dopo una zuppa di fagioli è autentica."
+    },
+    {
+      "claim": "Gli addii al celibato con spogliarello sono la fiera dell’ipocrisia.",
+      "attack": "Uno spettacolo concordato con il partner non viola alcuna promessa.",
+      "defense": "Chiamarla «ultima notte di libertà» è una splendida premessa per il matrimonio."
+    },
+    {
+      "claim": "Mettere «imprenditore» nella bio di un’app di incontri dovrebbe richiedere l’ultima dichiarazione dei redditi.",
+      "attack": "Un’impresa appena nata può perdere soldi senza essere inventata.",
+      "defense": "Finalmente si distingue chi ha un’azienda da chi rivende le scarpe del fratello."
+    },
+    {
+      "claim": "Un tradimento virtuale con un chatbot è più umiliante di uno vero.",
+      "attack": "Il rivale si spegne con un pulsante e non te lo ritrovi al supermercato.",
+      "defense": "Ti hanno mollato per un modello che costa meno dell’abbonamento in palestra."
+    },
+    {
+      "claim": "A Natale ogni famiglia dovrebbe poter escludere un parente con voto segreto.",
+      "attack": "Passereste il resto dell’anno a cercare alleanze contro la zia.",
+      "defense": "Una sedia vuota costa meno di tre ore di litigio sull’eredità."
+    },
+    {
+      "claim": "Il gruppo degli amici ha il diritto di mettere il veto al ritorno con l’ex.",
+      "attack": "Gli amici hanno sentito solo la versione incazzata delle tre di notte.",
+      "defense": "Chi ha passato sei mesi a raccogliere i cocci dovrebbe avere voce sul prossimo lancio."
+    },
+    {
+      "claim": "Una brutta persona può fare arte talmente bella da meritare comunque i nostri soldi.",
+      "attack": "Ogni biglietto comprato gli restituisce potere e paga pure i suoi avvocati.",
+      "defense": "A un film lavorano centinaia di persone che non hanno scelto le stronzate del protagonista."
+    }
+  ]
+}

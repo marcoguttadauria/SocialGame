@@ -79,6 +79,31 @@ test('senza risposte nessuno guadagna punti', () => {
   assert.ok(room.members.every((p) => p.points === 0))
 })
 
+test('Lo schermo mostra indovinate, passate, sbagliate e carta scaduta solo al termine del turno', () => {
+  const room = setup()
+  advance(room)
+  const who = room.members.find((p) => room.view(p.id).question?.canAnswer)!
+  const id = room.view().question!.id
+  const plays = ['correct', 'pass', 'wrong', 'correct', 'undo']
+  const cards = plays.map((action) => {
+    const card = room.view(who.id).question!.bunny!.card!
+    room.answer(who.id, id, action, room.deadline - 1)
+    assert.equal(room.view().question!.bunny?.cards, undefined)
+    return card
+  })
+  advance(room)
+  assert.deepEqual(room.view().question!.bunny?.cards, [
+    { label: cards[0], status: 'correct' },
+    { label: cards[1], status: 'pass' },
+    { label: cards[2], status: 'wrong' },
+    { label: cards[3], status: 'wrong' },
+    { label: cards[4], status: 'wrong' },
+  ])
+  assert.equal(room.view().question!.received, 1)
+  advance(room)
+  assert.equal(room.view().question!.bunny?.cards, undefined)
+})
+
 test('il suggeritore viene sostituito anche durante la preparazione e il rientrato resta spettatore', () => {
   const cfg = structuredClone(defaults)
   cfg.match.roundOrder = ['bunny_hops']

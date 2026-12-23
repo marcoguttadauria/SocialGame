@@ -1,4 +1,4 @@
-import { bunnyTeams, type Game, type Outcome, type Player, type QuestionView } from './round.ts'
+import { bunnyTeams, type BunnyCardResult, type Game, type Outcome, type Player, type QuestionView } from './round.ts'
 
 type Category = 'mimo' | 'descrizione' | 'suoni'
 const labels: Record<Category, string> = { mimo: 'Mimo', descrizione: 'Descrizione', suoni: 'Canzoni' }
@@ -38,7 +38,8 @@ export const bunnyHops: Game = {
     let id = ''
     let current = ''
     let correct = 0
-    let canUndo = false
+    let turnCards: { label: string; status: BunnyCardResult }[] = []
+    let lastCorrect: (typeof turnCards)[number] | undefined
     let suggester: Player | undefined
     let result: QuestionView['result']
     let cancelled = false
@@ -54,7 +55,8 @@ export const bunnyHops: Game = {
         const team = teams[teamIndex()]
         suggester = team[Math.floor(index / 2) % team.length]
         correct = 0
-        canUndo = false
+        turnCards = []
+        lastCorrect = undefined
       } else {
         preparing = false
         if (!suggester || !active(suggester)) suggester = teams[teamIndex()].find(active)
@@ -67,13 +69,16 @@ export const bunnyHops: Game = {
     function answer(playerId: string, value: string) {
       if (preparing || result || !suggester || playerId !== suggester.id || !active(suggester))
         throw new Error('Azione non disponibile.')
-      if (value === 'undo' && canUndo) {
+      if (value === 'undo' && lastCorrect) {
         correct--
-        canUndo = false
-      } else if ((value === 'correct' || value === 'pass') && current) {
+        lastCorrect.status = 'wrong'
+        lastCorrect = undefined
+      } else if ((value === 'correct' || value === 'pass' || value === 'wrong') && current) {
+        const played: (typeof turnCards)[number] = { label: current, status: value }
+        turnCards.push(played)
         if (value === 'correct') {
           correct++
-          canUndo = true
+          lastCorrect = played
         }
         current = cards[category()].shift() ?? ''
       } else throw new Error('Azione non valida.')
@@ -82,6 +87,7 @@ export const bunnyHops: Game = {
       if (result) return
       const outcomes: Record<string, Outcome> = {}
       if (!preparing) {
+        if (current) turnCards.push({ label: current, status: 'wrong' })
         words[teamIndex()] += correct
         results[index] = `${labels[category()]} · Squadra ${bunnyTeams[teamIndex()]}: ${correct}`
         if (teamIndex() === 1) {
@@ -149,6 +155,7 @@ export const bunnyHops: Game = {
           expected: 0,
           canAnswer: !!personal,
           noSelf: false,
+          actorId: suggester?.id,
           bunny: {
             category: labels[category()],
             stage: preparing ? 'prepare' : result ? 'result' : 'play',
@@ -159,8 +166,9 @@ export const bunnyHops: Game = {
             instruction,
             restriction,
             card: personal ? current : undefined,
+            cards: !playerId && result ? turnCards : undefined,
             song: category() === 'suoni',
-            canUndo: !!personal && canUndo,
+            canUndo: !!personal && !!lastCorrect,
           },
           detail,
           result: !preparing ? result : undefined,

@@ -91,7 +91,7 @@
     "catena_disegni": {
       "writeTimeSec": 25,
       "drawTimeSec": 105,
-      "showTimeSec": 12,
+      "showTimeSec": 120,
       "voteTimeSec": 20,
       "winPoints": 150
     },
@@ -107,10 +107,10 @@
     "preferiresti": {
       "questionsCount": 5,
       "caviaQuestionsRatio": 0.4,
-      "standardVoteTimeSec": 12,
-      "caviaVoteTimeSec": 10,
+      "standardVoteTimeSec": 60,
+      "caviaVoteTimeSec": 60,
       "debateSpeechPerPlayerSec": 60,
-      "debateRevoteTimeSec": 10,
+      "debateRevoteTimeSec": 60,
       "allInEnabled": true,
       "allInMultiplier": 2.0,
       "majorityPoints": 100,
@@ -241,6 +241,27 @@
       "betTimeSec": 30,
       "answerTimeSec": 20,
       "correctPoints": 150
+    },
+    "obiezione": {
+      "assignTimeSec": 15,
+      "prepareTimeSec": 15,
+      "teamTimeSec": 120,
+      "verdictTimeSec": 20,
+      "pack": "bar",
+      "exchanges": 3,
+      "target": 5,
+      "helps": 3,
+      "cardPoints": 100,
+      "judgePoints": 50
+    },
+    "impostore": {
+      "pack": "bar",
+      "clueTimeSec": 15,
+      "discussionTimeSec": 40,
+      "voteTimeSec": 20,
+      "guessTimeSec": 15,
+      "impostorPoints": 300,
+      "detectivePoints": 200
     },
     "bunny_hops": {
       "turnTimeSec": 60,
