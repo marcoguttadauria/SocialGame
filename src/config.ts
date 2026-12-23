@@ -2,11 +2,12 @@ import { randomInt, randomUUID } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import defaults from '../config.default.json' with { type: 'json' }
 import deck from '../deck.json' with { type: 'json' }
+import wavelengthCards from '../wavelength.json' with { type: 'json' }
 import debateCards from '../obiezione.json' with { type: 'json' }
 import impostoreCards from '../impostore.json' with { type: 'json' }
 import bunnyPlusCards from '../bunny-zerochiacchiere-plus.json' with { type: 'json' }
 import bunnyCards from '../bunny-decks.json' with { type: 'json' }
-import { isGameId, parseDebateSettings, parseImpostorePack, type DebateLineup } from './match-settings.ts'
+import { isGameId, parseWaveSettings, parseDebateSettings, parseImpostorePack, type DebateLineup } from './match-settings.ts'
 import { parseTriviaSelection } from './trivia-cards.ts'
 import { definition as panicoTotale } from './arcade/panico_totale/index.ts'
 
@@ -37,6 +38,11 @@ export function validate(cfg: Config) {
     !Array.isArray(match.roundOrder) ||
     !match.roundOrder.length ||
     !match.roundOrder.every(isGameId) ||
+    !['base', 'standard', 'expert'].includes(games.alta_marea?.mode) ||
+    !games.wavelength ||
+    ![games.wavelength.cardTimeSec, games.wavelength.clueTimeSec, games.wavelength.dialTimeSec,
+      games.wavelength.sideTimeSec].every(n => Number.isFinite(n) && n > 0) ||
+    ![games.alta_marea?.bidTimeSec, games.alta_marea?.playTimeSec].every(n => Number.isFinite(n) && n > 0) ||
     !guessing ||
     !chain ||
     ![guessing.chooseTimeSec, guessing.guessTimeSec, chain.writeTimeSec, chain.drawTimeSec,
@@ -204,6 +210,7 @@ export function validate(cfg: Config) {
     throw new Error('Configurazione non valida. Controlla config.json o ripristina i valori iniziali.')
   }
   parseDebateSettings(debate)
+  parseWaveSettings(games.wavelength)
   parseImpostorePack(impostore.pack)
   parseTriviaSelection(games.trivia)
   panicoTotale.validateSettings(games.panico_totale)
@@ -220,6 +227,7 @@ export function loadConfig(file = 'config.json', reset = false): Config {
     games: {
       ...defaults.games,
       ...saved.games,
+      wavelength: { ...defaults.games.wavelength, ...saved.games?.wavelength },
       trivia: { ...defaults.games.trivia, ...saved.games?.trivia },
       obiezione: { ...defaults.games.obiezione, ...saved.games?.obiezione },
       impostore: { ...defaults.games.impostore, ...saved.games?.impostore },
@@ -280,6 +288,10 @@ export function loadConfig(file = 'config.json', reset = false): Config {
 }
 
 const nonempty = (s: string) => typeof s === 'string' && s.trim().length > 0
+if (![wavelengthCards.base, wavelengthCards.advanced].every(cards =>
+  cards.length >= 2 && cards.length % 2 === 0 && cards.every(card =>
+    [card.it, card.en, card.es].every(pair => Array.isArray(pair) && pair.length === 2 && pair.every(nonempty)))))
+  throw new Error('Controlla le carte in wavelength.json')
 if (![debateCards.bar, debateCards.uncensored].every((cards) =>
   cards.length && cards.every((c) => [c.claim, c.attack, c.defense].every(nonempty))))
   throw new Error('Controlla le carte in obiezione.json')
@@ -360,6 +372,11 @@ export function createDeck(randomness = liveRandomness) {
     randomness,
     bunnyCards,
     bunnyPlusCards,
+    wavelength: {
+      base: pile(wavelengthCards.base, () => randomness.fraction()),
+      advanced: pile(wavelengthCards.advanced, () => randomness.fraction()),
+      mixed: pile([...wavelengthCards.base, ...wavelengthCards.advanced], () => randomness.fraction()),
+    },
     addPhoto: (photo: string) => {
       photos.push(photo)
       images = []

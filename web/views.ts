@@ -1,3 +1,4 @@
+import { waveDial } from './wavelength.ts'
 import { gameLogo } from './game-art.ts'
 import { arcadePresentation } from './arcade/core/presentation.ts'
 import type { MacStatus } from '../src/macos.ts'
@@ -6,7 +7,7 @@ import { avatar, icon } from './icons.ts'
 import type { BunnyCardResult, BunnyTeam, QuestionView } from '../src/games/round.ts'
 import type { Snapshot } from '../src/room.ts'
 import type { Network } from '../src/network.ts'
-import { cardPacks, debateFields, maxTurnsPerRound, type CardPack, type GameSettings, type RoundSettings } from '../src/match-settings.ts'
+import { playerLimitError, waveModes, waveLanguages, wavePacks, cardPacks, debateFields, maxTurnsPerRound, type CardPack, type GameSettings, type RoundSettings } from '../src/match-settings.ts'
 import { drawingColor, drawingLimits, drawingSize, drawingTools } from '../src/drawing.ts'
 
 export type State = Snapshot & {
@@ -79,7 +80,15 @@ function roundPlan(s: State) {
     <ol>${s.roundTitles.map((title, i) => `<li>${s.roundIds ? gameLogo(s.roundIds[i]) : ''}${esc(title)}</li>`).join('')}</ol></details>`
 }
 
+function lobbyReady(s: State) {
+  return s.active >= s.min && !s.roundIds?.some(id => playerLimitError(id, s.players.length, s.active))
+}
+
 function lobbyStatus(s: State) {
+  for (const game of s.roundIds ?? []) {
+    const error = playerLimitError(game, s.players.length, s.active)
+    if (error) return error
+  }
   const missing = s.min - s.active
   if (missing > 0) return missing === 1 ? 'Manca un giocatore per iniziare.' : `Mancano ${missing} giocatori per iniziare.`
   if (s.isHost) return 'Puoi iniziare la partita.'
@@ -106,7 +115,7 @@ function lobby(s: State) {
     <section class="players panel">
       <div class="row"><h2>${icon('people')} Giocatori</h2><b class="count">${s.active} <em>/ ${s.max}</em></b></div>
       ${s.players.length ? roster(s) : `<div class="empty"><div>${[0, 1, 2, 3].map((i) => avatar(i, true)).join('')}</div>In attesa dei giocatori…</div>`}
-      <div class="bottom"><span class="lobby-status ${s.active >= s.min ? 'ready' : ''}">${icon(s.active >= s.min ? 'check' : 'people')} ${lobbyStatus(s)}</span>${roundPlan(s)}</div>
+      <div class="bottom"><span class="lobby-status ${lobbyReady(s) ? 'ready' : ''}">${icon(lobbyReady(s) ? 'check' : 'people')} ${lobbyStatus(s)}</span>${roundPlan(s)}</div>
       ${s.players.length === 0 ? `<div class="test-invite"><p>Giochi da solo?</p><button class="secondary" data-action="test_start" data-value="sputtanamento">Apri modalità test</button></div>` : ''}
     </section>
   </div>`
@@ -186,6 +195,8 @@ export function rulesDialog(s: State) {
       ['indovina_parola', 'Indovina la parola'],
       ['catena_disegni', 'Catena di disegni'],
       ['fabbrica_meme', 'Fabbrica del meme'],
+      ['alta_marea', 'Alta Marea'],
+      ['wavelength', 'Wavelength'],
       ['preferiresti', 'Preferiresti'],
       ['obiezione', 'Obiezione!'],
       ['bunny_hops', 'Bunny Hops'],
@@ -269,12 +280,23 @@ function packSelect(index: number, selected: CardPack) {
     `<option value="${id}" ${selected === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`
 }
 
-export function roundOptions(s: State, index: number, round: Pick<RoundSettings, 'game' | 'trivia' | 'debate' | 'impostorePack' | 'bunnyPlus'>) {
+export function roundOptions(s: State, index: number, round: Pick<RoundSettings, 'game' | 'trivia' | 'debate' | 'impostorePack' | 'bunnyPlus' | 'tideMode' | 'wave'>) {
   const settings = s.lobbySettings!
+  if (round.game === 'wavelength') {
+    const wave = round.wave ?? s.waveRules
+    const select = (name: 'mode' | 'pack' | 'language', label: string, values: Record<string,string>) =>
+      `<label>${label}<select name="wave-${name}-${index}">${Object.entries(values).map(([id,title]) =>
+        `<option value="${id}" ${wave[name] === id ? 'selected' : ''}>${title}</option>`).join('')}</select></label>`
+    return select('mode','Modalità',waveModes) + select('language','Lingua delle carte',waveLanguages) +
+      select('pack','Mazzo',wavePacks)
+  }
   if (round.game === 'bunny_hops') return `<fieldset class="trivia-filters">
     <legend>Mazzo ufficiale incluso</legend>
     <label><input type="checkbox" name="bunny-plus-${index}" ${round.bunnyPlus ? 'checked' : ''}> Aggiungi zerochiacchiere+ (18+)</label>
   </fieldset>`
+  if (round.game === 'alta_marea') return `<label>Mazzo missioni<select name="mode-${index}">${Object.entries({
+    base: 'Prima partita · 5 carte senza missioni', standard: 'Missioni normali', expert: 'Tutte le 36 missioni'
+  }).map(([id,label])=>`<option value="${id}" ${(round.tideMode ?? 'expert') === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`
   if (round.game === 'trivia') return roundTrivia(settings, index, round.trivia)
   if (round.game === 'impostore') return packSelect(index, round.impostorePack ?? settings.impostoreDefaultPack)
   if (round.game !== 'obiezione') return ''
@@ -480,6 +502,7 @@ function confirmChoice(q: QuestionView, label: string) {
 
 function phaseLabel(s: State) {
   const q = s.question!
+  if (q.tide) return q.category + ' · ' + phaseName(s)
   const count = q.count > 1 && q.kind !== 'chain_vote' ? ` · ${q.index} / ${q.count}` : ''
   return phaseName(s) + count
 }
@@ -539,6 +562,86 @@ function question(s: State, host: boolean) {
   ) => host
     ? `<div class="question panel"><div class="row"><span class="tag">${esc(phaseLabel(s))}</span>${roundContext(s)}${s.deadline ? timer : ''}</div>${s.deadline ? timeTrack : ''}<h1>${esc(heading)}</h1>${hostContext}${actions}</div>`
     : playerQuestion(s, q.prompt, actions, options)
+
+  if (q.wave) {
+    const w = q.wave
+    const { stage, teams, mine, active, remaining } = w
+    const coop = remaining !== undefined
+    const psychic = q.actorId === s.me
+    const title = coop ? 'Cooperativa' : mine === undefined ? 'Spettatore' : teams[mine].label
+    const pair = (words: string[]) => `<span class="wave-pair"><span>⟵<b>${esc(words[0])}</b></span><span>⟶<b>${esc(words[1])}</b></span></span>`
+    const media = waveDial(w, stage === 'dial' && q.canAnswer) + (w.spectrum ? pair(w.spectrum) : '')
+    const board = `<div class="wave-board">${teams.map((team, i) =>
+      `<div class="${i === active ? 'wave-active' : ''}"><strong>${team.label} · ${team.score}${team.gain ? ' (+' + team.gain + ')' : ''}</strong>
+      ${coop ? `<span>Carte rimaste · ${remaining}</span>` : `<span>${team.members.map(esc).join(' · ')}</span>`}</div>`
+    ).join('')}</div>`
+    const info = [
+      w.side ? 'Pronostico ' + teams[1 - active].label + (w.side === 'left' ? ' · Sinistra' : ' · Destra') : '',
+      q.detail,
+    ].filter(Boolean).join(' · ')
+    const note = info ? `<div class="wave-note">${esc(info)}</div>` : ''
+    if (host) return render(note + board, {}, media)
+    let actions = ''
+    let instruction = ''
+    if (w.faces) {
+      actions = w.faces.map((words, i) =>
+        `<button class="wave-face" data-action="answer" data-value="${i}">${pair(words)}</button>`).join('')
+      instruction = 'Scegli una coppia. Poi vedrai il bersaglio segreto.'
+    } else if (stage === 'clue' && q.canAnswer) {
+      actions = '<button class="primary" data-action="answer" data-value="clue">Ho dato l’indizio</button>'
+      instruction = 'Tieni nascosto il telefono. Una sola idea, senza numeri né sinonimi. Poi fai silenzio.'
+    } else if (stage === 'dial' && q.canAnswer) {
+      instruction = 'Trascina la lancetta o tocca il quadrante. Conferma quando siete d’accordo.'
+      actions = `<div class="wave-adjust">
+        <button class="secondary" data-wave-step="-1" aria-label="Sposta a sinistra">←</button>
+        <button class="primary" data-action="answer" data-value="lock">Conferma</button>
+        <button class="secondary" data-wave-step="1" aria-label="Sposta a destra">→</button></div>`
+    } else if (stage === 'side' && q.canAnswer) {
+      instruction = 'Da che parte della lancetta si trova il centro? Scegliete insieme.'
+      actions = `<div class="wave-sides"><button class="primary" data-action="answer" data-value="left">← Sinistra</button>
+        <button class="primary" data-action="answer" data-value="right">Destra →</button></div>`
+    } else if (stage === 'dial' || stage === 'side') {
+      instruction = psychic ? 'Resta in silenzio e non dare suggerimenti.' :
+        stage === 'dial' ? 'Quando la lancetta si ferma, scegliete sinistra o destra.' : 'Attendete la scelta degli avversari.'
+    }
+    return render(actions + note + board, {
+      badge: psychic && stage !== 'reveal' ? title + ' · Sensitivo' : title,
+      media: w.faces ? '' : media, instruction,
+    })
+  }
+  if (q.tide) {
+    const { mission, hand, table, stage, finished } = q.tide
+    const total = table.reduce((sum, p) => sum + (p.bid ?? 0), 0)
+    const banner = `<div class="tide-mission${mission.expert ? ' expert' : ''}">
+      <b>${mission.size}</b><div><strong>${esc(mission.name)}${mission.expert ? ' · Esperta' : ''}</strong>
+      <div>${esc(mission.rule)}</div></div></div>`
+    const info = stage === 'bid' ? `Puntate · ${total} in totale. La somma finale deve essere diversa da ${q.count}.`
+      : stage === 'preview' ? 'Le carte verranno coperte allo scadere del tempo.'
+      : q.expected > 1 && !result ? `${q.received} / ${q.expected} scelte confermate` : ''
+    const scores = `<div class="tide-table">
+      <small>M = mazziere · Carta · Prese / Puntata · Onde</small>
+      ${table.map(p => `<div class="${p.won ? 'caught' : ''}">
+        <strong>${p.dealer ? 'Ⓜ ' : ''}${esc(p.name)}${p.linked ? ' → '+esc(p.linked) : ''}
+        ${p.hand ? `<small>${p.hand.join(' · ')}</small>` : ''}</strong>
+        <span>${p.card ?? '–'}</span><b>${p.taken} / ${p.bid ?? '–'}</b>
+        <b>≈ ${p.penalty}${p.change === undefined ? '' : ` (${p.change>0?'+':''}${p.change})`}</b></div>`).join('')}</div>`
+    if (host) return render(banner + `<p>${info}</p>` + scores)
+    const cards = hand.length && (!q.canAnswer || !['play','pass','swap'].includes(stage) || mission.effect === 'extreme')
+      ? `<div class="tide-hand">${hand.map(card => `<b>${card}</b>`).join('')}</div>` : ''
+    const joker = q.options.filter(o => o.id.startsWith('J'))
+    const buttons = q.options.filter(o => !o.id.startsWith('J'))
+    const actions = q.canAnswer
+      ? `<div class="tide-hand">${buttons.map(o =>
+          `<button ${optionAction(q, o.id)}>${esc(o.label)}</button>`).join('')}</div>
+          ${joker.length ? `<label class="tide-joker">Jolly<select id="tide-joker">
+          <option value="" disabled ${!q.draft?.startsWith('J') ? 'selected' : ''}>Scegli da 0 a 56</option>
+          ${joker.map(o=>`<option value="${o.id}" ${q.draft===o.id?'selected':''}>${o.label}</option>`).join('')}</select></label>` : ''}
+          ${confirmChoice(q, stage === 'bid' ? 'Conferma puntata' : stage === 'play' ? 'Gioca la carta' : 'Conferma')}`
+      : !result && q.selected ? '<p class="sent">Scelta confermata</p>' : ''
+    return render(actions + scores, {
+      media: banner + cards, caption: finished ? 'Fine partita' : info,
+    })
+  }
 
   if (q.kind === 'impostore' && q.impostore) {
     const round = q.impostore
@@ -1027,8 +1130,8 @@ export function page(s: State, host: boolean) {
       <div class="welcome">${avatar(me!.avatar)}<div><h2>Ci sei, ${esc(me!.name)}!</h2>
         ${s.isHost ? `<strong>${icon('crown')} Sei l’host</strong>` : 'Guarda lo schermo comune'}</div></div>
       <div class="match-lobby">
-        <p class="lobby-status ${s.active >= s.min ? 'ready' : ''}">${icon(s.active >= s.min ? 'check' : 'people')}${lobbyStatus(s)}</p>
-        ${s.isHost ? `<button class="primary" data-action="start" ${s.active < s.min ? 'disabled' : ''}>${icon('play')} Inizia partita</button>
+        <p class="lobby-status ${lobbyReady(s) ? 'ready' : ''}">${icon(lobbyReady(s) ? 'check' : 'people')}${lobbyStatus(s)}</p>
+        ${s.isHost ? `<button class="primary" data-action="start" ${!lobbyReady(s) ? 'disabled' : ''}>${icon('play')} Inizia partita</button>
           <button class="secondary" data-action="match-settings" aria-label="Impostazioni partita">
             <span>${icon('settings')} Impostazioni partita</span>
             <span class="saved-label">${icon('check')} Impostazioni salvate</span>

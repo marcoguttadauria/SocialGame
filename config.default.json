@@ -101,6 +101,16 @@
       "winGroupPoints": 220,
       "secondPlacePoints": 100
     },
+    "alta_marea": { "bidTimeSec": 25, "playTimeSec": 15, "mode": "expert" },
+    "wavelength": {
+      "mode": "auto",
+      "language": "it",
+      "pack": "mixed",
+      "cardTimeSec": 15,
+      "clueTimeSec": 45,
+      "dialTimeSec": 60,
+      "sideTimeSec": 15
+    },
     "preferiresti": {
       "questionsCount": 5,
       "caviaQuestionsRatio": 0.4,

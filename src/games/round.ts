@@ -29,6 +29,8 @@ export type BunnyCardResult = 'correct' | 'pass' | 'wrong'
 export interface QuestionView {
   id: string
   kind:
+    | 'alta_marea'
+    | 'wavelength'
     | 'arcade'
     | 'bunny'
     | 'debate'
@@ -120,6 +122,8 @@ export interface QuestionView {
     song: boolean
     canUndo: boolean
   }
+  tide?: import('./alta_marea.ts').TideView
+  wave?: import('./wavelength.ts').WaveView
   arcade?: ArcadeFrame
   detail?: string
   category?: string

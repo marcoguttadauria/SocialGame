@@ -63,6 +63,20 @@ const art: Partial<Record<GameId, GameArt>> = {
       <path fill="#191920" d="M21 49h22v11H26Zm32 0h22l-5 11H53Zm-10 2h10"/>
       <path d="M36 68h24q-12 15-24 0Z"/>`,
   },
+  wavelength: {
+    color: '#83e1d6',
+    motif: 'M4 28a16 16 0 0 1 32 0ZM20 28l7-12',
+    logo: `<path d="M6 67a42 42 0 0 1 84 0Z" fill="currentColor"/>
+      <path d="M15 67a33 33 0 0 1 66 0Z"/>
+      <path d="m48 67 14-29 12 9Z" fill="#ffb928" stroke="none"/>
+      <path d="M48 67 34 39" stroke="#ec3047" stroke-width="7"/>
+      <circle cx="48" cy="67" r="12" fill="#ff5c51"/>`,
+  },
+  alta_marea: {
+    color: '#47e3cf',
+    motif: 'M2 14q9-9 18 0t18 0M2 25q9-9 18 0t18 0',
+    logo: '<path fill="currentColor" d="M46 9v49H10ZM54 23l29 35H54Z"/><path d="M7 64h82L76 80H20Z"/>',
+  },
   preferiresti: {
     color: '#8faeff',
     motif: 'M5 10h28m-6-6 6 6-6 6M35 30H7m6-6-6 6 6 6',

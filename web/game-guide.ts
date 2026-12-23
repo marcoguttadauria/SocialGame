@@ -82,6 +82,18 @@ export function gameGuide(s: Snapshot): Guide {
         instructions: `${s.memeRules.mode === 'cards' ? 'Scegli' : 'Scrivi'} una didascalia per l’immagine, poi vota il meme migliore.`,
         scoring: `Il primo posto vale ${s.memeRules.winGroupPoints} punti. Nei gruppi da quattro in su il secondo vale ${s.memeRules.secondPlacePoints}. In parità il premio si divide.`,
       }
+    case 'wavelength':
+      return {
+        activity: s.waveRules?.mode === 'coop' || s.active < 4 ? 'Cooperativa · 7 carte' : 'Due squadre · 10 punti',
+        instructions: 'Il Sensitivo sceglie una coppia e vede il bersaglio segreto. Dà un indizio a voce, poi tace. I compagni discutono e spostano la lancetta. Gli avversari indovinano da che parte si trova il centro.',
+        scoring: 'I settori valgono 2, 3 o 4 punti. Gli avversari guadagnano 1 se indovinano il lato, salvo un centro perfetto. In cooperativa il centro vale 3 e aggiunge una carta. Chi vince ottiene 300 punti in classifica.',
+      }
+    case 'alta_marea':
+      return {
+        activity: '2–8 giocatori · fino a 6 onde',
+        instructions: 'Punta sul numero di prese che farai. Inizia il mazziere, poi si procede in ordine. La carta più alta vince la presa e chi vince apre la successiva. Segui la missione della mano.',
+        scoring: 'Ogni presa in più o in meno vale un’onda di penalità. A fine mano, se qualcuno ha almeno 6 onde, vince chi ne ha meno. Ogni vincitore guadagna 300 punti in classifica.',
+      }
     case 'preferiresti':
       return {
         activity: `${s.preferRules.questionsCount} dilemmi`,
@@ -145,6 +157,13 @@ export function gameDetails(s: Snapshot): string[] {
     case 'indovina_parola': return ['Chi disegna non può usare lettere o numeri. Gli altri inviano tentativi e possono riprovare dopo un errore.']
     case 'catena_disegni': return ['Le catene avanzano in parallelo: ognuno vede soltanto l’ultimo contributo. Con almeno cinque giocatori ci sono più passaggi. Se manca un contributo si passa avanti l’ultimo disponibile.']
     case 'fabbrica_meme': return ['Le didascalie restano anonime fino alla rivelazione. Nei gruppi grandi votano i giocatori delle altre batterie; nell’arena unica non è permesso l’autovoto. Possono applicarsi bonus e penalità dei confronti creativi.']
+    case 'wavelength': return [
+      'Da 2 giocatori. In automatico si gioca tutti insieme in 2 o 3, a squadre da 4 in su. La cooperativa è disponibile anche per gruppi più grandi.',
+      'Dai una sola idea, esistente e pertinente, senza usare gli estremi, sinonimi o numeri per indicare la posizione. Per esempio, tra caldo e freddo puoi dire «caffè». Evita spiegazioni e gesti.',
+      'La seconda squadra parte da 1. Il Sensitivo cambia a ogni mano. Con un centro da 4, se siete ancora sotto giocate di nuovo. A 10 o più vince chi è avanti. In parità si gioca una mano per parte finché qualcuno prevale.',
+      'In cooperativa saltate la scelta del lato. Esaurite le sette carte e gli eventuali bonus, vincete con almeno 16 punti.',
+    ]
+    case 'alta_marea': return ['Le 55 carte numerate valgono da 1 a 55. Il colore non conta. Quando giochi il Jolly scegli un valore da 0 a 56. A parità prevale la prima carta giocata.', 'Il mazziere cambia a ogni mano. La missione indica quante carte ricevi e può cambiare le regole o aggiungere penalità. In modalità Prima partita si usano sempre 5 carte senza missioni.']
     case 'preferiresti': return ['La minoranza coraggiosa deve avere almeno due giocatori e rispettare la soglia prevista. Un dissidente solitario può perdere punti. Nella Cavia tutti provano a prevedere una scelta segreta; se la Cavia non risponde, le previsioni non assegnano punti.']
     case 'obiezione': return ['Il giudice valuta il criterio estratto, non la propria opinione sulla tesi. I ruoli restano invariati per il turno. Se scade il tempo di rientro del giudice o di un’intera squadra, il turno si interrompe.']
     case 'bunny_hops': return ['Nel mimo non usare parole, suoni, oggetti o lettere. Nella descrizione non usare parti o derivati della soluzione, gesti, suoni, traduzioni o indizi sulle lettere. Nelle canzoni canticchia senza parole, gesti, oggetti o registrazioni. I passaggi sono illimitati.', 'Se entrambe le squadre restano a zero non si assegnano punti. Se alla conclusione una squadra ha meno di due giocatori connessi il round è annullato.']
@@ -161,6 +180,11 @@ export function phaseName(s: Snapshot): string {
   if (s.phase === 'ROUND_INTRO') return 'Preparazione'
   if (s.phase === 'ROUND_SCOREBOARD') return 'Classifica del round'
   if (!q) return 'Podio finale'
+  if (q.kind === 'wavelength') {
+    if (!q.wave) return 'Wavelength'
+    const label = {card:'Carta', clue:'Indizio', dial:'Quadrante', side:'Pronostico', reveal:'Bersaglio'}
+    return (q.wave.finished ? 'Fine partita' : (q.wave.tiebreak ? 'Spareggio' : 'Mano') + ' ' + q.index) + ' · ' + label[q.wave.stage]
+  }
   const clueRound = q.impostore?.clueRound
   const impostoreStages = {
     clue: clueRound && clueRound.count > 1 ? `Giro di indizi ${clueRound.index} di ${clueRound.count}` : 'Indizi',
@@ -171,6 +195,8 @@ export function phaseName(s: Snapshot): string {
     guess: 'Ultimo tentativo',
   }
   const labels = {
+    alta_marea: q.tide?.stage === 'bid' ? 'Puntate' : q.tide?.stage === 'preview' ? 'Memoria' :
+      q.tide?.stage === 'link' ? 'Compagno' : q.tide?.stage === 'pass' || q.tide?.stage === 'swap' || q.tide?.stage === 'pick' ? 'Scambio' : `Presa ${q.index} / ${q.count}`,
     quiz: 'Quiz', poll: 'Sondaggio', write: 'Scrittura', duel: 'Voto sulle risposte',
     draw: 'Disegno', art_vote: 'Voto sui disegni', title_write: 'Titolo falso',
     title_vote: 'Cerca il titolo vero', meme_write: 'Didascalie', meme_vote: 'Voto sui meme',
@@ -240,6 +266,18 @@ export function phaseRules(s: Snapshot): Record<string, string> {
       return {
         writeTimeSec: s.memeRules.mode === 'cards' ? 'Scegli una carta e conferma la didascalia.' : 'Scrivi una didascalia di massimo 180 caratteri e inviala.',
         voteTimeSec: 'Per ogni immagine scegli la didascalia più divertente tra quelle degli altri giocatori.',
+      }
+    case 'wavelength':
+      return {
+        cardTimeSec: 'Scegli una delle due facce. Allo scadere si usa la prima.',
+        clueTimeSec: 'Solo il Sensitivo vede il bersaglio. Dopo l’indizio premi «Ho dato l’indizio» o aspetta il timer.',
+        dialTimeSec: 'Vale l’ultima posizione condivisa. Se nessuno sposta o conferma la lancetta, la mano vale zero.',
+        sideTimeSec: 'Solo a squadre. Il primo compagno che sceglie decide per tutti. Senza risposta non si fanno punti.',
+      }
+    case 'alta_marea':
+      return {
+        bidTimeSec: 'Il totale delle puntate deve essere diverso dalle prese disponibili. L’ultimo giocatore vede solo le puntate consentite.',
+        playTimeSec: 'Gioca una carta a ogni presa. Se il tempo scade vale la tua ultima scelta, oppure la prima opzione valida. Le missioni Lampo e Nebbia hanno anteprime di 3 e 5 secondi.',
       }
     case 'preferiresti':
       return {

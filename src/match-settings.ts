@@ -19,6 +19,8 @@ const timerLabels: { [K in keyof Config['games']]: Partial<Record<keyof Config['
       voteTimeSec: 'Voto',
     },
     fabbrica_meme: { writeTimeSec: 'Didascalia', voteTimeSec: 'Voto' },
+    alta_marea: { bidTimeSec: 'Previsione', playTimeSec: 'Carta per presa' },
+    wavelength: { cardTimeSec: 'Scelta della faccia', clueTimeSec: 'Indizio', dialTimeSec: 'Quadrante', sideTimeSec: 'Sinistra o destra' },
     preferiresti: {
       standardVoteTimeSec: 'Scelta',
       caviaVoteTimeSec: 'Voto per la Cavia',
@@ -49,6 +51,34 @@ const timerLabels: { [K in keyof Config['games']]: Partial<Record<keyof Config['
   }
 
 export type GameId = keyof typeof timerLabels
+export const tideMin = 2
+export const tideMax = 8
+export const waveMin = 2
+export const waveTeamsMin = 4
+export const waveModes = { auto: 'Automatica · squadre da 4 in su', coop: 'Cooperativa per tutti' }
+export const waveLanguages = { it: 'Italiano', en: 'English', es: 'Español' }
+export const wavePacks = { mixed: 'Tutte le carte', base: 'Base', advanced: 'Avanzate' }
+export type WaveSettings = {
+  mode: keyof typeof waveModes
+  language: keyof typeof waveLanguages
+  pack: keyof typeof wavePacks
+}
+
+export function parseWaveSettings(input: unknown): WaveSettings {
+  if (!isRecord(input) || typeof input.mode !== 'string' || !Object.hasOwn(waveModes, input.mode) ||
+      typeof input.language !== 'string' || !Object.hasOwn(waveLanguages, input.language) ||
+      typeof input.pack !== 'string' || !Object.hasOwn(wavePacks, input.pack))
+    throw new Error('Impostazioni di Wavelength non valide.')
+  return { mode: input.mode, language: input.language, pack: input.pack } as WaveSettings
+}
+
+export function playerLimitError(game: string, seats: number, active = seats) {
+  if (game === 'wavelength' && active < waveMin) return 'Wavelength richiede almeno 2 giocatori connessi.'
+  return game === 'alta_marea' && (active < tideMin || seats > tideMax)
+    ? `Alta Marea richiede da ${tideMin} a ${tideMax} giocatori. I posti in riconnessione restano riservati.`
+    : ''
+}
+
 export const maxTurnsPerRound = 32
 export const cardPacks = { bar: 'Da bar', uncensored: 'Senza filtri · 18+', mixed: 'Entrambi · 18+' }
 export type CardPack = keyof typeof cardPacks
@@ -64,6 +94,8 @@ export type RoundSettings = {
   trivia?: TriviaSelection
   debate?: DebateSettings
   bunnyPlus?: boolean
+  tideMode?: 'base' | 'standard' | 'expert'
+  wave?: WaveSettings
   impostorePack?: CardPack
 }
 export type MatchSettings = { rounds: RoundSettings[]; revealSec: number; transitionSec?: number }
@@ -153,6 +185,9 @@ export function parseMatchSettings(input: unknown, cfg: Config, maxRounds: numbe
       throw new Error('Minigioco non valido.')
     if (round.game === 'bunny_hops' && round.bunnyPlus !== undefined && typeof round.bunnyPlus !== 'boolean')
       throw new Error('Opzione zerochiacchiere+ non valida.')
+    const mode = round.game === 'alta_marea' ? round.tideMode ?? cfg.games.alta_marea.mode : undefined
+    if (mode !== undefined && mode !== 'base' && mode !== 'standard' && mode !== 'expert')
+      throw new Error('Modalità Alta Marea non valida.')
     const turns = round.turns === undefined ? 1 : round.turns
     if (typeof turns !== 'number' || !Number.isInteger(turns) || turns < 1 || turns > maxTurnsPerRound)
       throw new Error(`Scegli da 1 a ${maxTurnsPerRound} turni per round.`)
@@ -167,6 +202,8 @@ export function parseMatchSettings(input: unknown, cfg: Config, maxRounds: numbe
       seconds,
       ...(round.turns === undefined ? {} : { turns }),
       ...(round.game === 'bunny_hops' && round.bunnyPlus === true ? { bunnyPlus: true } : {}),
+      ...(mode ? { tideMode: mode } : {}),
+      ...(round.game === 'wavelength' ? { wave: parseWaveSettings(round.wave ?? cfg.games.wavelength) } : {}),
       ...(round.game === 'obiezione'
         ? { debate: parseDebateSettings(round.debate === undefined ? cfg.games.obiezione : round.debate, players) }
         : {}),

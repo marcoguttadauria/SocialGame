@@ -83,6 +83,83 @@ In lobby i giocatori possono caricare fino a 16 foto complessive per la partita;
 
 Fino a cinque giocatori gareggiano insieme; con gruppi più grandi si formano batterie bilanciate e votano i giocatori delle altre batterie. Nell’arena unica tutti votano, senza autovoto. Le didascalie sono anonime fino alla rivelazione. Il primo posto vale 220 punti, il secondo 100 nelle batterie di almeno quattro giocatori; in caso di parità il premio della posizione viene diviso. Si applicano i bonus di unanimità, taglia e voto vincente, oltre alle penalità AFK e zero voti. Scrittura e voto durano rispettivamente 30 e 12 secondi per impostazione predefinita.
 
+## Alta Marea
+
+Da 2 a 8 persone. Un turno di Alta Marea comprende tutte le mani necessarie per arrivare a 6 onde di penalità. In lobby i posti riservati per la riconnessione contano nel limite di otto. Se il gruppo cresce, l’host può sostituire il gioco senza rifare il programma.
+
+### Preparazione
+
+In **Impostazioni partita** scegli il mazzo. **Prima partita** distribuisce 5 carte a testa senza missioni. **Missioni normali** usa le 24 carte verdi. **Tutte le 36 missioni** aggiunge 12 carte esperte rosse ed è la modalità iniziale.
+
+Il [mazzo stampabile](./output/pdf/Alta-Marea.pdf) comprende 55 carte numerate, un Jolly, 36 missioni e 17 carte Onda fronte-retro. Ci sono anche sette promemoria. Stampa i 13 fogli A4 fronte-retro sul lato lungo al 100%. Per giocare su carta, tieni separati i tre mazzi e segna le puntate. Usa il fronte delle penalità per 1 onda e il retro per 3. Se esaurisci i segnalini, annota il totale. Nell’app il conteggio è automatico.
+
+### Una mano
+
+1. Il primo mazziere è il primo giocatore nell’elenco. Scopri una missione e distribuisci a ciascuno il numero di carte indicato, pescando fra i numeri da 1 a 55 e il Jolly. Metti da parte le altre carte coperte.
+2. **Puntate** · Dal mazziere, in ordine di posto, ciascuno dichiara quante prese farà. La somma deve essere diversa dalle prese disponibili. Con cinque prese e quattro già dichiarate, l’ultimo non può puntare uno. Nell’app hai 25 secondi per decidere.
+3. **Prese** · Apre il mazziere. Ciascuno gioca una carta, con 15 secondi per scelta nell’app. Vince il valore più alto indipendentemente dal colore. Il vincitore apre la presa successiva. Quando giochi il Jolly scegli un intero da 0 a 56. A parità prevale la prima carta in ordine di gioco, anche nelle prese simultanee.
+4. **Onde** · Quando tutti hanno esaurito la mano, conta una penalità per ogni presa in più o in meno rispetto alla puntata. Con una puntata di 1 e tre prese vinte ricevi 2 onde. Applica anche gli effetti della missione.
+5. **Fine** · Se almeno una persona raggiunge o supera 6 onde, vince chi ne ha meno, anche a pari merito. Ogni vincitore riceve 300 punti nella classifica di ZeroChiacchiere. Altrimenti passa il ruolo di mazziere al posto successivo, rimescola le carte numerate con il Jolly e scopri una nuova missione.
+
+### Missioni
+
+La regola sulla carta prevale su quella generale. Il foglio italiano descrive gli effetti senza elencare tutte le singole carte. Nomi, combinazioni, frequenze, valori delle due facce Onda e spareggio del Jolly sono scelte di questa edizione. Il [catalogo delle missioni](./src/games/marea-missions.ts) definisce le 36 varianti.
+
+| Missione normale | Effetto |
+| --- | --- |
+| Corrente | Dopo le puntate scegli una o due carte da passare nella direzione indicata. Tutti consegnano prima di ricevere. |
+| Vortice | Dopo le puntate passa tutta la mano nella direzione indicata. |
+| Divieto | Esclude la puntata 0 oppure 1. |
+| Specchio | Prima della tua puntata vedi solo le mani altrui. |
+| Rinforzi | Ricevi due carte, punti su tre prese e peschi la terza dopo le puntate. |
+| Acqua limpida | Dopo le puntate tutte le mani sono pubbliche. |
+| Salvagente | Se indovini scarta tante onde quanto avevi puntato, fino a zero. |
+| Onda unica | Tutti giocano insieme a carte coperte, poi scoprono la presa. |
+
+| Missione esperta | Effetto |
+| --- | --- |
+| Riflusso | Vince il valore più basso. |
+| Lampo | Hai 3 secondi per memorizzare la mano prima di puntare. |
+| Frangente | La prima presa, l’ultima o entrambe costano un’onda extra ciascuna, come indicato sulla carta. |
+| Nebbia | Dopo 5 secondi copri le carte, punti e giochi al buio. Se scopri il Jolly, ne scegli il valore. |
+| Eco | Non puoi ripetere la puntata appena dichiarata. |
+| In tandem | Dopo le puntate scegli un’altra persona. Aggiungi al tuo errore anche il suo, senza concatenare le scelte. |
+| Estremi | Gioca la carta più alta o più bassa. Con il Jolly puoi scegliere il valore. |
+| Scogliera | Se nella presa compare almeno un valore da 3 a 8, il vincitore riceve un’onda extra. |
+| Baratto | Dopo ogni presa, finché restano carte, il vincitore sceglie con chi scambiarne una. Entrambi scelgono la carta da cedere. |
+
+Nell’app il timer parte subito a ogni azione. Alla scadenza vale l’ultima selezione o, se manca, la prima opzione valida. I giocatori con sessione scaduta vengono sostituiti da scelte automatiche e non partecipano alla vittoria.
+
+## Wavelength
+
+In **Impostazioni partita** scegli Wavelength. Un turno comprende una partita completa. In modalità automatica si gioca in cooperativa con 2 o 3 persone e in due squadre equilibrate con 4–16. Puoi scegliere la cooperativa per tutto il gruppo anche da 4 in su. Il tetto di 16 dipende dalla stanza. Se inserisci altri minigiochi, valgono anche i loro limiti.
+
+Il [mazzo](./wavelength.json) contiene 168 coppie base e 84 avanzate. Puoi usare tutte le carte oppure scegliere una delle due raccolte. Le carte sono in italiano, con inglese e spagnolo selezionabili. Ogni pesca abbina due coppie casuali come facce di una carta. Le coppie escono senza ripetizioni fino a esaurimento del mazzo scelto.
+
+1. **Carta · 15 s.** Il Sensitivo sceglie una delle due facce sul telefono. Se scade il tempo, vale la prima. Tutti vedono i due estremi scelti.
+2. **Indizio · 45 s.** Solo il Sensitivo vede il bersaglio estratto a caso. Dice a voce una cosa che si collochi fra gli estremi proprio dove cade il centro. Per esempio, tra caldo e freddo può dire «caffè». Deve essere una sola idea, pertinente e già esistente, anche di fantasia. Evita le parole della carta, i sinonimi e i numeri per indicare la posizione. I nomi propri possono contenere numeri. Dopo l’indizio il Sensitivo conferma e resta in silenzio, senza gesti né spiegazioni.
+3. **Quadrante · 60 s.** I compagni discutono senza usare percentuali. Tutti possono trascinare la lancetta o toccare il quadrante. Al rilascio la posizione si aggiorna per tutti. Le frecce permettono piccole correzioni. Basta una conferma per bloccarla. Allo scadere conta l’ultima posizione condivisa. Se nessuno sposta o conferma la lancetta, la mano vale zero.
+4. **Pronostico · 15 s, solo a squadre.** Gli avversari decidono se il centro è a sinistra o a destra della lancetta. Vale la prima risposta. Senza risposta non ricevono punti.
+5. **Rivelazione.** Il quadrante si scopre. I settori valgono 2, 3, 4, 3 e 2 punti. Su un confine si applica il valore più alto. Fuori bersaglio si fanno zero punti. Un pronostico giusto vale 1 punto, salvo un centro da 4.
+
+**A squadre.** I Corallo iniziano a 0 e gli Azzurri a 1. Le squadre si alternano e cambiano Sensitivo a ogni mano. Se la squadra di turno fa centro ed è ancora in svantaggio, gioca subito un’altra mano. Appena una squadra raggiunge o supera 10 punti vince chi è in testa. In parità si gioca una mano per parte, includendo i pronostici, e si ripete finché c’è un vincitore.
+
+**In cooperativa.** Partite con sette carte e alternate il Sensitivo. Saltate il pronostico. Il centro vale 3 punti e aggiunge una carta bonus. Quando le carte finiscono, da 16 punti in su avete vinto.
+
+| Punti | Giudizio |
+| --- | --- |
+| 0–3 | Avete inserito la spina? |
+| 4–6 | Provate a spegnere e riaccendere |
+| 7–9 | Soffiate sotto il dispositivo |
+| 10–12 | Niente male! |
+| 13–15 | Ci siete quasi! |
+| 16–18 | Avete vinto! |
+| 19–21 | Sulla stessa lunghezza d’onda! |
+| 22–24 | Menti galattiche! |
+| 25 e oltre | 🤯 🤯 🤯 |
+
+**Classifica di ZeroChiacchiere.** Ogni vincitore riceve 300 punti. In cooperativa il premio va a tutti se il gruppo vince. La partita si interrompe senza premi se dopo il tempo di riconnessione una squadra resta con meno di due persone, oppure se nella sfida a squadre nessuno muove o conferma la lancetta per due mani consecutive.
+
 ## Preferiresti
 
 Cinque dilemmi alternano domande standard e **La Cavia**. Nelle domande standard la maggioranza guadagna punti; una minoranza abbastanza piccola può essere premiata e il dissidente solitario riceve una penalità configurabile. Se tutti scelgono la stessa opzione non si assegnano punti. In caso di spaccatura due difensori parlano a turno, poi gli altri rivotano. Un rivoto in parità non assegna premi.

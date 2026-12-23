@@ -8,6 +8,8 @@ import { createArcadeSound } from './arcade/core/screen.ts'
 import { presentation as panicoTotale } from './arcade/panico_totale/index.ts'
 import type { ArcadeAction, ArcadeFrame } from '../src/arcade/core/session.ts'
 import './arcade/core/style.css'
+import { playerLimitError, tideMax, tideMin } from '../src/match-settings.ts'
+import { mountWaveDial, syncWaveDial } from './wavelength.ts'
 import { phaseName } from './game-guide.ts'
 import { themeGame } from './game-art.ts'
 import './style.css'
@@ -68,6 +70,8 @@ const testGames: [string, string][] = [
   ['obiezione', 'Obiezione!'],
   ['bunny_hops', 'Bunny Hops'],
   ['panico_totale', 'Panico totale'],
+  ['alta_marea', 'Alta Marea'],
+  ['wavelength', 'Wavelength'],
   ['preferiresti', 'Preferiresti'],
   ['infame', 'L’Infame tra Noi'],
   ['impostore', 'L’Impostore'],
@@ -234,6 +238,7 @@ function mountGameView(personalQuestion = state.question) {
   paintDrawingPreviews(main)
   refreshLiveDrawing()
   const submit = (choice: string) => send('answer', { choice, question: personalQuestion!.id })
+  if (personalQuestion?.wave) mountWaveDial(main, submit)
   mountDrawingEditor(
     main,
     submit,
@@ -253,7 +258,7 @@ function renderTest() {
     <div class="test-options"><label>Minigioco <select id="test-game">${[...testGames, ...arcadeTestGames]
       .map(
         ([id, name]) =>
-          `<option value="${id}" ${id === state.gameId ? 'selected' : ''}>${name}</option>`,
+          `<option value="${id}" ${id === 'alta_marea' && (state.min > tideMax) ? 'disabled' : ''} ${id === state.gameId ? 'selected' : ''}>${name}</option>`,
       )
       .join('')}</select></label>
     <button class="secondary" data-action="test-restart">Avvia gioco scelto</button>
@@ -574,8 +579,12 @@ function connect() {
       main.querySelector('#join-form')
     if (keepArcade) {
       updateArcade()
+    } else if (!resetScroll && nextQuestion?.wave?.stage === 'dial' && previousQuestion?.id === nextQuestion.id) {
+      syncWaveDial(main, nextQuestion.wave.dial!)
     } else if (keepDraftChoices) {
       const selected = draftOption(nextQuestion)
+      const joker = main.querySelector<HTMLSelectElement>('#tide-joker')
+      if (joker) joker.value = selected?.startsWith('J') ? selected : ''
       for (const option of main.querySelectorAll<HTMLButtonElement>('[data-action=select-answer]')) {
         const pressed = option.dataset.value === selected
         option.classList.toggle('selected', pressed)
@@ -646,6 +655,7 @@ function connect() {
           dialog.close()
       } else if (dialog.classList.contains('match-settings')) {
         if (!state.lobbySettings) dialog.close()
+        else syncPlayerLimits()
       } else if (!dialog.classList.contains('network')) dialog.innerHTML = settings(state)
       else if (state.phase !== 'LOBBY') dialog.close()
       else syncNetwork(dialog, state)
@@ -697,6 +707,26 @@ function triviaSelection(data: FormData, index: number) {
   }
 }
 
+function syncPlayerLimits() {
+  const form = dialog.querySelector<HTMLFormElement>('#match-settings-form')
+  if (!form) return
+  let error = ''
+  for (const option of form.querySelectorAll<HTMLOptionElement>('select[name=game] option')) {
+    if (option.value === 'alta_marea') option.textContent = `Alta Marea (${tideMin}–${tideMax} giocatori)`
+    else if (option.value === 'wavelength') option.textContent = `Wavelength (2–${state.max} giocatori)`
+    else continue
+    const limit = playerLimitError(option.value, state.players.length, state.active)
+    option.disabled = !!limit
+    if (option.selected && limit) error = limit
+  }
+  form.querySelector<HTMLButtonElement>('.match-settings-actions .primary')!.disabled = !!error
+  const warning = form.querySelector<HTMLElement>('.match-settings-error')!
+  if (error || warning.dataset.limit) {
+    warning.textContent = error
+    warning.dataset.limit = error ? 'true' : ''
+  }
+}
+
 dialog.addEventListener('change', (event) => {
   const field = event.target as HTMLSelectElement | HTMLInputElement
   if (field.id === 'network-ip') send('network', { ip: field.value })
@@ -712,6 +742,7 @@ dialog.addEventListener('change', (event) => {
       list.insertAdjacentHTML('beforeend', roundFields(state, round, index))
     }
   }
+  if (field.id === 'round-count' || field.name === 'game') syncPlayerLimits()
   const round = field.closest<HTMLElement>('.round-settings')
   if (!round) return
   const index = Number(round.dataset.round)
@@ -744,6 +775,12 @@ dialog.addEventListener('submit', (event) => {
         game.timers.map(({ key }) => [key, Number(data.get(`time-${index}-${key}`))]),
       ),
       ...(game.id === 'bunny_hops' ? { bunnyPlus: data.has(`bunny-plus-${index}`) } : {}),
+      ...(game.id === 'wavelength' ? { wave: {
+        mode: data.get(`wave-mode-${index}`),
+        language: data.get(`wave-language-${index}`),
+        pack: data.get(`wave-pack-${index}`),
+      } } : {}),
+      ...(game.id === 'alta_marea' ? { tideMode: data.get(`mode-${index}`) } : {}),
       ...(game.id === 'obiezione' ? { debate: {
         pack: data.get(`pack-${index}`),
         target: Number(data.get(`target-${index}`)),
@@ -767,6 +804,7 @@ dialog.addEventListener('submit', (event) => {
 })
 main.addEventListener('change', async (event) => {
   const control = event.target as HTMLInputElement | HTMLSelectElement
+  if (control.id === 'tide-joker') return selectAnswer(control.value)
   if (control instanceof HTMLInputElement && control.id === 'prefer-allin') {
     if (control.dataset.choice) selectAnswer(control.dataset.choice)
     return
@@ -1037,11 +1075,13 @@ document.addEventListener('click', async (event) => {
       if (state.lobbySettings) {
         dialog.className = 'match-settings'
         dialog.innerHTML = matchSettings(state)
+        syncPlayerLimits()
         dialog.showModal()
       }
       break
     case 'match-defaults':
       dialog.innerHTML = matchSettings(state, true)
+      syncPlayerLimits()
       dialog.querySelector<HTMLSelectElement>('#round-count')!.focus()
       break
     case 'close':

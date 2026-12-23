@@ -2863,3 +2863,156 @@ body:has(.interlude:not([hidden])) {
   margin: 0 0 0.75em;
 }
 .round-game-rules small { margin: 8px 0 12px; }
+
+.tide-mission {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  border-radius: 12px;
+  padding: 12px;
+  gap: 12px;
+  background: #103848;
+  color: #cefff7;
+}
+.tide-mission.expert { background: #62283c; color: #ffe6d6 }
+.tide-mission > b {
+  font: 28px Anton, sans-serif;
+  background: #fff8df;
+  border-radius: 6px;
+  padding: 6px 12px;
+  color: #102736;
+  transform: rotate(-6deg);
+}
+.tide-joker { display: flex; align-items: center; gap: 12px }
+.tide-table small { display: block }
+.tide-table .caught { background: #47e3cf; color: #102736 }
+.tide-hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block: 6px;
+}
+.tide-hand:empty { display: none }
+.tide-hand > * {
+  flex: 1 1 54px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+  border-radius: 10px;
+  padding: 5px;
+  display: grid;
+  place-content: center;
+  background: linear-gradient(165deg, #fff8df 75%, #a1f4ec 76%);
+  border: 3px solid white;
+  box-shadow: 0 4px #297a83;
+  color: #102736;
+  font-size: clamp(19px, 5vw, 28px);
+  min-height: 76px;
+  font-weight: 800;
+}
+.tide-hand small { font-size: 13px }
+.tide-hand button[aria-pressed=true] {
+  background: #ffce62;
+  transform: translateY(-6px);
+}
+.tide-table { text-align: left }
+.tide-table > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 12px;
+  border-radius: 8px;
+  padding: 6px 8px;
+  border-bottom: 1px solid #ffffff30;
+  font-variant-numeric: tabular-nums;
+}
+.tide-table strong { overflow-wrap: anywhere }
+
+/* Wavelength */
+.wave-dial {
+  display: block;
+  width: min(100%, 410px);
+  margin: 4px auto -4px;
+  position: relative;
+  filter: drop-shadow(0 5px 0 #11122555);
+}
+.wave-dial[role=slider] {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.wave-dial[data-dragging] { cursor: grabbing }
+.wave-dial:focus:not(:focus-visible) { outline: none }
+.wave-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  color: #141831;
+  font-size: clamp(16px, 4.7vw, 21px);
+  line-height: 1.12;
+  text-align: center;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.wave-pair > span {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  padding: 8px 6px 12px;
+  background: #ffaca0;
+  overflow-wrap: anywhere;
+}
+.wave-pair > span + span { background: #95def5 }
+.wave-face {
+  display: block;
+  padding: 0;
+  background: transparent;
+  border: 2px solid #fff3de;
+  border-radius: 14px;
+}
+.wave-adjust, .wave-sides, .wave-board {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.wave-adjust { grid-template-columns: 52px 1fr 52px }
+.game-screen :is(.wave-adjust, .wave-sides) button { padding: 8px 4px; font-size: 18px }
+.wave-board { text-align: center }
+.wave-board > div {
+  padding: 10px 6px;
+  border-radius: 12px;
+  color: #ffaca0;
+  background: #12131d;
+  border: 2px solid transparent;
+  overflow-wrap: anywhere;
+}
+.wave-board > .wave-active { border-color: currentColor }
+.wave-board > div + div { color: #95def5 }
+.wave-board > div:only-child { grid-column: 1 / -1; color: var(--game-color) }
+.wave-board span { display: block; color: var(--cream); margin-top: 3px; font-size: .9em }
+.wave-note { color: var(--game-color); font-weight: 750; text-align: center }
+.question.panel:has(.wave-dial) { padding-block: clamp(14px, 2.2vh, 30px) }
+.question.panel:has(.wave-dial) h1 { margin: 1.6vh auto; font-size: clamp(24px, 4.5vh, 52px) }
+.question.panel .wave-dial { width: min(85%, 54vh, 700px); margin-bottom: 6px }
+.question.panel .wave-pair {
+  width: min(100%, 80vh, 800px);
+  margin: 0 auto;
+  font-size: clamp(19px, 2.8vh, 34px);
+}
+.question.panel :is(.wave-note, .wave-board) {
+  margin: 1.4vh auto 0;
+  max-width: 860px;
+  font-size: clamp(18px, 2.5vh, 30px);
+}
+
+.wave-open {
+  transform-origin: 200px 200px;
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wave-open { animation: wave-uncover .65s ease-in-out }
+  @keyframes wave-uncover {
+    from { transform: rotate(0) }
+    to { transform: rotate(180deg) }
+  }
+}

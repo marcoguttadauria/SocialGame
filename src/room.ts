@@ -7,6 +7,8 @@ import { finale } from './games/finale.ts'
 import { infame } from './games/infame.ts'
 import { impostore } from './games/impostore.ts'
 import { obiezione } from './games/obiezione.ts'
+import { altaMarea } from './games/alta_marea.ts'
+import { wavelength } from './games/wavelength.ts'
 import { preferiresti } from './games/preferiresti.ts'
 import { createDeck, liveRandomness, type Config, type GameRandomness } from './config.ts'
 import type { Game, Player, Round } from './games/round.ts'
@@ -18,7 +20,7 @@ import { bottaRisposta } from './games/botta_risposta.ts'
 import { sputtanamento } from './games/sputtanamento.ts'
 import { trivia } from './games/trivia.ts'
 import { triviaOptions, triviaQuestionCount } from './trivia-cards.ts'
-import { gameTimers, isGameId, parseImpostorePack, parseMatchSettings, type GameId, type MatchSettings } from './match-settings.ts'
+import { tideMin, waveMin, parseWaveSettings, playerLimitError, gameTimers, isGameId, parseImpostorePack, parseMatchSettings, type GameId, type RoundSettings, type MatchSettings } from './match-settings.ts'
 
 const games = {
   sputtanamento,
@@ -28,6 +30,8 @@ const games = {
   indovina_parola: indovinaParola,
   catena_disegni: catenaDisegni,
   fabbrica_meme: fabbricaMeme,
+  alta_marea: altaMarea,
+  wavelength,
   preferiresti,
   obiezione,
   bunny_hops: bunnyHops,
@@ -88,8 +92,9 @@ export class Room {
     return this.settings?.rounds.map((round) => round.game) ?? (this.cfg.match.roundOrder as GameId[])
   }
   private get minPlayers() {
-    return this.cfg.match.minPlayers === 4 && this.roundOrder.every((game) => game === 'obiezione')
-      ? 3 : this.cfg.match.minPlayers
+    if (this.cfg.match.minPlayers !== 4) return this.cfg.match.minPlayers
+    return Math.max(...this.roundOrder.map(game => game === 'alta_marea' ? tideMin :
+      game === 'wavelength' ? waveMin : game === 'obiezione' ? 3 : 4))
   }
   private get maxRounds() {
     return Math.max(32, this.cfg.match.roundOrder.length)
@@ -126,6 +131,8 @@ export class Room {
           ...games[round.game],
           ...round.seconds,
           ...(round.game === 'bunny_hops' ? { bunnyPlus: round.bunnyPlus === true } : {}),
+          ...(round.tideMode ? { mode: round.tideMode } : {}),
+          ...round.wave,
           ...round.trivia,
           ...round.debate,
           ...(round.impostorePack ? { pack: round.impostorePack } : {}),
@@ -149,7 +156,9 @@ export class Room {
         return this.replay()
       case 'match_settings':
         if (this.phase !== 'LOBBY') throw new Error('Le impostazioni si possono cambiare solo in lobby.')
-        this.settings = parseMatchSettings(command.settings, this.cfg, this.maxRounds, this.members.map((p) => p.id))
+        const settings = parseMatchSettings(command.settings, this.cfg, this.maxRounds, this.members.map((p) => p.id))
+        this.checkPlayerLimits(settings.rounds.map(round => round.game))
+        this.settings = settings
     }
   }
 
@@ -255,9 +264,17 @@ export class Room {
     this.deadline = seconds ? now + this.phaseDurationMs : 0
   }
 
+  private checkPlayerLimits(order: string[]) {
+    for (const game of order) {
+      const error = playerLimitError(game, this.members.length, this.active.length)
+      if (error) throw new Error(error)
+    }
+  }
+
   start(now: number, withSurprises = true) {
     if (this.phase !== 'LOBBY') throw new Error('Partita già in corso.')
     if (this.active.length < this.minPlayers) throw new Error('Giocatori insufficienti.')
+    this.checkPlayerLimits(this.roundOrder)
     this.matchNumber++
     if (withSurprises) this.surprises = flashPlan(this.roundOrder.length, this.deck.randomness)
     this.intro(now)
@@ -275,8 +292,11 @@ export class Room {
     } else {
       if (!this.virtualTest && (this.phase !== 'LOBBY' || this.members.length))
         throw new Error('La modalità test richiede una lobby vuota.')
+      const count = Math.max(4, this.cfg.match.minPlayers)
+      const error = playerLimitError(game, count)
+      if (error) throw new Error(error)
       if (!this.virtualTest) {
-        for (let i = 1; i <= Math.max(4, this.cfg.match.minPlayers); i++) this.join(`Test ${i}`)
+        for (let i = 1; i <= count; i++) this.join(`Test ${i}`)
       }
     }
     this.virtualTest = !connected
@@ -328,7 +348,7 @@ export class Room {
   }
 
   private beginRound(now: number) {
-    const delay = this.phase === 'ROUND_INTRO' ? 0 : this.transitionSec * 1000
+    const delay = this.phase === 'ROUND_INTRO' || this.gameId === 'alta_marea' || this.gameId === 'wavelength' ? 0 : this.transitionSec * 1000
     if (!this.round!.next()) {
       if (this.turnNumber >= this.turnCount || this.active.length < this.minPlayers) {
         this.enter('ROUND_SCOREBOARD', now, this.revealSec)
@@ -659,6 +679,7 @@ export class Room {
       impostoreRules: rules.impostore,
       finaleRules: rules.finale,
       bunnyRules: rules.bunny_hops,
+      waveRules: rules.wavelength,
       allowPhotos: this.cfg.meta.allowCustomLobbyPhotos,
       photoCount: this.photoCount,
       scoring: this.cfg.globalScoring,
@@ -691,6 +712,8 @@ export class Room {
         game,
         turns: 1,
         seconds: Object.fromEntries(gameTimers(this.cfg, game).map(({ key, seconds }) => [key, seconds])),
+        ...(game === 'alta_marea' ? { tideMode: this.cfg.games.alta_marea.mode as RoundSettings['tideMode'] } : {}),
+        ...(game === 'wavelength' ? { wave: parseWaveSettings(this.cfg.games.wavelength) } : {}),
         ...(game === 'trivia' ? { trivia: triviaDefaults } : {}),
         ...(game === 'impostore' ? { impostorePack: impostoreDefaultPack } : {}),
       })),

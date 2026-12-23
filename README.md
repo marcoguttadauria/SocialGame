@@ -1,6 +1,6 @@
 # ZeroChiacchiere
 
-Party game locale per 4–16 persone, anche in tre se giocate solo a **Obiezione!**. Il Mac mostra la partita e riproduce le reazioni. I telefoni sono i controller. Dopo l’installazione, la partita funziona anche senza accesso a Internet.
+Party game locale per 2–16 persone. **Wavelength** si gioca da 2 a 16 persone e **Alta Marea** da 2 a 8. In tre potete anche giocare a **Obiezione!**. Il Mac mostra la partita e riproduce le reazioni. I telefoni sono i controller. Dopo l’installazione, la partita funziona anche senza accesso a Internet.
 
 ## Giocare online su Cloudflare
 
@@ -28,7 +28,7 @@ Sul Mac già configurato fai doppio clic su **ZeroChiacchiere.app** nella cartel
 
 1. Apri [lo schermo comune](http://127.0.0.1:3000/host) sul Mac. Se macOS chiede di accettare connessioni in ingresso, consentile per Node sulla rete locale. Un clic nella pagina abilita la riproduzione audio.
 2. Collega i telefoni alla rete locale del Mac oppure alla rete Wi-Fi che il Mac crea seguendo le istruzioni qui sotto. Inquadra il QR della partita o digita l’indirizzo mostrato sotto il codice. Ogni giocatore sceglie un nome diverso.
-3. Il primo giocatore che entra in lobby diventa l’host. Dal suo controller apre **Impostazioni partita**, sceglie quanti round giocare, il minigioco di ogni round e i tempi delle relative fasi. Può includere lo stesso minigioco più volte. Dopo aver salvato, preme **Inizia partita** quando ci sono almeno quattro giocatori connessi. Per giocare in tre scegli **Obiezione!** in tutti i round.
+3. Il primo giocatore che entra in lobby diventa l’host. Dal suo controller apre **Impostazioni partita**, sceglie quanti round giocare, il minigioco di ogni round e i tempi delle relative fasi. Può includere lo stesso minigioco più volte. Dopo aver salvato, preme **Inizia partita** quando la lobby ha abbastanza giocatori. In due puoi scegliere **Wavelength** e **Alta Marea**. In tre puoi aggiungere **Obiezione!**. Gli altri minigiochi richiedono almeno quattro persone. Sopra otto posti occupati, sostituisci eventuali round di **Alta Marea**.
 4. Al podio l’host preme **Torna in lobby** per rigiocare con i partecipanti e le impostazioni della partita precedente. Per fermare il server avviato dall'app scegli **Esci da ZeroChiacchiere** nella barra dei menu.
 
 Il pulsante **Schermo intero** è nella barra in alto sul telefono e sullo schermo comune, anche in Edge su Mac. Su iPhone, se il browser non offre il tutto schermo nella scheda, usa **Condividi → Aggiungi alla schermata Home**, seleziona **Apri come app web** se disponibile e riapri il gioco dall’icona sulla Home.
@@ -70,6 +70,8 @@ La [guida alle regole](./regole.md) descrive svolgimento, tempi e punteggi inizi
 - [Indovina la parola](./regole.md#indovina-la-parola)
 - [Catena di disegni](./regole.md#catena-di-disegni)
 - [Fabbrica del meme](./regole.md#fabbrica-del-meme)
+- [Alta Marea](./regole.md#alta-marea) · 2–8 giocatori · [Mazzo stampabile](./output/pdf/Alta-Marea.pdf)
+- [Wavelength](./regole.md#wavelength) · 2–16 giocatori · [Carte IT, EN, ES](./wavelength.json)
 - [Preferiresti](./regole.md#preferiresti)
 - [Obiezione!](./regole.md#obiezione)
 - [Bunny Hops](./regole.md#bunny-hops)
@@ -104,6 +106,7 @@ Per una nuova copia servono Node.js 22.18 o successivo e npm. Installa le dipend
 | `npm run build`        | Controllo TypeScript e compilazione degli asset locali                                        |
 | `npm test`             | Regole, punteggi, sessioni, configurazione e casi limite                                      |
 | `npm run test:browser` | Partita completa, chiusura anticipata e nuova partita con quattro controller Chromium, su porta e configurazione temporanee |
+| `node tests/wavelength-browser.ts` | Dopo la build, verifica la lobby, la riservatezza del bersaglio e la lancetta con quattro controller e lo schermo comune |
 | `node tests/obiezione-browser.ts` | Dopo la build, verifica la configurazione, gli aiuti privati e il verdetto con tre controller e lo schermo comune |
 | `node tests/layout-browser.ts` | Dopo la build, verifica la lobby con 16 giocatori e i comandi su tutte le carte di Bunny Hops a 375×667 e 390×844 |
 
