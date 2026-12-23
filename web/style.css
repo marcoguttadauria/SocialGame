@@ -3016,3 +3016,14 @@ body:has(.interlude:not([hidden])) {
     to { transform: rotate(180deg) }
   }
 }
+.wave-times { margin: 0; padding: 0; border: 0; min-width: 0 }
+.wave-face[aria-pressed=true],
+.wave-sides button[aria-pressed=true] {
+  outline: 3px solid var(--game-color);
+  outline-offset: 3px;
+}
+.wave-sides button[aria-pressed=true] {
+  background: var(--game-color);
+  color: var(--ink);
+}
+.scores [data-action=continue-result] { margin-top: 12px }

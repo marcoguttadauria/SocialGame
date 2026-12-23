@@ -103,6 +103,7 @@
     },
     "alta_marea": { "bidTimeSec": 25, "playTimeSec": 15, "mode": "expert" },
     "wavelength": {
+      "timed": false,
       "mode": "auto",
       "language": "it",
       "pack": "mixed",

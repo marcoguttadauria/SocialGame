@@ -23,8 +23,8 @@ type Action =
   | { type: 'arcade_input' | 'test_arcade_input'; id: string; input: ArcadeInput }
   | { type: 'test_advance' | 'test_end' }
 
-const eventVersion = 5
-type Event = { action: Action; time: number; draws: (string | number)[]; version?: 1 | 2 | 3 | 4 | typeof eventVersion }
+const eventVersion = 6
+type Event = { action: Action; time: number; draws: (string | number)[]; version?: 1 | 2 | 3 | 4 | 5 | typeof eventVersion }
 
 export class Match extends DurableObject<Env> {
   private eventDraws: Event['draws'] = []
@@ -86,13 +86,16 @@ export class Match extends DurableObject<Env> {
     if (!startsMatch) return this.applyAction(action, now, keepNightTimer, withSurprises)
     const previous = this.room.useLegacyRoundRules
     const previousImpostore = this.room.useLegacyImpostoreRules
+    const previousWaveTimers = this.room.useLegacyWaveTimers
     this.room.useLegacyRoundRules = version < 4
     this.room.useLegacyImpostoreRules = version < 5
+    this.room.useLegacyWaveTimers = version < 6
     try {
       return this.applyAction(action, now, keepNightTimer, withSurprises)
     } catch (error) {
       this.room.useLegacyRoundRules = previous
       this.room.useLegacyImpostoreRules = previousImpostore
+      this.room.useLegacyWaveTimers = previousWaveTimers
       throw error
     }
   }

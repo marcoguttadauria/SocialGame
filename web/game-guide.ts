@@ -85,7 +85,7 @@ export function gameGuide(s: Snapshot): Guide {
     case 'wavelength':
       return {
         activity: s.waveRules?.mode === 'coop' || s.active < 4 ? 'Cooperativa · 7 carte' : 'Due squadre · 10 punti',
-        instructions: 'Il Sensitivo sceglie una coppia e vede il bersaglio segreto. Dà un indizio a voce, poi tace. I compagni discutono e spostano la lancetta. Gli avversari indovinano da che parte si trova il centro.',
+        instructions: 'Il Sensitivo conferma la carta, guarda il bersaglio segreto e dà un indizio a voce. I compagni confermano la lancetta. Se ci sono avversari, confermano il lato. Dopo il risultato il Sensitivo fa partire la mano successiva.',
         scoring: 'I settori valgono 2, 3 o 4 punti. Gli avversari guadagnano 1 se indovinano il lato, salvo un centro perfetto. In cooperativa il centro vale 3 e aggiunge una carta. Chi vince ottiene 300 punti in classifica.',
       }
     case 'alta_marea':
@@ -269,10 +269,12 @@ export function phaseRules(s: Snapshot): Record<string, string> {
       }
     case 'wavelength':
       return {
-        cardTimeSec: 'Scegli una delle due facce. Allo scadere si usa la prima.',
-        clueTimeSec: 'Solo il Sensitivo vede il bersaglio. Dopo l’indizio premi «Ho dato l’indizio» o aspetta il timer.',
-        dialTimeSec: 'Vale l’ultima posizione condivisa. Se nessuno sposta o conferma la lancetta, la mano vale zero.',
-        sideTimeSec: 'Solo a squadre. Il primo compagno che sceglie decide per tutti. Senza risposta non si fanno punti.',
+        card: 'Il Sensitivo può cambiare la scelta fino a «Conferma carta». Dopo aver parlato preme «Ho dato l’indizio» e resta in silenzio.',
+        dial: 'I compagni spostano la lancetta e uno di loro conferma per tutti. Gli avversari scelgono sinistra o destra e premono «Conferma pronostico».',
+        reveal: 'Il risultato resta visibile finché il Sensitivo conferma. Sulla classifica tocca all’host premere «Continua».',
+        timing: s.phase === 'LOBBY' ? 'Il timer è facoltativo e riguarda solo quadrante e pronostico.' : s.waveRules?.timed
+          ? 'Solo quadrante e pronostico hanno un limite di tempo. Allo scadere vale la posizione condivisa o la prima scelta ancora selezionata. Senza risposta si ottengono zero punti.'
+          : 'Si gioca senza limiti di tempo. In lobby puoi attivare il timer solo per il quadrante e il pronostico.',
       }
     case 'alta_marea':
       return {

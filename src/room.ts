@@ -59,6 +59,7 @@ export class Room {
   private turnNumber = 1
   useLegacyRoundRules = false
   useLegacyImpostoreRules = false
+  useLegacyWaveTimers = false
   round?: Round
   deck: ReturnType<typeof createDeck>
   photoCount = 0
@@ -100,7 +101,24 @@ export class Room {
     return Math.max(32, this.cfg.match.roundOrder.length)
   }
   private get revealSec() {
+    if (this.gameId === 'wavelength' && !this.useLegacyWaveTimers) return 0
     return (!this.testGame ? this.settings?.revealSec : undefined) ?? this.cfg.match.timers.revealPerItemSec
+  }
+  private get resultConfirmation() {
+    if (this.gameId !== 'wavelength' || this.deadline ||
+        (this.phase !== 'PHASE_REVEAL' && this.phase !== 'ROUND_SCOREBOARD')) return
+    const q = this.round!.view()
+    const scoreboard = this.phase === 'ROUND_SCOREBOARD'
+    const online = this.active
+    const player = (!scoreboard && online.find(p => p.id === q.actorId)) ||
+      online.find(p => p.id === this.hostId) || online[0]
+    if (!player) return
+    return {
+      id: this.phase + ':' + q.id,
+      actorId: player.id,
+      label: scoreboard ? 'Continua' : !q.wave?.finished ? 'Prossima mano' :
+        this.turnNumber < this.turnCount ? 'Prossimo turno' : 'Mostra classifica',
+    }
   }
   private get transitionSec() {
     return this.testGame ? 0 : (this.settings?.transitionSec ?? this.cfg.match.timers.transitionSec)
@@ -313,6 +331,11 @@ export class Room {
       this.beginRound(now)
       return
     }
+    if (!this.deadline && this.gameId === 'wavelength' && this.pausedAt === null) {
+      if (this.phase === 'PHASE_PLAY') return this.reveal(now)
+      if (this.phase === 'PHASE_REVEAL') return this.beginRound(now)
+      if (this.phase === 'ROUND_SCOREBOARD') return this.nextRound(now)
+    }
     if (!this.deadline) throw new Error('Avanzamento non disponibile.')
     if (this.phase === 'PHASE_PLAY' && this.round?.arcade) {
       this.tickArcade(now)
@@ -343,7 +366,8 @@ export class Room {
   }
 
   private createTurn() {
-    const legacyRules = this.gameId === 'impostore' ? this.useLegacyImpostoreRules : this.useLegacyRoundRules
+    const legacyRules = this.gameId === 'wavelength' ? this.useLegacyWaveTimers :
+      this.gameId === 'impostore' ? this.useLegacyImpostoreRules : this.useLegacyRoundRules
     this.round = this.game.create(this.roundConfig, this.active, this.deck, legacyRules)
   }
 
@@ -360,6 +384,7 @@ export class Room {
       return
     }
     this.enter('PHASE_PLAY', now + delay, this.round!.duration)
+    if (this.gameId === 'wavelength' && !this.useLegacyWaveTimers) this.completeAfterExpiry(now)
     const arcade = this.round!.arcade
     if (arcade && arcade.onlineCount() < this.cfg.match.minPlayers) this.finishArcade('forfeit', now)
     else if (arcade) this.tickArcade(now)
@@ -531,6 +556,14 @@ export class Room {
     draft = false,
     keepNightTimer = false,
   ) {
+    const confirmation = this.resultConfirmation
+    if (confirmation) {
+      if (this.pausedAt !== null || draft || choice !== 'continue' ||
+          questionId !== confirmation.id || confirmation.actorId !== id)
+        throw new Error('Conferma non disponibile.')
+      if (this.phase === 'PHASE_REVEAL') return this.beginRound(now)
+      return this.nextRound(now)
+    }
     const started = this.deadline - this.phaseDurationMs
     if (
       this.pausedAt !== null ||
@@ -641,7 +674,9 @@ export class Room {
       phase: this.phase,
       flash: this.flash?.view(id),
       pausedAt: this.pausedAt,
-      gameTimers: isGameId(this.gameId) ? gameTimers(this.roundConfig, this.gameId) : [],
+      resultConfirmation: this.resultConfirmation,
+      gameTimers: isGameId(this.gameId) && (this.gameId !== 'wavelength' || rules.wavelength.timed || this.useLegacyWaveTimers)
+        ? gameTimers(this.roundConfig, this.gameId, this.useLegacyWaveTimers) : [],
       arcade: this.round?.arcade?.info,
       matchNumber: this.matchNumber,
       ready: this.phase === 'ROUND_INTRO' && !!id && this.readyPlayers.has(id),

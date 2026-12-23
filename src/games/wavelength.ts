@@ -37,10 +37,10 @@ const ratings = [
 
 export const wavelength: Game = {
   title: 'Wavelength',
-  create(cfg, players, deck) {
+  create(cfg, players, deck, legacyTimers = false) {
     if (players.length < waveMin) throw new Error('Wavelength richiede almeno 2 giocatori.')
     const rules = cfg.games.wavelength
-    const { mode, language, pack } = parseWaveSettings(rules)
+    const { mode, language, pack, timed } = parseWaveSettings(rules)
     const coop = mode === 'coop' || players.length < waveTeamsMin
     const draw = deck.wavelength[pack]
     const shuffled = [...players]
@@ -182,6 +182,7 @@ export const wavelength: Game = {
 
     return {
       get duration() {
+        if (!legacyTimers && (!timed || stage === 'card' || stage === 'clue')) return undefined
         return stage === 'card'
           ? rules.cardTimeSec
           : stage === 'clue'
@@ -195,7 +196,7 @@ export const wavelength: Game = {
       },
       completeOnExpiry: true,
       next() {
-        if (finished) return false
+        if (finished || (!legacyTimers && hand && tooFew())) return false
         stage = nextStage
         confirmed = false
         questionId = deck.randomness.uuid()
@@ -204,16 +205,25 @@ export const wavelength: Game = {
         if (stage === 'clue') target = deck.randomness.integer(187) - 3
         return true
       },
-      answer(id, value) {
+      answer(id, value, commit = (apply) => apply()) {
         if (!canPlay(id)) throw new Error('Non è il tuo turno.')
-        if (stage === 'card' && (value === '0' || value === '1')) face = Number(value)
-        else if (stage === 'dial' && /^move:\d{1,3}$/.test(value) && Number(value.slice(5)) <= 180) {
+        if (stage === 'card' && (value === '0' || value === '1')) {
+          return commit(() => {
+            face = Number(value)
+            confirmed = true
+          })
+        } else if (stage === 'dial' && /^move:\d{1,3}$/.test(value) && Number(value.slice(5)) <= 180) {
           dial = Number(value.slice(5))
           moved = true
           return
         } else if (stage === 'dial' && value === 'lock') moved = true
-        else if (stage === 'side' && (value === 'left' || value === 'right')) side = value
-        else if (stage !== 'clue' || value !== 'clue') throw new Error('Scelta non valida.')
+        else if (stage === 'side' && (value === 'left' || value === 'right')) {
+          return commit(() => {
+            if (confirmed) return
+            side = value
+            confirmed = true
+          })
+        } else if (stage !== 'clue' || value !== 'clue') throw new Error('Scelta non valida.')
         confirmed = true
       },
       complete() {
@@ -222,6 +232,11 @@ export const wavelength: Game = {
       reveal() {
         if (stage === 'reveal') return
         if (!tooFew()) {
+          if (!legacyTimers && psychic.expired && (stage === 'card' || stage === 'clue')) {
+            repeat = true
+            nextStage = 'card'
+            return
+          }
           if (stage === 'card') {
             nextStage = 'clue'
             return
@@ -255,6 +270,7 @@ export const wavelength: Game = {
           options: [],
           noSelf: false,
           canAnswer: enabled,
+          canRevise: !legacyTimers && enabled && (stage === 'card' || stage === 'side'),
           received: 0,
           expected: 1,
           result,

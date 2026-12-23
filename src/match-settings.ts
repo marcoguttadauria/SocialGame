@@ -59,6 +59,7 @@ export const waveModes = { auto: 'Automatica · squadre da 4 in su', coop: 'Coop
 export const waveLanguages = { it: 'Italiano', en: 'English', es: 'Español' }
 export const wavePacks = { mixed: 'Tutte le carte', base: 'Base', advanced: 'Avanzate' }
 export type WaveSettings = {
+  timed: boolean
   mode: keyof typeof waveModes
   language: keyof typeof waveLanguages
   pack: keyof typeof wavePacks
@@ -66,10 +67,11 @@ export type WaveSettings = {
 
 export function parseWaveSettings(input: unknown): WaveSettings {
   if (!isRecord(input) || typeof input.mode !== 'string' || !Object.hasOwn(waveModes, input.mode) ||
+      (input.timed !== undefined && typeof input.timed !== 'boolean') ||
       typeof input.language !== 'string' || !Object.hasOwn(waveLanguages, input.language) ||
       typeof input.pack !== 'string' || !Object.hasOwn(wavePacks, input.pack))
     throw new Error('Impostazioni di Wavelength non valide.')
-  return { mode: input.mode, language: input.language, pack: input.pack } as WaveSettings
+  return { mode: input.mode, language: input.language, pack: input.pack, timed: input.timed === true } as WaveSettings
 }
 
 export function playerLimitError(game: string, seats: number, active = seats) {
@@ -109,9 +111,10 @@ export function isGameId(value: unknown): value is GameId {
   return typeof value === 'string' && Object.hasOwn(timerLabels, value)
 }
 
-export function gameTimers(cfg: Config, game: GameId): GameSettings['timers'] {
+export function gameTimers(cfg: Config, game: GameId, legacyWave = false): GameSettings['timers'] {
   const rules: Record<string, unknown> = cfg.games[game]
   return Object.entries(timerLabels[game])
+    .filter(([key]) => game !== 'wavelength' || legacyWave || key === 'dialTimeSec' || key === 'sideTimeSec')
     .filter(
       ([key]) => key !== 'fakeTitleWriteTimeSec' || cfg.games.galleria_orrori.variant === 'fake_titles',
     )
@@ -191,9 +194,11 @@ export function parseMatchSettings(input: unknown, cfg: Config, maxRounds: numbe
     const turns = round.turns === undefined ? 1 : round.turns
     if (typeof turns !== 'number' || !Number.isInteger(turns) || turns < 1 || turns > maxTurnsPerRound)
       throw new Error(`Scegli da 1 a ${maxTurnsPerRound} turni per round.`)
+    const wave = round.game === 'wavelength' ? parseWaveSettings(round.wave ?? cfg.games.wavelength) : undefined
     const seconds: Record<string, number> = {}
-    for (const { key } of gameTimers(cfg, round.game)) {
-      const duration = round.seconds[key]
+    // Older Cloudflare events include the two timers for the Psychic.
+    for (const { key, seconds: fallback } of gameTimers(cfg, round.game, !!wave && 'cardTimeSec' in round.seconds)) {
+      const duration = wave && !wave.timed && round.seconds[key] === undefined ? fallback : round.seconds[key]
       if (!isDuration(duration)) throw new Error('Inserisci tempi positivi per tutte le fasi dei round.')
       seconds[key] = duration
     }
@@ -203,7 +208,7 @@ export function parseMatchSettings(input: unknown, cfg: Config, maxRounds: numbe
       ...(round.turns === undefined ? {} : { turns }),
       ...(round.game === 'bunny_hops' && round.bunnyPlus === true ? { bunnyPlus: true } : {}),
       ...(mode ? { tideMode: mode } : {}),
-      ...(round.game === 'wavelength' ? { wave: parseWaveSettings(round.wave ?? cfg.games.wavelength) } : {}),
+      ...(wave ? { wave } : {}),
       ...(round.game === 'obiezione'
         ? { debate: parseDebateSettings(round.debate === undefined ? cfg.games.obiezione : round.debate, players) }
         : {}),

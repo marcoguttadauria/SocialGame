@@ -46,7 +46,10 @@ try {
     const rules = page.getByRole('dialog')
     await rules.getByText('Punteggio ·', { exact: true }).waitFor()
     if (id === 'panico_totale') await rules.getByText('Fino a 54 s').waitFor()
-    else await rules.getByRole('heading', { name: 'Tempi impostati' }).waitFor()
+    else if (id === 'wavelength') {
+      assert.equal(await rules.getByRole('heading', { name: 'Tempi impostati' }).count(), 0)
+      assert.ok(await page.locator('[data-action=test_advance]').isEnabled())
+    } else await rules.getByRole('heading', { name: 'Tempi impostati' }).waitFor()
     if (id === 'impostore') await rules.getByText(/da 15 a 16 quattro/).waitFor()
     await page.click('[data-action=close]')
   }

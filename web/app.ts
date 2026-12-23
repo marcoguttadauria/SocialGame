@@ -27,7 +27,7 @@ import {
   networkSetup,
   roundFields,
   gameRulesContent,
-  roundTimers,
+  roundTiming,
   roundOptions,
   triviaAvailability,
   draftOption,
@@ -262,7 +262,7 @@ function renderTest() {
       )
       .join('')}</select></label>
     <button class="secondary" data-action="test-restart">Avvia gioco scelto</button>
-    <button class="primary" data-action="test_advance" ${state.deadline || state.phase === 'ROUND_INTRO' ? '' : 'disabled'}>Avanza fase</button></div>
+    <button class="primary" data-action="test_advance" ${state.deadline || state.phase === 'ROUND_INTRO' || (state.gameId === 'wavelength' && inRound()) ? '' : 'disabled'}>Avanza fase</button></div>
     <div class="test-players" role="group" aria-label="Controlla un giocatore">${views
       .map(
         (v, i) =>
@@ -655,7 +655,7 @@ function connect() {
           dialog.close()
       } else if (dialog.classList.contains('match-settings')) {
         if (!state.lobbySettings) dialog.close()
-        else syncPlayerLimits()
+        else syncRoundSettings()
       } else if (!dialog.classList.contains('network')) dialog.innerHTML = settings(state)
       else if (state.phase !== 'LOBBY') dialog.close()
       else syncNetwork(dialog, state)
@@ -707,9 +707,14 @@ function triviaSelection(data: FormData, index: number) {
   }
 }
 
-function syncPlayerLimits() {
+function syncRoundSettings() {
   const form = dialog.querySelector<HTMLFormElement>('#match-settings-form')
   if (!form) return
+  const onlyWave = [...form.querySelectorAll<HTMLSelectElement>('select[name=game]')].every(select => select.value === 'wavelength')
+  for (const field of form.querySelectorAll<HTMLInputElement>('#reveal-sec, #transition-sec')) {
+    field.hidden = field.disabled = onlyWave
+    form.querySelector<HTMLLabelElement>(`label[for="${field.id}"]`)!.hidden = onlyWave
+  }
   let error = ''
   for (const option of form.querySelectorAll<HTMLOptionElement>('select[name=game] option')) {
     if (option.value === 'alta_marea') option.textContent = `Alta Marea (${tideMin}–${tideMax} giocatori)`
@@ -742,15 +747,19 @@ dialog.addEventListener('change', (event) => {
       list.insertAdjacentHTML('beforeend', roundFields(state, round, index))
     }
   }
-  if (field.id === 'round-count' || field.name === 'game') syncPlayerLimits()
+  if (field.id === 'round-count' || field.name === 'game') syncRoundSettings()
   const round = field.closest<HTMLElement>('.round-settings')
   if (!round) return
   const index = Number(round.dataset.round)
   if (field.name === 'game') {
     const game = catalog.find(({ id }) => id === field.value)!
     round.querySelector('.round-game-rules-content')!.innerHTML = gameRulesContent({ ...state, gameId: game.id, title: game.title, arcade: undefined })
-    round.querySelector('.round-timers')!.innerHTML = roundTimers(game, index)
+    round.querySelector('.round-timing')!.innerHTML = roundTiming(state, game, index)
     round.querySelector('.round-options')!.innerHTML = roundOptions(state, index, { game: game.id })
+  }
+  if (field instanceof HTMLInputElement && field.name === `wave-timed-${index}`) {
+    const times = round.querySelector<HTMLFieldSetElement>('.wave-times')!
+    times.disabled = times.hidden = !field.checked
   }
   if (field.name.startsWith('trivia-')) {
     const selection = triviaSelection(new FormData(field.form!), index)
@@ -772,10 +781,11 @@ dialog.addEventListener('submit', (event) => {
       game: game.id,
       turns: Number(data.get(`turns-${index}`)),
       seconds: Object.fromEntries(
-        game.timers.map(({ key }) => [key, Number(data.get(`time-${index}-${key}`))]),
+        game.timers.map(({ key, seconds }) => [key, Number(data.get(`time-${index}-${key}`) ?? seconds)]),
       ),
       ...(game.id === 'bunny_hops' ? { bunnyPlus: data.has(`bunny-plus-${index}`) } : {}),
       ...(game.id === 'wavelength' ? { wave: {
+        timed: data.has(`wave-timed-${index}`),
         mode: data.get(`wave-mode-${index}`),
         language: data.get(`wave-language-${index}`),
         pack: data.get(`wave-pack-${index}`),
@@ -797,8 +807,8 @@ dialog.addEventListener('submit', (event) => {
   send('match_settings', {
     settings: {
       rounds,
-      revealSec: Number(data.get('revealSec')),
-      transitionSec: Number(data.get('transitionSec')),
+      revealSec: Number(data.get('revealSec') ?? state.lobbySettings.current.revealSec),
+      transitionSec: Number(data.get('transitionSec') ?? state.lobbySettings.current.transitionSec),
     },
   })
 })
@@ -988,6 +998,10 @@ document.addEventListener('click', async (event) => {
     case 'select-answer':
       selectAnswer(value!)
       break
+    case 'continue-result':
+      if (state.resultConfirmation)
+        send('answer', { choice: 'continue', question: state.resultConfirmation.id })
+      break
     case 'confirm-answer':
       send('answer', { choice: null, question: questionForPlayer(state)!.id })
       break
@@ -1075,13 +1089,13 @@ document.addEventListener('click', async (event) => {
       if (state.lobbySettings) {
         dialog.className = 'match-settings'
         dialog.innerHTML = matchSettings(state)
-        syncPlayerLimits()
+        syncRoundSettings()
         dialog.showModal()
       }
       break
     case 'match-defaults':
       dialog.innerHTML = matchSettings(state, true)
-      syncPlayerLimits()
+      syncRoundSettings()
       dialog.querySelector<HTMLSelectElement>('#round-count')!.focus()
       break
     case 'close':

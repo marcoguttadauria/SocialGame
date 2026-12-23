@@ -180,7 +180,7 @@ export function rulesDialog(s: State) {
     <h3>Entrare e iniziare</h3>
     <p>Entra dal telefono con il QR o il link di invito. L’host avvia la partita quando ci sono abbastanza giocatori. Prima di ogni round, tutti i giocatori connessi devono premere «Sono pronto».</p>
     <h3>Giocare</h3>
-    <p>Segui le istruzioni sullo schermo comune e gioca dal telefono. Nelle fasi a scelta puoi cambiare risposta fino alla conferma o allo scadere del timer, quando vale l’ultima scelta valida.</p>
+    <p>Segui le istruzioni sullo schermo comune e gioca dal telefono. Nelle fasi a scelta puoi cambiare risposta fino alla conferma. Se è previsto un timer, allo scadere vale l’ultima scelta valida.</p>
     <h3>Punteggi</h3>
     <p>Tra i round possono comparire sfide lampo a sorpresa. Valgono fino a 100 punti extra, senza penalità.</p>
     <p>I punti si sommano da un round all’altro. La classifica compare tra i round e il podio a fine partita. Durante ogni round puoi aprire «Regole» per consultare le istruzioni del minigioco.</p>
@@ -230,7 +230,7 @@ export function settings(s: State) {
     ${stats(s)}
     <p>Giocatori <b>${s.min} – ${s.max}</b></p>
     <p>Tempo per rientrare <b>${s.timers.reconnectGraceSec} s</b></p>
-    <p>Risultati e classifiche <b>${s.timers.revealPerItemSec} s</b></p>
+    <p>Risultati e classifiche <b>${s.timers.revealPerItemSec ? s.timers.revealPerItemSec + ' s' : 'Su conferma'}</b></p>
     ${s.gameId === 'sputtanamento' ? `<p>Risposta corretta <b>${signed(s.rules.quizCorrectPoints)}</b></p>
     <p>Bonus velocità <b>${signed(s.scoring.speedBonusPoints)}</b></p>
     <p>Voto per un eletto <b>${signed(s.rules.pollMajorityMatchPoints)}</b></p>` : ''}
@@ -245,6 +245,18 @@ export function roundTimers(game: GameSettings, index: number, durations?: Round
   return game.timers.map(({ key, label, seconds }) => `<label class="time-field">${esc(label)}
     <span><input type="number" name="time-${index}-${key}" value="${durations?.[key] ?? seconds}" inputmode="decimal" min="0" step="any" required> s</span>
   </label>`).join('')
+}
+
+export function roundTiming(s: State, game: GameSettings, index: number, round?: RoundSettings) {
+  const fields = roundTimers(game, index, round?.seconds)
+  if (game.id !== 'wavelength')
+    return `<details><summary>Tempi delle fasi</summary><div class="round-timers">${fields}</div></details>`
+  const timed = round?.wave?.timed ?? s.waveRules.timed
+  return `<fieldset class="trivia-filters"><label>
+      <input type="checkbox" name="wave-timed-${index}" ${timed ? 'checked' : ''}> Attiva timer per le squadre
+    </label></fieldset>
+    <small>Solo per quadrante e pronostico. Il Sensitivo decide senza limiti di tempo. Risultati e classifica restano visibili fino alla conferma.</small>
+    <fieldset class="wave-times" ${timed ? '' : 'hidden disabled'}><div class="round-timers">${fields}</div></fieldset>`
 }
 
 type LobbySettings = NonNullable<Snapshot['lobbySettings']>
@@ -334,7 +346,7 @@ export function roundFields(s: State, round: RoundSettings, index: number) {
     <label class="time-field" for="round-turns-${index}">Turni per round
       <input type="number" id="round-turns-${index}" name="turns-${index}" min="1" max="${maxTurnsPerRound}" step="1" inputmode="numeric" value="${round.turns ?? 1}" required>
     </label>
-    <details><summary>Tempi delle fasi</summary><div class="round-timers">${roundTimers(game, index, round.seconds)}</div></details>
+    <div class="round-timing">${roundTiming(s, game, index, round)}</div>
     <div class="round-options">${roundOptions(s, index, round)}</div>
   </fieldset>`
 }
@@ -497,7 +509,7 @@ const draftHint = 'Puoi cambiare scelta fino allo scadere del tempo. Allo zero v
 
 function confirmChoice(q: QuestionView, label: string) {
   if (!q.canAnswer || !q.canRevise) return ''
-  return `<button type="button" class="primary" data-action="confirm-answer" ${q.draft === undefined ? 'disabled' : ''}>${label}</button><p class="note">${draftHint}</p>`
+  return `<button type="button" class="primary" data-action="confirm-answer" ${q.draft === undefined ? 'disabled' : ''}>${label}</button>${q.wave ? '' : `<p class="note">${draftHint}</p>`}`
 }
 
 function phaseLabel(s: State) {
@@ -547,6 +559,15 @@ export function guessStatus(s: State) {
     ).join('')}</ol>` : '<p class="note">In attesa del primo tentativo.</p>'}`
 }
 
+function resultControl(s: State) {
+  const step = s.resultConfirmation
+  if (!step) return ''
+  if (step.actorId === s.me)
+    return `<button class="primary" data-action="continue-result">${esc(step.label)} ${icon('arrow')}</button>`
+  const player = s.players.find(p => p.id === step.actorId)
+  return `<div class="note">In attesa della conferma di ${esc(player?.name ?? 'chi conduce')}.</div>`
+}
+
 function question(s: State, host: boolean) {
   const q = s.question!
   const result = q.result
@@ -580,13 +601,13 @@ function question(s: State, host: boolean) {
       q.detail,
     ].filter(Boolean).join(' · ')
     const note = info ? `<div class="wave-note">${esc(info)}</div>` : ''
-    if (host) return render(note + board, {}, media)
+    if (host) return render(note + board + resultControl(s), {}, media)
     let actions = ''
     let instruction = ''
     if (w.faces) {
       actions = w.faces.map((words, i) =>
-        `<button class="wave-face" data-action="answer" data-value="${i}">${pair(words)}</button>`).join('')
-      instruction = 'Scegli una coppia. Poi vedrai il bersaglio segreto.'
+        `<button class="wave-face" ${optionAction(q, String(i))}>${pair(words)}</button>`).join('') + confirmChoice(q, 'Conferma carta')
+      instruction = 'Scegli una coppia. Dopo la conferma vedrai il bersaglio segreto.'
     } else if (stage === 'clue' && q.canAnswer) {
       actions = '<button class="primary" data-action="answer" data-value="clue">Ho dato l’indizio</button>'
       instruction = 'Tieni nascosto il telefono. Una sola idea, senza numeri né sinonimi. Poi fai silenzio.'
@@ -598,13 +619,13 @@ function question(s: State, host: boolean) {
         <button class="secondary" data-wave-step="1" aria-label="Sposta a destra">→</button></div>`
     } else if (stage === 'side' && q.canAnswer) {
       instruction = 'Da che parte della lancetta si trova il centro? Scegliete insieme.'
-      actions = `<div class="wave-sides"><button class="primary" data-action="answer" data-value="left">← Sinistra</button>
-        <button class="primary" data-action="answer" data-value="right">Destra →</button></div>`
+      actions = `<div class="wave-sides"><button class="secondary" ${optionAction(q, 'left')}>← Sinistra</button>
+        <button class="secondary" ${optionAction(q, 'right')}>Destra →</button></div>` + confirmChoice(q, 'Conferma pronostico')
     } else if (stage === 'dial' || stage === 'side') {
       instruction = psychic ? 'Resta in silenzio e non dare suggerimenti.' :
         stage === 'dial' ? 'Quando la lancetta si ferma, scegliete sinistra o destra.' : 'Attendete la scelta degli avversari.'
     }
-    return render(actions + note + board, {
+    return render(actions + note + resultControl(s) + board, {
       badge: psychic && stage !== 'reveal' ? title + ' · Sensitivo' : title,
       media: w.faces ? '' : media, instruction,
     })
@@ -1106,17 +1127,17 @@ function scoreboard(s: State, sharedScreen: boolean) {
   const canReplay = s.isHost || (sharedScreen && !s.hostId)
   return `<section class="scores panel">
     ${final ? '' : `<div class="game-name">${gameLogo(s.gameId)}${esc(s.title)}</div>`}
-    <div class="row"><h2>${icon('crown')} ${final ? 'Podio finale' : 'Classifica del round'}</h2>${final ? '' : timer}</div>
+    <div class="row"><h2>${icon('crown')} ${final ? 'Podio finale' : 'Classifica del round'}</h2>${s.deadline ? timer : ''}</div>
     ${final ? `<div class="podium">
       <div><span class="tag">${icon('crown')} ${winners.length === 1 ? 'Vince' : 'Primi a pari merito'}</span>
       <h1>${winners.map((p) => esc(p.name)).join(' · ')}</h1>
-      <strong>${winners[0]?.points ?? 0} punti</strong></div>${art}</div>` : timeTrack}
+      <strong>${winners[0]?.points ?? 0} punti</strong></div>${art}</div>` : s.deadline ? timeTrack : ''}
     <div class="ranking">${sorted.map((p) => `<div class="score rank${rank(p)} ${p.id === s.me ? 'mine' : ''}">
       <b>${rank(p)}°</b> ${avatar(p.avatar)}<div>${esc(p.name)}${p.id === s.me ? ' (tu)' : ''}<small>${p.titles.map(esc).join(' · ')}</small></div>
       <strong>${p.points}</strong></div>`).join('')}</div>
     ${final ? canReplay ? `<button class="primary" data-action="replay">Torna in lobby ${icon('arrow')}</button>`
       : '<div class="note">L’host può tornare in lobby per una nuova partita.</div>'
-      : `<div class="note">${next ? 'Prossimo round · ' + esc(next) : 'A seguire · Podio finale'}</div>`}
+      : `<div class="note">${next ? 'Prossimo round · ' + esc(next) : 'A seguire · Podio finale'}</div>${resultControl(s)}`}
   </section>`
 }
 
