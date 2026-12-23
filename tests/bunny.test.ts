@@ -1,15 +1,23 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import base from '../bunny-decks.json' with { type: 'json' }
+import extra from '../bunny-zerochiacchiere-plus.json' with { type: 'json' }
 import defaults from '../config.default.json' with { type: 'json' }
 import { Room } from '../src/room.ts'
 import type { BunnyTeam } from '../src/games/round.ts'
 import { readyAll } from './helpers.ts'
 
-function setup() {
+function setup(bunnyPlus?: boolean) {
   const cfg = structuredClone(defaults)
   cfg.match.roundOrder = ['bunny_hops']
   const room = new Room(cfg)
   for (const name of ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena']) room.join(name)
+  if (bunnyPlus !== undefined) {
+    const host = room.members[0].id
+    const settings = room.view(host).lobbySettings!.current
+    settings.rounds[0].bunnyPlus = bunnyPlus
+    room.manage(host, { type: 'match_settings', settings }, 0)
+  }
   room.start(1000)
   readyAll(room, 1001)
   return room
@@ -124,4 +132,26 @@ test('il suggeritore viene sostituito anche durante la preparazione e il rientra
   assert.equal(turn.suggester, prep.suggester)
   assert.equal(turn.yourTeam, undefined)
   assert.equal(turn.card, undefined)
+})
+
+test('zerochiacchiere+ aggiunge le carte alla categoria corretta solo se selezionato', () => {
+  const keys = { Mimo: 'mimo', Descrizione: 'descrizione', Canzoni: 'suoni' } as const
+  for (const enabled of [true, false, undefined]) {
+    const room = setup(enabled)
+    for (let turn = 0; turn < 6; turn++) {
+      advance(room)
+      const { id, actorId, bunny } = room.view().question!
+      const key = keys[bunny!.category as keyof typeof keys]
+      const expected = turn % 2 ? [] : [...base[key], ...(enabled ? extra[key] : [])]
+      const drawn: string[] = []
+      for (let i = 0; i < expected.length; i++) {
+        drawn.push(room.view(actorId).question!.bunny!.card!)
+        room.answer(actorId!, id, 'pass', room.deadline - 1)
+      }
+      assert.equal(room.view(actorId).question!.bunny!.card, '')
+      assert.deepEqual(drawn.sort(), expected.sort())
+      advance(room)
+      advance(room)
+    }
+  }
 })

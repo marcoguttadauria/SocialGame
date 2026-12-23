@@ -114,6 +114,8 @@ Nel mimo sono ammessi solo gesti ed espressioni, senza suoni, parole, oggetti o 
 
 Per ogni prova, la squadra che indovina più carte riceve 3 punti squadra; in parità con almeno una risposta ciascuna riceve 1 punto. Una parità a zero non assegna punti. Al termine, ogni componente della squadra vincitrice riceve 300 punti individuali; la squadra sconfitta riceve 125 punti a persona se ha indovinato almeno una carta nel round. In parità ogni squadra con almeno una risposta riceve 200 punti a persona. Se entrambe sono a zero non si assegnano punti. Se alla conclusione una squadra ha meno di due giocatori connessi il round è annullato. Se il suggeritore si disconnette, un compagno connesso prende il suo posto.
 
+Di base si gioca con il mazzo ufficiale. Nelle impostazioni di ciascun round, l’host può selezionare **zerochiacchiere+** per mescolare le [carte extra](./bunny-zerochiacchiere-plus.json) alle prove di mimo e descrizione. Le canzoni restano invariate.
+
 I mazzi si modificano in [bunny-decks.json](./bunny-decks.json): `mimo`, `descrizione` e `suoni` sono semplici liste di stringhe. Aggiungi o rimuovi voci mantenendo il formato JSON, poi riavvia il server. Le canzoni indicano titolo e interprete solo per aiutare il suggeritore: non servono testi. I mazzi includono contenuti volgari e sessuali. Le carte non si ripetono nel round; se un mazzo si esaurisce, quel turno non propone altre carte.
 
 ## L’Infame tra Noi

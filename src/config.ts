@@ -4,12 +4,13 @@ import defaults from '../config.default.json' with { type: 'json' }
 import deck from '../deck.json' with { type: 'json' }
 import debateCards from '../obiezione.json' with { type: 'json' }
 import impostoreCards from '../impostore.json' with { type: 'json' }
+import bunnyPlusCards from '../bunny-zerochiacchiere-plus.json' with { type: 'json' }
 import bunnyCards from '../bunny-decks.json' with { type: 'json' }
 import { isGameId, parseDebateSettings, parseImpostorePack, type DebateLineup } from './match-settings.ts'
 import { parseTriviaSelection } from './trivia-cards.ts'
 import { definition as panicoTotale } from './arcade/panico_totale/index.ts'
 
-export type Config = typeof defaults & { games: { obiezione: { lineup?: DebateLineup } } }
+export type Config = typeof defaults & { games: { bunny_hops: { bunnyPlus?: boolean }, obiezione: { lineup?: DebateLineup } } }
 export const reactions = ['booo', 'scoreggia', 'applauso_sarcastico', 'clown']
 
 export function validate(cfg: Config) {
@@ -287,6 +288,7 @@ if (!Object.values(impostoreCards).every((cards) =>
     c.word.length <= 120 && Array.isArray(c.aliases) && c.aliases.every((alias) => nonempty(alias) && alias.length <= 120))))
   throw new Error('Controlla le carte in impostore.json')
 if (
+  !Object.values(bunnyPlusCards).every((cards) => cards.every(nonempty)) ||
   !Object.values(bunnyCards).every((cards) => cards.length >= 2 && cards.every(nonempty)) ||
   new Set(deck.indovina_parola).size < 3 ||
   !deck.indovina_parola.every(nonempty) ||
@@ -357,6 +359,7 @@ export function createDeck(randomness = liveRandomness) {
   return {
     randomness,
     bunnyCards,
+    bunnyPlusCards,
     addPhoto: (photo: string) => {
       photos.push(photo)
       images = []

@@ -125,6 +125,7 @@ export class Room {
         [round.game]: {
           ...games[round.game],
           ...round.seconds,
+          ...(round.game === 'bunny_hops' ? { bunnyPlus: round.bunnyPlus === true } : {}),
           ...round.trivia,
           ...round.debate,
           ...(round.impostorePack ? { pack: round.impostorePack } : {}),

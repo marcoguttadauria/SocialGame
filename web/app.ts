@@ -743,6 +743,7 @@ dialog.addEventListener('submit', (event) => {
       seconds: Object.fromEntries(
         game.timers.map(({ key }) => [key, Number(data.get(`time-${index}-${key}`))]),
       ),
+      ...(game.id === 'bunny_hops' ? { bunnyPlus: data.has(`bunny-plus-${index}`) } : {}),
       ...(game.id === 'obiezione' ? { debate: {
         pack: data.get(`pack-${index}`),
         target: Number(data.get(`target-${index}`)),

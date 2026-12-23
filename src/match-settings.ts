@@ -63,6 +63,7 @@ export type RoundSettings = {
   turns?: number
   trivia?: TriviaSelection
   debate?: DebateSettings
+  bunnyPlus?: boolean
   impostorePack?: CardPack
 }
 export type MatchSettings = { rounds: RoundSettings[]; revealSec: number; transitionSec?: number }
@@ -150,6 +151,8 @@ export function parseMatchSettings(input: unknown, cfg: Config, maxRounds: numbe
   const rounds = input.rounds.map((round: unknown): RoundSettings => {
     if (!isRecord(round) || !isGameId(round.game) || !isRecord(round.seconds))
       throw new Error('Minigioco non valido.')
+    if (round.game === 'bunny_hops' && round.bunnyPlus !== undefined && typeof round.bunnyPlus !== 'boolean')
+      throw new Error('Opzione zerochiacchiere+ non valida.')
     const turns = round.turns === undefined ? 1 : round.turns
     if (typeof turns !== 'number' || !Number.isInteger(turns) || turns < 1 || turns > maxTurnsPerRound)
       throw new Error(`Scegli da 1 a ${maxTurnsPerRound} turni per round.`)
@@ -163,6 +166,7 @@ export function parseMatchSettings(input: unknown, cfg: Config, maxRounds: numbe
       game: round.game,
       seconds,
       ...(round.turns === undefined ? {} : { turns }),
+      ...(round.game === 'bunny_hops' && round.bunnyPlus === true ? { bunnyPlus: true } : {}),
       ...(round.game === 'obiezione'
         ? { debate: parseDebateSettings(round.debate === undefined ? cfg.games.obiezione : round.debate, players) }
         : {}),

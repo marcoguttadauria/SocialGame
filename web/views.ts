@@ -269,8 +269,12 @@ function packSelect(index: number, selected: CardPack) {
     `<option value="${id}" ${selected === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`
 }
 
-export function roundOptions(s: State, index: number, round: Pick<RoundSettings, 'game' | 'trivia' | 'debate' | 'impostorePack'>) {
+export function roundOptions(s: State, index: number, round: Pick<RoundSettings, 'game' | 'trivia' | 'debate' | 'impostorePack' | 'bunnyPlus'>) {
   const settings = s.lobbySettings!
+  if (round.game === 'bunny_hops') return `<fieldset class="trivia-filters">
+    <legend>Mazzo ufficiale incluso</legend>
+    <label><input type="checkbox" name="bunny-plus-${index}" ${round.bunnyPlus ? 'checked' : ''}> Aggiungi zerochiacchiere+ (18+)</label>
+  </fieldset>`
   if (round.game === 'trivia') return roundTrivia(settings, index, round.trivia)
   if (round.game === 'impostore') return packSelect(index, round.impostorePack ?? settings.impostoreDefaultPack)
   if (round.game !== 'obiezione') return ''

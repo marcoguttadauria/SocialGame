@@ -26,10 +26,10 @@ export const bunnyHops: Game = {
     const shuffled = shuffle(players)
     const teams = [shuffled.filter((_, i) => i % 2 === 0), shuffled.filter((_, i) => i % 2 === 1)]
     const categories = shuffle<Category>(['mimo', 'descrizione', 'suoni'])
-    const cards = Object.fromEntries(categories.map((c) => [c, shuffle(deck.bunnyCards[c])])) as Record<
-      Category,
-      string[]
-    >
+    const cards = Object.fromEntries(categories.map((c) => {
+      const base = deck.bunnyCards[c]
+      return [c, shuffle(rules.bunnyPlus === true ? [...base, ...deck.bunnyPlusCards[c]] : base)]
+    })) as Record<Category, string[]>
     const scores = [0, 0]
     const words = [0, 0]
     const results: string[] = []
