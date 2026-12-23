@@ -84,7 +84,7 @@ La [guida alle regole](./regole.md) descrive svolgimento, tempi e punteggi inizi
 - [obiezione.json](./obiezione.json) contiene 40 tesi **Da bar** e 40 **Senza filtri** (18+). Ogni carta contiene una tesi (`claim`) e due spunti privati (`attack` e `defense`). In **Impostazioni partita → Obiezione!** scegli il mazzo, gli interventi, gli aiuti, il traguardo e i tempi. Apri **Giudice e squadre** per assegnare i partecipanti o lascia **Auto**.
 - [impostore.json](./impostore.json) contiene 32 carte **Da bar** e 32 **Senza filtri** (18+). Ogni carta ha una categoria pubblica (`category`), una parola o frase segreta (`word`) e un elenco di risposte equivalenti (`aliases`). Aggiungi **L’Impostore** dai minigiochi in **Impostazioni partita** e scegli il mazzo, i turni e i tempi.
 - `match.timers.transitionSec` imposta il conto alla rovescia prima di ogni fase di gioco successiva alla prima. Il valore predefinito è 3 secondi. In **Impostazioni partita** l’host può modificare **Conto alla rovescia tra le fasi** per tutti i minigiochi o inserire 0 per disattivarlo. La modalità test salta il conto alla rovescia.
-- `match.roundOrder` definisce la sequenza predefinita. L’host può aggiungere Trivia, Indovina la parola, Catena di disegni, Obiezione! e Panico totale dalle impostazioni in lobby. Panico totale dura fino a 54 secondi per round.
+- `match.roundOrder` definisce la sequenza predefinita: Trivia, Indovina la parola, Bunny Hops, Catena di disegni e L’Impostore. L’host può modificarla dalle impostazioni in lobby. Panico totale dura fino a 54 secondi per round.
 
 ## Sviluppo
 

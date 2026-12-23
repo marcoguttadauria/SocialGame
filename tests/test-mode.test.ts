@@ -3,13 +3,13 @@ import assert from 'node:assert/strict'
 import defaults from '../config.default.json' with { type: 'json' }
 import { Room } from '../src/room.ts'
 
-test('la modalità test isola la lobby e consente di completare ogni gioco', () => {
+test('la modalità test isola la lobby e consente di completare i giochi originali', () => {
   const room = new Room(structuredClone(defaults))
   const occupied = new Room(structuredClone(defaults))
   occupied.join('Amico')
   assert.throws(() => occupied.startTest('infame', 1000))
   assert.throws(() => room.startTest('inesistente', 1000))
-  for (const game of defaults.match.roundOrder) {
+  for (const game of ['sputtanamento', 'botta_risposta', 'galleria_orrori', 'fabbrica_meme', 'preferiresti', 'bunny_hops', 'infame', 'finale']) {
     room.startTest(game, 1000)
     assert.equal(room.members.length, 4)
     assert.throws(() => room.join('Esterno'))

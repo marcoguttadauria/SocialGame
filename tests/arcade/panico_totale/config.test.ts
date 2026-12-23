@@ -39,14 +39,11 @@ test('I · la configurazione precedente aggiunge le regole G03 e conserva l’or
 
 test('I · Panico totale è selezionabile e ripetibile con durata fissa, fuori dall’ordine predefinito', () => {
   assert.deepEqual(defaults.match.roundOrder, [
-    'sputtanamento',
-    'botta_risposta',
-    'galleria_orrori',
-    'fabbrica_meme',
-    'preferiresti',
+    'trivia',
+    'indovina_parola',
     'bunny_hops',
-    'infame',
-    'finale',
+    'catena_disegni',
+    'impostore',
   ])
   assert.deepEqual(gameTimers(defaults, 'panico_totale'), [])
   const room = new Room(structuredClone(defaults))

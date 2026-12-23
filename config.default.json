@@ -7,14 +7,11 @@
     "minPlayers": 4,
     "maxPlayers": 16,
     "roundOrder": [
-      "sputtanamento",
-      "botta_risposta",
-      "galleria_orrori",
-      "fabbrica_meme",
-      "preferiresti",
+      "trivia",
+      "indovina_parola",
       "bunny_hops",
-      "infame",
-      "finale"
+      "catena_disegni",
+      "impostore"
     ],
     "timers": {
       "roundIntroSec": 10,
