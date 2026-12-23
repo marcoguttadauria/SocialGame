@@ -76,9 +76,11 @@ La [guida alle regole](./regole.md) descrive svolgimento, tempi e punteggi inizi
 - Al primo avvio il server crea `config.json` da [config.default.json](./config.default.json). Modifica la copia locale a server fermo. Nella lobby vuota, **Impostazioni → Ripristina impostazioni** sullo schermo comune sovrascrive la copia e ricarica i valori iniziali. Dal controller, **Usa i valori iniziali** ripropone le impostazioni della stanza per la prossima partita.
 - [deck.json](./deck.json) contiene 12 quiz, 12 sondaggi e i dilemmi di Preferiresti. Il server pesca senza ripetizioni fino a esaurimento di ciascun mazzo, anche fra rivincite. Ogni quiz ha quattro opzioni e un indice corretto da 0 a 3.
 - `match.timers.transitionSec` imposta il conto alla rovescia prima di ogni fase di gioco successiva alla prima. Il valore predefinito è 3 secondi. In **Impostazioni partita** l’host può modificare **Conto alla rovescia tra le fasi** per tutti i minigiochi o inserire 0 per disattivarlo. La modalità test salta il conto alla rovescia.
-- `match.roundOrder` definisce la sequenza predefinita. L’host può aggiungere Trivia, Indovina la parola e Catena di disegni dalle impostazioni in lobby.
+- `match.roundOrder` definisce la sequenza predefinita. L’host può aggiungere Trivia, Indovina la parola, Catena di disegni e Panico totale dalle impostazioni in lobby. Panico totale dura fino a 54 secondi per round.
 
 ## Sviluppo
+
+Per sviluppare i dieci minigiochi arcade proposti, parti dal [piano di lavoro per sessioni e agenti](./docs/arcade/README.md). Include le schede di gioco, il contratto tecnico e le prove di integrazione.
 
 Per una nuova copia servono Node.js 22.18 o successivo e npm. Installa le dipendenze con `npm ci`. Su macOS con gli strumenti da riga di comando di Xcode, `npm run build:mac` genera il launcher nella cartella del progetto. Il launcher cerca Node in `/opt/homebrew/bin` e `/usr/local/bin`. Per avviare il server direttamente in sviluppo usa `npm start` e fermalo con Ctrl+C.
 

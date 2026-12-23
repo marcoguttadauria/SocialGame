@@ -373,7 +373,7 @@
       "deck": "divertenti",
       "category": "geografia",
       "id": "baarle-portoni",
-      "q": "A Baarle c’è un edificio con un portone in un paese e l’altro in un altro. Quali sono i due paesi?",
+      "q": "A Baarle il confine passa proprio attraverso il portone di una casa. Quali sono i due paesi?",
       "options": [
         "Germania e Paesi Bassi",
         "Belgio e Paesi Bassi",
@@ -382,7 +382,7 @@
       ],
       "correctIndex": 1,
       "explanation": "Le enclavi di Baarle-Hertog e Baarle-Nassau fanno passare il confine anche attraverso alcuni edifici.",
-      "source": "https://en.visitbaarle.com/beleven/bezienswaardigheden?sort=name",
+      "source": "https://www.suekayton.com/netherlands/brochures/Baarle-Herzog%20enclave%20history.pdf#page=4",
       "inspiration": "https://quizvonk.be/quiz/vreemde-grenzen-enclaves-drielandenpunten-en-kaartcuriosa"
     },
     {
@@ -541,7 +541,7 @@
         "Solo dopo essere usciti"
       ],
       "correctIndex": 0,
-      "explanation": "Parti del colon con diversa elasticità e contrazioni ripetute danno forma agli spigoli.",
+      "explanation": "Secondo uno studio, la diversa elasticità delle pareti del colon e le loro contrazioni contribuiscono a formare gli spigoli.",
       "source": "https://www.hu.gatech.edu/Lee/cubed-poops/",
       "inspiration": "https://www.baamboozle.com/classic/1465120"
     },
@@ -1173,7 +1173,7 @@
       "deck": "facile",
       "category": "cinema-serie-tv",
       "id": "palude-shrek",
-      "q": "Che tipo di abitazione considera casa l’orco Shrek?",
+      "q": "In quale luogo vive l’orco Shrek e vuole tornare a stare tranquillo?",
       "options": [
         "Una grotta",
         "Una torre",
@@ -2365,7 +2365,7 @@
         "Suede"
       ],
       "correctIndex": 2,
-      "explanation": "La registrazione degli Oasis ottenne due candidature ai Grammy del 1997.",
+      "explanation": "Il brano e la sua interpretazione ottennero due candidature ai Grammy del 1997.",
       "source": "https://www.grammy.com/songs/wonderwall-track/",
       "inspiration": "https://www.jetpunk.com/user-quizzes/1315839/jetpunk-music-clip-quiz-3-1990s"
     },

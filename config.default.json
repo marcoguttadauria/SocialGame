@@ -248,6 +248,9 @@
       "winPoints": 300,
       "losePoints": 125,
       "tiePoints": 200
+    },
+    "panico_totale": {
+      "rulesVersion": 1
     }
   }
 }

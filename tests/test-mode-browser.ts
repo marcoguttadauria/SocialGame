@@ -35,11 +35,17 @@ try {
     assert.ok(!logos.has(logo), `Logo duplicato per ${id}`)
     logos.add(logo)
     await page.getByText('Avanza fase').click()
-    await game.locator('.game-card h1').waitFor()
-    assert.equal(await game.locator('.game-name .game-logo').innerHTML(), logo)
+    if (id === 'panico_totale') {
+      await game.locator('.panic-screen').waitFor()
+      await game.locator('.panic-phone h2').waitFor()
+    } else {
+      await game.locator('.game-card h1').waitFor()
+      assert.equal(await game.locator('.game-name .game-logo').innerHTML(), logo)
+    }
     await page.click('[data-action=rules]')
     const sections = page.locator('.rules-dialog details')
-    assert.ok(await sections.count())
+    if (id === 'panico_totale') await page.getByRole('dialog').getByText('Fino a 54 s').waitFor()
+    else assert.ok(await sections.count())
     for (const section of await sections.all()) {
       await section.locator('summary').click()
       await section.locator('p').waitFor()

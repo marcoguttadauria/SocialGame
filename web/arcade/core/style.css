@@ -1,0 +1,50 @@
+.arcade-round {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+.arcade-round h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.arcade-screen canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #17171d;
+  border-radius: 12px;
+}
+.arcade-controller {
+  display: grid;
+  gap: 10px;
+}
+.arcade-controller button {
+  min-width: 48px;
+  min-height: 48px;
+  touch-action: manipulation;
+}
+.arcade-controller p {
+  margin: 0;
+}
+.arcade-logo {
+  color: var(--game-color);
+  font-size: 1.5em;
+}
+.arcade-results {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.arcade-results li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+}
+.arcade-test-screen {
+  margin-bottom: 12px;
+}
+.arcade-debug {
+  font-variant-numeric: tabular-nums;
+}

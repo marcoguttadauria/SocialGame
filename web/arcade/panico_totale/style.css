@@ -1,0 +1,194 @@
+.arcade-screen canvas.panic-screen {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #19152b;
+  border: 1px solid #55496d;
+  border-radius: 18px;
+}
+
+.panic-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.panic-phone {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  padding: clamp(10px, 3vw, 18px);
+  border: 1px solid #55496d;
+  border-radius: 18px;
+  background: #19152b;
+  color: #fff8e6;
+}
+
+.panic-phone h2 {
+  margin: 0;
+  font-size: clamp(26px, 9vw, 54px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 900;
+  color: #d9ff72;
+  text-wrap: balance;
+}
+
+.panic-phone .panic-timer {
+  position: static;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 0;
+  background: none;
+  color: #e0d6ed;
+  font-weight: 800;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.panic-phone .panic-timer i {
+  height: 6px;
+  background: #524567;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.panic-phone .panic-timer i::before {
+  content: '';
+  display: block;
+  height: 100%;
+  width: var(--panic-remaining, 0%);
+  background: #d9ff72;
+}
+
+.panic-phone .panic-instruction,
+.panic-phone .panic-feedback {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.panic-phone .panic-feedback {
+  color: #d9ff72;
+  font-weight: 750;
+  min-height: 1.25em;
+}
+
+.panic-phone[data-outcome='failure'] .panic-feedback {
+  color: #ffacc6;
+}
+
+.panic-pad {
+  position: relative;
+  width: min(100%, 37svh, 282px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 9%;
+  overflow: hidden;
+}
+
+.panic-pad:is(
+  [data-gesture='schiaccia'],
+  [data-gesture='sbuccia'],
+  [data-gesture='lava'],
+  [data-gesture='tira'],
+  [data-gesture='riempi'],
+  [data-gesture='non_toccare']
+) {
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.panic-pad canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.panic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.panic-actions:empty,
+.panic-instruction:empty,
+.panic-phone[data-phase='intro'] .panic-timer,
+.panic-phone[data-phase='done'] .panic-timer {
+  display: none;
+}
+
+.panic-phone button {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 7px 10px;
+  border: 1px solid #71618d;
+  border-radius: 11px;
+  background: #32294a;
+  color: var(--panic-button-ink, #fff8e6);
+  font: inherit;
+  font-weight: 750;
+  touch-action: manipulation;
+}
+
+.panic-actions button {
+  flex: 1 1 0;
+}
+
+.panic-phone button:not(:disabled):hover,
+.panic-phone button[aria-pressed='true'] {
+  border-color: #d9ff72;
+  background: #494064;
+}
+
+.panic-phone button[aria-pressed='true'] {
+  box-shadow: inset 0 -3px #d9ff72;
+}
+
+.panic-phone button:focus-visible,
+.panic-pad:focus-visible {
+  outline: 3px solid #d9ff72;
+  outline-offset: -4px;
+}
+
+.panic-phone button:disabled {
+  opacity: 0.62;
+}
+
+.panic-phone button.panic-trap {
+  position: absolute;
+  inset: 20%;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 50%;
+  border-color: transparent;
+  background: transparent;
+  touch-action: none;
+}
+
+.panic-phone button.panic-trap:hover {
+  border-color: transparent;
+  background: transparent;
+}
+
+@keyframes panic-break-in {
+  from {
+    transform: translateY(5px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panic-phone[data-phase='break'] :is(h2, .panic-feedback) {
+    animation: panic-break-in 160ms ease-out both;
+  }
+}

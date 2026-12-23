@@ -5,6 +5,7 @@ import deck from '../deck.json' with { type: 'json' }
 import bunnyCards from '../bunny-decks.json' with { type: 'json' }
 import { isGameId } from './match-settings.ts'
 import { parseTriviaSelection } from './trivia-cards.ts'
+import { definition as panicoTotale } from './arcade/panico_totale/index.ts'
 
 export type Config = typeof defaults
 export const reactions = ['booo', 'scoreggia', 'applauso_sarcastico', 'clown']
@@ -190,6 +191,7 @@ export function validate(cfg: Config) {
     throw new Error('Configurazione non valida. Controlla config.json o ripristina i valori iniziali.')
   }
   parseTriviaSelection(games.trivia)
+  panicoTotale.validateSettings(games.panico_totale)
   return cfg
 }
 

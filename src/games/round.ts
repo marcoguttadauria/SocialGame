@@ -1,3 +1,5 @@
+import type { ArcadeRound } from '../arcade/core/round.ts'
+import type { ArcadeFrame } from '../arcade/core/session.ts'
 import type { Config, Deck } from '../config.ts'
 
 export interface Player {
@@ -26,6 +28,7 @@ export type BunnyTeam = typeof bunnyTeams[number]
 export interface QuestionView {
   id: string
   kind:
+    | 'arcade'
     | 'bunny'
     | 'final_bet'
     | 'final_quiz'
@@ -86,6 +89,7 @@ export interface QuestionView {
     song: boolean
     canUndo: boolean
   }
+  arcade?: ArcadeFrame
   detail?: string
   category?: string
   allIn?: boolean
@@ -109,6 +113,7 @@ export type CommitChoice = (apply: () => void) => void
 export interface Round {
   duration: number
   skipReveal?: boolean
+  arcade?: ArcadeRound
   next(): boolean
   answer(id: string, choice: string, commit?: CommitChoice): void | 'screen'
   complete(keepNightTimer?: boolean): boolean

@@ -1,3 +1,5 @@
+import { ArcadeIngress, parseArcadeInput, type ArcadeInput } from '../src/arcade/core/session.ts'
+import type { ArcadeGame } from '../src/arcade/core/round.ts'
 import { DurableObject } from 'cloudflare:workers'
 import defaults from '../config.default.json' with { type: 'json' }
 import { liveRandomness, type GameRandomness } from '../src/config.ts'
@@ -17,7 +19,8 @@ type Action =
   | { type: 'leave' | 'disconnect'; id: string }
   | { type: 'tick' | 'start' | 'replay' | 'reset' | 'reopen_without_host' }
   | { type: 'manage'; id: string; command: HostCommand }
-  | { type: 'test_start'; game: string }
+  | { type: 'test_start'; game: string; connected?: boolean }
+  | { type: 'arcade_input' | 'test_arcade_input'; id: string; input: ArcadeInput }
   | { type: 'test_advance' | 'test_end' }
 
 type Event = { action: Action; time: number; draws: (string | number)[]; version?: 1 | 2 | 3 }
@@ -29,20 +32,22 @@ export class Match extends DurableObject<Env> {
   private expires = 0
   private nextAlarm = 0
   private room: Room
+  private arcadeIngress = new ArcadeIngress()
 
-  constructor(ctx: DurableObjectState, env: Env) {
+  constructor(ctx: DurableObjectState, env: Env, test?: { game?: ArcadeGame; randomness?: GameRandomness }) {
     super(ctx, env)
+    const source = test?.randomness ?? liveRandomness
     const randomness: GameRandomness = {
-      uuid: () => this.draw(liveRandomness.uuid),
-      integer: (max) => this.draw(() => liveRandomness.integer(max)),
-      fraction: () => this.draw(liveRandomness.fraction),
+      uuid: () => this.draw(source.uuid),
+      integer: (max) => this.draw(() => source.integer(max)),
+      fraction: () => this.draw(source.fraction),
     }
     const sql = ctx.storage.sql
     sql.exec('CREATE TABLE IF NOT EXISTS metadata (expires INTEGER NOT NULL)')
     sql.exec('CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, payload TEXT NOT NULL)')
     this.expires =
       sql.exec<{ expires: number }>('SELECT expires FROM metadata').toArray()[0]?.expires ?? 0
-    this.room = new Room(structuredClone(defaults), randomness)
+    this.room = new Room(structuredClone(defaults), randomness, test?.game)
     this.restoring = true
     try {
       // The game rounds use closures. Replay their inputs and original draws after hibernation.
@@ -78,18 +83,21 @@ export class Match extends DurableObject<Env> {
       case 'start':
         return this.room.start(now, withSurprises)
       case 'test_start':
-        return this.room.startTest(action.game, now)
+        return this.room.startTest(action.game, now, action.connected)
       case 'test_advance':
         return this.room.advanceTest(now)
       case 'test_end':
         return this.room.endTest()
+      case 'arcade_input':
+      case 'test_arcade_input':
+        return this.room.arcadeInput(action.id, action.input, now, action.type === 'test_arcade_input')
       case 'test_ready':
-        if (!this.room.testGame) throw new Error('Modalità test non attiva.')
+        if (!this.room.virtualTest) throw new Error('Modalità test non attiva.')
         return this.room.ready(action.id, now)
       case 'ready':
         return this.room.ready(action.id, now)
       case 'test_answer':
-        if (!this.room.testGame) throw new Error('Modalità test non attiva.')
+        if (!this.room.virtualTest) throw new Error('Modalità test non attiva.')
         return this.room.answer(action.id, action.question, action.choice, now, action.draft, keepNightTimer)
       case 'pause':
       case 'unpause':
@@ -133,6 +141,7 @@ export class Match extends DurableObject<Env> {
 
   private async schedule() {
     let next = this.room.pausedAt === null && this.room.deadline ? Math.min(this.expires, this.room.deadline) : this.expires
+    next = Math.min(next, this.room.arcadeWakeAt() ?? Infinity)
     for (const { offlineSince, expired } of this.room.members) {
       if (offlineSince !== null && !expired) {
         next = Math.min(next, offlineSince + this.room.cfg.match.timers.reconnectGraceSec * 1000)
@@ -156,7 +165,7 @@ export class Match extends DurableObject<Env> {
       joinUrl,
       networks: [],
       ...this.room.view(id),
-      ...(host && this.room.testGame ? { testViews: this.room.members.map((m) => this.room.view(m.id)) } : {}),
+      ...(host && this.room.virtualTest ? { testViews: this.room.members.map((m) => this.room.view(m.id)) } : {}),
     })
   }
 
@@ -165,8 +174,30 @@ export class Match extends DurableObject<Env> {
       if (!screenOnly || (socket.deserializeAttachment() as Client).host) this.state(socket)
   }
 
+  private broadcastArcade() {
+    for (const socket of this.ctx.getWebSockets()) {
+      const { id, host } = socket.deserializeAttachment() as Client
+      const frame = this.room.arcadeMessage(id, host)
+      if (frame) this.send(socket, frame)
+      else this.state(socket)
+    }
+  }
+
+  private arcadeInput(socket: WebSocket, type: 'arcade_input' | 'test_arcade_input', msg: Record<string, unknown>, id: string, now: number) {
+    if (type === 'test_arcade_input' &&
+        (!this.room.virtualTest || !this.room.members.some((member) => member.id === id))) return
+    if (!this.arcadeIngress.allow(socket, id, now)) return
+    const input = parseArcadeInput(msg)
+    if (input && this.run({ type, id, input }, now)) this.broadcastArcade()
+  }
+
   private tick(now: number) {
-    if (this.run({ type: 'tick' }, now)) this.broadcast()
+    const sameRoster = this.room.members.every((member) => member.expired || member.offlineSince === null ||
+      now < member.offlineSince + this.room.cfg.match.timers.reconnectGraceSec * 1000)
+    const playing = this.room.phase === 'PHASE_PLAY' && this.room.round?.arcade
+    if (!this.run({ type: 'tick' }, now)) return
+    if (playing && sameRoster) this.broadcastArcade()
+    else this.broadcast()
   }
 
   async initialize(expires: number) {
@@ -211,9 +242,17 @@ export class Match extends DurableObject<Env> {
     try {
       const msg = JSON.parse(raw)
       let screenOnly = false
+      if (msg.type === 'arcade_ping' && Number.isSafeInteger(msg.nonce)) {
+        this.send(socket, { type: 'arcade_pong', nonce: msg.nonce, now })
+        return
+      }
       if (client.host) {
         if (msg.type === 'test_start' && typeof msg.game === 'string')
-          this.run({ type: 'test_start', game: msg.game }, now)
+          this.run({ type: 'test_start', game: msg.game, connected: msg.connected === true }, now)
+        else if (msg.type === 'test_arcade_input' && typeof msg.id === 'string') {
+          this.arcadeInput(socket, 'test_arcade_input', msg, msg.id, now)
+          return
+        }
         else if (msg.type === 'test_ready' && typeof msg.id === 'string')
           this.run({ type: 'test_ready', id: msg.id }, now)
         else if (msg.type === 'test_answer' && typeof msg.id === 'string' && typeof msg.question === 'string' && (typeof msg.choice === 'string' || msg.choice === null))
@@ -268,6 +307,9 @@ export class Match extends DurableObject<Env> {
           case 'ready':
             this.run({ type: 'ready', id }, now)
             break
+          case 'arcade_input':
+            this.arcadeInput(socket, 'arcade_input', msg, id, now)
+            return
           case 'answer': {
             if (typeof msg.question !== 'string' || (typeof msg.choice !== 'string' && msg.choice !== null))
               throw new Error('Risposta non valida.')
@@ -324,7 +366,9 @@ export class Match extends DurableObject<Env> {
     const client = socket.deserializeAttachment() as Client
     if (!client.id || !this.expires) return
     socket.serializeAttachment({ ...client, id: undefined })
-    this.run({ type: 'disconnect', id: client.id }, Date.now())
+    const now = Date.now()
+    this.tick(now)
+    this.run({ type: 'disconnect', id: client.id }, now)
     this.broadcast()
     await this.schedule()
   }

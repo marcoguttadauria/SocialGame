@@ -1,3 +1,6 @@
+import { arcadeGame, type ArcadeGame } from './arcade/core/round.ts'
+import type { ArcadeInput, FinishReason } from './arcade/core/session.ts'
+import { definition as panicoTotale } from './arcade/panico_totale/index.ts'
 import { bunnyHops } from './games/bunny_hops.ts'
 import { createFlash, flashPlan } from './flash.ts'
 import { finale } from './games/finale.ts'
@@ -15,7 +18,7 @@ import { trivia } from './games/trivia.ts'
 import { triviaOptions, triviaQuestionCount } from './trivia-cards.ts'
 import { gameTimers, isGameId, parseMatchSettings, type GameId, type MatchSettings } from './match-settings.ts'
 
-const games: Record<GameId, Game> = {
+const games = {
   sputtanamento,
   trivia,
   botta_risposta: bottaRisposta,
@@ -25,9 +28,10 @@ const games: Record<GameId, Game> = {
   fabbrica_meme: fabbricaMeme,
   preferiresti,
   bunny_hops: bunnyHops,
+  panico_totale: arcadeGame(panicoTotale),
   infame,
   finale,
-}
+} satisfies Record<GameId, Game>
 type Phase = 'LOBBY' | 'ROUND_INTRO' | 'PHASE_PLAY' | 'PHASE_REVEAL' | 'ROUND_SCOREBOARD' | 'FLASH' | 'GAME_OVER'
 
 type Member = Player & { token: string; reactionAt: number }
@@ -47,16 +51,19 @@ export class Room {
   round?: Round
   deck: ReturnType<typeof createDeck>
   photoCount = 0
-  testGame?: GameId
+  testGame?: string
+  virtualTest = false
   readyPlayers = new Set<string>()
+  private readonly privateTestGame?: ArcadeGame
   private hostId?: string
   private settings?: MatchSettings
   private surprises?: ReturnType<typeof flashPlan>
   private flash?: ReturnType<typeof createFlash>
   private drafts = new Map<string, { choice: string; apply: () => void }>()
 
-  constructor(cfg: Config, randomness: GameRandomness = liveRandomness) {
+  constructor(cfg: Config, randomness: GameRandomness = liveRandomness, privateTestGame?: ArcadeGame) {
     this.cfg = cfg
+    this.privateTestGame = privateTestGame
     this.deck = createDeck(randomness)
   }
 
@@ -67,7 +74,8 @@ export class Room {
     return this.testGame ?? this.roundOrder[this.roundIndex]
   }
   get game() {
-    return games[this.gameId]
+    if (this.privateTestGame && this.testGame === this.privateTestGame.key) return this.privateTestGame
+    return games[this.gameId as GameId]
   }
   private get roundOrder() {
     return this.settings?.rounds.map((round) => round.game) ?? (this.cfg.match.roundOrder as GameId[])
@@ -94,7 +102,7 @@ export class Room {
   }
 
   manage(id: string, command: HostCommand, now: number, withSurprises = true) {
-    if (this.testGame || id !== this.hostId || !this.active.some((member) => member.id === id))
+    if (this.virtualTest || id !== this.hostId || !this.active.some((member) => member.id === id))
       throw new Error('Solo l’host può gestire la partita.')
     switch (command.type) {
       case 'pause':
@@ -113,11 +121,16 @@ export class Room {
   }
 
   setPause(command: PauseCommand, now: number) {
-    if (this.testGame || this.phase === 'LOBBY' || this.phase === 'GAME_OVER' ||
+    if ((this.virtualTest && !this.round?.arcade) || this.phase === 'LOBBY' || this.phase === 'GAME_OVER' ||
         command.matchNumber !== this.matchNumber) throw new Error('Pausa non disponibile.')
-    if (command.type === 'pause') {
-      this.pausedAt ??= now
-    } else if (this.pausedAt !== null) {
+    if (this.phase === 'PHASE_PLAY' && this.round?.arcade) this.tick(now)
+    const arcade = this.phase === 'PHASE_PLAY' ? this.round?.arcade : undefined
+    if (command.type === 'pause' && this.pausedAt === null) {
+      arcade?.advanceTo(this.arcadeElapsed(now), true)
+      arcade?.pause(true)
+      this.pausedAt = now
+    } else if (command.type === 'unpause' && this.pausedAt !== null) {
+      arcade?.pause(false)
       if (this.deadline) this.deadline += now - this.pausedAt
       this.pausedAt = null
       this.startIfReady(now)
@@ -162,6 +175,7 @@ export class Room {
     this.tick(now)
     const member = this.members.find((m) => !m.expired && m.token === token)
     if (!member) throw new Error('Sessione scaduta. Rientra dalla lobby.')
+    if (member.offlineSince !== null) this.arcadePresence(member.id, true, now)
     member.offlineSince = null
     this.hostId ??= member.id
     return member
@@ -170,8 +184,12 @@ export class Room {
   disconnect(id: string, now: number) {
     const member = this.members.find((p) => p.id === id)
     if (member && member.offlineSince === null) {
+      if (this.round?.arcade) this.tick(now)
       member.offlineSince = now
-      this.startIfReady(now)
+      this.arcadePresence(id, false, now)
+      if (this.phase === 'PHASE_PLAY' && this.round?.arcade?.onlineCount() === 0)
+        this.finishArcade('empty', now)
+      else this.startIfReady(now)
     }
   }
 
@@ -211,14 +229,25 @@ export class Room {
     this.intro(now)
   }
 
-  startTest(game: string, now: number) {
-    if (!isGameId(game)) throw new Error('Minigioco non valido.')
-    if (!this.testGame && (this.phase !== 'LOBBY' || this.members.length))
-      throw new Error('La modalità test richiede una lobby vuota.')
-    if (!this.testGame) {
-      for (let i = 1; i <= Math.max(4, this.cfg.match.minPlayers); i++) this.join(`Test ${i}`)
+  startTest(game: string, now: number, connected = false) {
+    const selected = this.privateTestGame?.key === game
+      ? this.privateTestGame
+      : isGameId(game) ? games[game] : undefined
+    const arcade = !!selected && 'key' in selected
+    if (!selected || (connected && !arcade)) throw new Error('Minigioco non valido.')
+    if (connected) {
+      if (this.phase !== 'LOBBY' || this.active.length < this.cfg.match.minPlayers)
+        throw new Error('Giocatori insufficienti o partita già in corso.')
+    } else {
+      if (!this.virtualTest && (this.phase !== 'LOBBY' || this.members.length))
+        throw new Error('La modalità test richiede una lobby vuota.')
+      if (!this.virtualTest) {
+        for (let i = 1; i <= Math.max(4, this.cfg.match.minPlayers); i++) this.join(`Test ${i}`)
+      }
     }
+    this.virtualTest = !connected
     this.testGame = game
+    if (arcade) this.matchNumber++
     this.roundIndex = 0
     for (const member of this.members) { member.points = 0; member.titles = [] }
     this.intro(now)
@@ -231,13 +260,20 @@ export class Room {
       return
     }
     if (!this.deadline) throw new Error('Avanzamento non disponibile.')
+    if (this.phase === 'PHASE_PLAY' && this.round?.arcade) {
+      this.tickArcade(now)
+      if (this.phase === 'PHASE_PLAY') this.finishArcade('skipped', now)
+      return
+    }
     this.deadline = now
     this.tick(now)
   }
 
   endTest() {
     if (!this.testGame) throw new Error('Modalità test non attiva.')
+    if (!this.virtualTest) return this.returnToLobby()
     this.testGame = undefined
+    this.virtualTest = false
     this.members = []
     this.hostId = undefined
     this.round = undefined
@@ -253,12 +289,18 @@ export class Room {
 
   private beginRound(now: number) {
     const delay = this.phase === 'ROUND_INTRO' ? 0 : this.transitionSec * 1000
-    if (this.round!.next()) this.enter('PHASE_PLAY', now + delay, this.round!.duration)
-    else this.enter('ROUND_SCOREBOARD', now, this.revealSec)
+    if (!this.round!.next()) {
+      this.enter('ROUND_SCOREBOARD', now, this.revealSec)
+      return
+    }
+    this.enter('PHASE_PLAY', now + delay, this.round!.duration)
+    const arcade = this.round!.arcade
+    if (arcade && arcade.onlineCount() < this.cfg.match.minPlayers) this.finishArcade('forfeit', now)
+    else if (arcade) this.tickArcade(now)
   }
 
   private startIfReady(now: number) {
-    if (this.pausedAt === null && this.phase === 'ROUND_INTRO' && this.active.length > 0 &&
+    if (this.pausedAt === null && this.phase === 'ROUND_INTRO' && (this.active.length > 0 || !!this.round?.arcade) &&
         this.active.every((member) => this.readyPlayers.has(member.id))) this.beginRound(now)
   }
 
@@ -295,6 +337,78 @@ export class Room {
     this.intro(now)
   }
 
+  private arcadeElapsed(now: number) {
+    const start = this.deadline - this.phaseDurationMs
+    return Math.max(0, Math.min(this.phaseDurationMs, (this.pausedAt ?? now) - start))
+  }
+
+  arcadeWakeAt() {
+    if (this.phase !== 'PHASE_PLAY' || this.pausedAt !== null) return null
+    const wake = this.round?.arcade?.nextWakeMs()
+    return wake == null ? null : this.deadline - this.phaseDurationMs + wake
+  }
+
+  private finishArcade(reason: FinishReason, now: number) {
+    this.round!.arcade!.advanceTo(this.arcadeElapsed(now), true)
+    this.round!.arcade!.finish(reason)
+    this.reveal(now)
+  }
+
+  private tickArcade(now: number) {
+    if (this.pausedAt !== null) return false
+    const round = this.round!
+    const arcade = round.arcade!
+    let changed = false
+    let wake = this.arcadeWakeAt()
+    while (wake !== null && wake <= now && wake <= this.deadline) {
+      arcade.advanceTo(this.arcadeElapsed(wake), true)
+      if (round.complete()) {
+        this.finishArcade('complete', wake)
+        return true
+      }
+      changed = true
+      wake = this.arcadeWakeAt()
+    }
+    if (now >= this.deadline) {
+      this.finishArcade('timeout', this.deadline)
+      return true
+    }
+    return changed
+  }
+
+  private arcadePresence(id: string, online: boolean, now: number) {
+    const arcade = this.round?.arcade
+    if (!arcade) return
+    if (this.phase === 'PHASE_PLAY') arcade.advanceTo(this.arcadeElapsed(now), true)
+    arcade.presence(id, online)
+    if (this.phase === 'PHASE_PLAY' && this.round!.complete() && arcade.onlineCount())
+      this.finishArcade('complete', now)
+  }
+
+  arcadeInput(id: string, input: ArcadeInput, now: number, virtual = false) {
+    const arcade = this.round?.arcade
+    if (!arcade || this.virtualTest !== virtual || this.phase !== 'PHASE_PLAY' || this.pausedAt !== null ||
+        now < this.deadline - this.phaseDurationMs ||
+        !this.active.some((member) => member.id === id)) return false
+    this.tickArcade(now)
+    if (this.phase !== 'PHASE_PLAY') return false
+    if (!arcade.input(id, input, now, this.arcadeElapsed(now))) return false
+    if (this.round!.complete()) this.finishArcade('complete', now)
+    return true
+  }
+
+  arcadeMessage(id: string | undefined, screen: boolean) {
+    const arcade = this.round?.arcade
+    if (this.phase !== 'PHASE_PLAY' || !arcade) return
+    return {
+      type: 'arcade_frame',
+      ...arcade.frame(id),
+      ...(screen && this.virtualTest ? {
+        testFrames: Object.fromEntries(this.members.map(({ id }) => [id, arcade.frame(id)])),
+      } : {}),
+    }
+  }
+
   tick(now: number) {
     let changed = false
     for (const m of this.members) {
@@ -311,6 +425,7 @@ export class Room {
       if (this.phase === 'LOBBY') this.members = this.members.filter((m) => !m.expired)
       if (!this.members.some((m) => m.id === this.hostId && !m.expired)) this.hostId = this.active[0]?.id
     }
+    if (this.phase === 'PHASE_PLAY' && this.round?.arcade) return this.tickArcade(now) || changed
     if (this.pausedAt !== null || !this.deadline || now < this.deadline) return changed
     switch (this.phase) {
       case 'PHASE_REVEAL':
@@ -343,6 +458,7 @@ export class Room {
   ) {
     if (
       this.pausedAt !== null ||
+      (this.phase === 'PHASE_PLAY' && !!this.round?.arcade) ||
       (this.phase !== 'PHASE_PLAY' && this.phase !== 'FLASH') ||
       now < this.deadline - this.phaseDurationMs ||
       now >= this.deadline ||
@@ -408,12 +524,14 @@ export class Room {
   }
 
   endMatch(matchNumber: number) {
-    if (this.testGame || this.phase === 'LOBBY' || matchNumber !== this.matchNumber)
+    if (this.virtualTest || this.phase === 'LOBBY' || matchNumber !== this.matchNumber)
       throw new Error('La partita non è più attiva.')
     this.returnToLobby()
   }
 
   private returnToLobby() {
+    this.testGame = undefined
+    this.virtualTest = false
     this.surprises = undefined
     this.flash = undefined
     this.readyPlayers.clear()
@@ -438,7 +556,7 @@ export class Room {
   view(id?: string) {
     const { match, crowdReactions, games: rules } = this.roundConfig
     const me = this.members.find((m) => m.id === id)
-    const hostId = this.testGame ? undefined : this.hostId
+    const hostId = this.virtualTest ? undefined : this.hostId
     const isHost = !!me && me.id === hostId && me.offlineSince === null
     const lobbySettings = this.phase === 'LOBBY' && isHost ? this.lobbySettings() : undefined
     const question =
@@ -448,7 +566,8 @@ export class Room {
       phase: this.phase,
       flash: this.flash?.view(id),
       pausedAt: this.pausedAt,
-      gameTimers: gameTimers(this.roundConfig, this.gameId),
+      gameTimers: isGameId(this.gameId) ? gameTimers(this.roundConfig, this.gameId) : [],
+      arcade: this.round?.arcade?.info,
       matchNumber: this.matchNumber,
       ready: this.phase === 'ROUND_INTRO' && !!id && this.readyPlayers.has(id),
       readyCount: this.phase === 'ROUND_INTRO' ? this.active.filter((m) => this.readyPlayers.has(m.id)).length : 0,

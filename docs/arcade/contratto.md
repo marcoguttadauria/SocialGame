@@ -1,0 +1,55 @@
+# Contratto tecnico proposto
+
+[Torna al piano](README.md) · [Verifiche](collaudo.md)
+
+## F0 · Confini del codice
+
+Oggi [Game e Round](../../src/games/round.ts) espongono creazione, avanzamento, risposta, completamento, rivelazione e vista. [Room](../../src/room.ts) gestisce l’orologio e le transizioni. Il nuovo codice deve convivere con i giochi attuali. I nomi seguenti sono proposte da implementare in F0 e stabilizzare prima delle sessioni parallele.
+
+| Proprietario | Percorsi riservati |
+|---|---|
+| F0 | `src/arcade/core/`, `web/arcade/core/`, `tests/arcade/core/`, tipi comuni, modifiche iniziali a Room, server, Worker e interfaccia |
+| A | `src/arcade/arena/`, `web/arcade/arena/`, `tests/arcade/arena/` |
+| Singolo gioco con chiave K | `src/arcade/K/`, `web/arcade/K/`, `tests/arcade/K/`, `tests/arcade-K.test.ts` e proprio resoconto |
+| I | Registri condivisi, configurazione, pagine e test aggregati dopo F0, documentazione delle regole pubblicate |
+| Q | Resoconto Q e difetti riproducibili. Restituisce la correzione al proprietario del modulo. |
+
+Sostituisci K con la chiave della [tabella](README.md). Il file di test al livello superiore importa i test interni perché [npm test](../../package.json) seleziona solo `tests/*.test.ts`. Import TypeScript con estensione .ts. Tieni il server indipendente da DOM e browser. Prepara un banco di prova che inietti il modulo senza aggiungerlo al catalogo, con orologio manuale, sorteggi prefissati, più controller e una funzione per catturare le viste dopo ogni azione. Prevedi un ingresso browser per i test costruito separatamente dalla pagina pubblica.
+
+## F0 · Sessione e stato
+
+1. In `src/arcade/K/index.ts` esporta `definition` con key, title, defaults, validateSettings e create. La factory riceve partecipanti in ordine stabile, parametri già validati e generatore da `deck.randomness`. Restituisce una sessione con tempo iniziale zero. Mantieni i punti grezzi privati. Il codice del gioco non modifica i Player.
+2. L’interfaccia comune espone `advanceTo(ms)`, `input(playerId, action)`, `presence(playerId, online)`, `nextWakeMs()`, `view(playerId?)`, `finish(reason)`. Ogni azione ha un tipo e campi convalidati dalla scheda. L’avanzamento consuma tutte le scadenze fino a ms incluso. A parità risolvi prima le scadenze, poi gli input in ordine di ricezione. Restituisci la prossima scadenza assoluta nel tempo di gioco o null. Nessuna vista può consumare sorteggi o modificare lo stato.
+3. Adatta la sessione a Game.create e Round con una proprietà opzionale arcade. La prima next avvia una sola PHASE_PLAY, la seconda porta alla classifica. Usa duration in secondi come limite superiore. Le manche interne rimangono nella stessa fase. Introduci QuestionView.kind `arcade` con opzioni vuote, canAnswer falso e vista dedicata. Blocca il percorso answer e le bozze. Mantieni l’introduzione, le conferme e PHASE_REVEAL di Room. Chiudi in anticipo dopo input o tick se complete è vero.
+4. Usa il tempo attivo a partire da deadline meno durata della fase. Prima di ogni mutazione porta il gioco al tempo corrente limitato alla durata. Durante la pausa congela il tempo e rifiuta input. Alla ripresa sfrutta lo spostamento della deadline già in Room. Azzera joystick e catture del puntatore, richiedi una nuova pressione per riprendere una tenuta senza creare un rilascio volontario. In modalità test, “Avanza fase” chiude al tempo corrente prima di sovrascrivere deadline. Conta solo esiti già maturati, annulla la manche incompleta salvo regola esplicita. Chiudi partita elimina la sessione senza assegnare punti.
+5. finish restituisce sempre lo stesso risultato dopo la prima chiamata. Solo reveal applica i delta interi una volta e popola result con winners, totals, outcomes e forfeit. Usa per totals la misura grezza dichiarata nella scheda e spiega l’unità. Per ogni partecipante imposta fast e streak falsi. AFK senza azioni valide riceve zero, senza ulteriori bonus o penalità. Escludilo dai vincitori. Tutti i massimi positivi di delta sono vincitori salvo regola di squadra. Nessun vincitore se tutti a zero. Se manca il minimo all’avvio effettivo, annulla con forfeit e zero per tutti.
+6. Congela l’elenco iniziale. Alla disconnessione azzera il movimento, interrompi la raccolta senza incasso e applica la regola specifica della scheda. Chi torna entro la finestra di Room recupera solo il proprio stato corrente, senza azioni retroattive. Chi scade conserva i risultati chiusi e diventa spettatore. Se nessuno è più connesso, termina senza simulare premi futuri. Non riassegnare ruoli per un semplice cambio di host.
+
+Un gioco può esporre `participated(playerId)` quando alcune azioni accettate devono entrare nel registro senza contare come attività. L’adattatore usa questo esito per il conteggio dei partecipanti e l’indicatore AFK. In assenza del metodo, conta chi ha almeno un’azione accettata.
+
+**Classifica per posizione**, dove richiesta. Escludi gli AFK. Con N concorrenti validi e r uguale a uno più il numero di concorrenti strettamente migliori, assegna round(300 × (N − r) / (N − 1)). Con un solo concorrente valido assegna 150. A quattro posizioni distinte spettano 300, 200, 100 e 0. I pari merito a metà prendono entrambi 200.
+
+## F0 · Trasporto e ripristino
+
+- Introduci `arcade_input` e `test_arcade_input` nei due server e in [app.ts](../../web/app.ts). Campi comuni roundId, stageId, seq e action. Genera roundId univoco anche nei riavvii del test. Cambia stageId alla nuova manche o prova. Associa il mittente al socket autenticato, solo lo schermo in modalità test può specificare il giocatore virtuale. Usa sequenze intere crescenti per giocatore e round. Restituisci lastSeq nella vista personale per ripartire dopo la riconnessione.
+- Accetta solo la fase attiva e il ruolo abilitato. Scarta duplicati e pacchetti obsoleti senza effetti. Verifica tipo, enum, intervalli finiti, frequenza e bersagli prima di consumare risorse di gioco. Proposta iniziale di 512 byte per azione e 20 messaggi al secondo per telefono con brevi picchi di 5 aggiuntivi. Non fidarti di tempi, risultati o coordinate finali forniti dal client. Rendi limiter e sequenze riproducibili o applica il limite di trasporto prima del registro degli eventi.
+- Invia uno stato completo all’ingresso, alle transizioni e alla riconnessione. Tra questi usa `arcade_frame` con roundId, stageId, revisione crescente, elapsedMs, campi pubblici e parte privata del solo destinatario. Ogni frame sostituisce la vista arcade. Ignora revisioni passate. Eventi audiovisivi con ID univoco e tempo di inizio scadono dopo la loro durata. Non trasmettere il seme, i sorteggi futuri, i dati di altri controller o l’intero stato interno. Le testViews restano confinate al test.
+- In [server.ts](../../src/server.ts) integra la scadenza interna con il tick locale di 100 ms. In [match.ts](../../cloudflare/match.ts) includila nel minimo di schedule insieme a deadline, scadenze di riconnessione e stanza. Ricalcola dopo mutazioni e risveglio. Se il risveglio è tardivo recupera le scadenze in ordine. Non dipendere dalla puntualità del timer per decidere se un input è valido.
+- Il Durable Object ricrea Room riproducendo action, time e draws. Registra input accettati, cambi di presenza, pause e transizioni necessarie. Conserva l’ordine dei sorteggi con deck.randomness. Nessun Date.now o Math.random nella logica dei giochi. Un input rifiutato non deve perdere una transizione già maturata. Separa l’avanzamento dall’accettazione dell’input. Evita scritture per fotogrammi puramente grafici. Conserva la lettura delle versioni storiche, compreso il comportamento dei log v3. Se cambi versione verifica anche il controllo sulle sorprese nel costruttore. Confronta viste, punteggi e successivo sorteggio dopo ricostruzione.
+- Per E comunica i parametri delle traiettorie pubbliche una volta, anima sul client e ricalcola sul server al comando. Per A segui il paragrafo successivo. Misura il ritardo con ping e risposta e mostra l’incertezza in debug. Per la prima versione vale la ricezione server. Evita finestre di pochi millisecondi, prova le soglie con ritardo simulato.
+
+## A · Movimento e fisica
+
+Implementa un integratore a passo fisso di 50 ms. Conserva l’ultimo passo intero, recupera i passi arretrati senza saltare collisioni e applica i nuovi comandi al primo passo successivo. Al limite della manche risolvi l’ultimo passo prima della fotografia o classifica. Usa arene in unità logiche e ordine stabile dei partecipanti. Per due dischi sovrapposti separa a metà lungo la normale e applica impulso solo se si avvicinano. Con centri coincidenti ricava una direzione fissa dall’ordine iniziale. Limita la velocità o suddividi il movimento se attraversa un diametro in un passo.
+
+Il joystick invia move(x,y) con componenti intere da −100 a 100, normalizza il vettore a lunghezza massima 1. Zona morta 0,12. Invia al massimo 10 aggiornamenti/s, rinnova entro 200 ms se tenuto e manda subito zero al rilascio. Dopo 350 ms senza rinnovo applica zero. Scatta un’istantanea pubblica al massimo a 10 Hz. Interpola sullo schermo con circa 100 ms di ritardo e correggi dalla successiva istantanea. Sul telefono anticipa graficamente il tocco, conserva l’esito autorevole.
+
+Sul Worker usa un timer in memoria solo durante l’arena attiva e un allarme di recupero per le scadenze di gioco. Ricostruisci i passi dall’ultimo tempo registrato, senza un evento SQL per ogni passo. Raggruppa gli input se necessario preservando ordine e tempi. Misura prima di abilitare online. Se il costo o il ritardo non è sostenibile, I può mantenere il gioco disponibile solo in sviluppo fino a nuova verifica.
+
+## F0 · Interfaccia e animazione
+
+Esporta `presentation` da `web/arcade/K/index.ts` con guide, art, mountScreen e mountController. Ogni mount restituisce update e dispose. In [app.ts](../../web/app.ts) preserva i nodi durante i frame e i normali aggiornamenti della stanza, incluso il pannello test. La sostituzione di main.innerHTML può interrompere un gesto. A cambio di giocatore virtuale smonta il controller precedente, libera pointer capture, ferma suoni, listener e requestAnimationFrame.
+
+Usa Canvas 2D sullo schermo, controlli DOM sul telefono e risorse locali originali. Area di riferimento 1280 × 720 con ridimensionamento proporzionale e margine per timer e nomi. Rendi gli avatar riconoscibili tramite avatar, colore, simbolo e nome breve. Centralizza pose di attesa, spinta, urto, vittoria e sconfitta. I giochi aggiungono espressioni ed effetti propri. Riduci particelle e risoluzione prima di sacrificare la leggibilità. Suoni sintetizzati sullo schermo dopo interazione, con segnale visivo equivalente.
+
+Su telefono usa pulsanti di almeno 48 px, pointer capture e touch-action limitato alla superficie di gioco. Offri tap o tasti per gli swipe, frecce per il joystick e un’alternativa alle tenute. Gestisci pointercancel, perdita di focus, rotazione e apertura delle regole senza premiare un gesto interrotto. Con movimento ridotto elimina scosse, lampi e zoom, mantieni indicatori e durata delle finestre. Nessuna animazione decide i punti.

@@ -45,6 +45,14 @@ In **Impostazioni partita**, scegli **Trivia** per un round e seleziona almeno u
 
 Il round propone dieci domande distinte, con quattro opzioni e 20 secondi per rispondere. Dopo ogni domanda compaiono la soluzione e la spiegazione. Una risposta corretta vale 150 punti, con 50 punti extra per la prima risposta corretta. Una risposta errata vale zero e una risposta mancata costa 100 punti.
 
+## Panico totale
+
+In **Impostazioni partita**, scegli **Panico totale** per uno o più round. In ogni round i giocatori affrontano dieci prove diverse in ordine casuale. Il comando appare sullo schermo comune e sul telefono. Le prove durano da tre a sei secondi, per un massimo di 54 secondi con gli stacchi.
+
+Tocca, trascina o tieni premuto quando compare il comando. Usa i pulsanti con le frecce se preferisci evitare i trascinamenti. In «Riempi» puoi toccare per iniziare la tenuta e toccare di nuovo per lasciarla nella fascia. In «Non toccare» lascia il pulsante fino allo stacco e resta connesso.
+
+Ogni successo vale 30 punti, fino a 300 a round. Gli esiti compaiono sullo schermo alla fine di ogni prova. Chi resta inattivo per tutto il round riceve zero punti, senza penalità.
+
 ## Botta e risposta
 
 I giocatori scrivono risposte a una frase sul telefono. Fino a cinque partecipanti competono insieme. Con più giocatori si formano duelli e, se necessario, un triello. Le risposte sono anonime fino alla rivelazione e l'autovoto è bloccato. Il tasto panico propone una risposta con metà dei punti di vittoria.

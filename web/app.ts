@@ -1,8 +1,19 @@
+import {
+  arcadePresentation,
+  arcadeTestGames,
+  registerArcadePresentation,
+  type ArcadeMount,
+} from './arcade/core/presentation.ts'
+import { createArcadeSound } from './arcade/core/screen.ts'
+import { presentation as panicoTotale } from './arcade/panico_totale/index.ts'
+import type { ArcadeAction, ArcadeFrame } from '../src/arcade/core/session.ts'
+import './arcade/core/style.css'
 import { phaseName } from './game-guide.ts'
 import { themeGame } from './game-art.ts'
 import './style.css'
 import {
   page,
+  arcadeRound,
   endMatchDialog,
   rulesDialog,
   settings,
@@ -21,6 +32,8 @@ import {
 import { syncNetwork, showCodes } from './wifi.ts'
 import { createReactionAudio } from './reaction-sounds.ts'
 import { mountDrawingEditor, paintDrawing, paintDrawingPreviews } from './drawing.ts'
+
+registerArcadePresentation('panico_totale', panicoTotale)
 
 const host = location.pathname === '/host'
 const main = document.querySelector('main')!
@@ -50,10 +63,120 @@ const testGames: [string, string][] = [
   ['catena_disegni', 'Catena di disegni'],
   ['fabbrica_meme', 'Fabbrica del meme'],
   ['bunny_hops', 'Bunny Hops'],
+  ['panico_totale', 'Panico totale'],
   ['preferiresti', 'Preferiresti'],
   ['infame', 'L’Infame tra Noi'],
   ['finale', 'La Ghigliottina'],
 ]
+
+const arcadeMounts = new Map<HTMLElement, { key: string; stageId: string; mount: ArcadeMount }>()
+const arcadeSound = createArcadeSound()
+const arcadeSequences = new Map<string, number>()
+let arcadeRoundId: string | undefined
+const arcadeEffects = new Set<string>()
+let arcadePing: { nonce: number; sent: number } | undefined
+let arcadeLatency: { rtt: number; offset: number } | undefined
+let nextArcadePing = 0
+
+function disposeArcade() {
+  for (const { mount } of arcadeMounts.values()) mount.dispose()
+  arcadeMounts.clear()
+  arcadeSound.stop()
+}
+
+function cancelArcade() {
+  for (const { mount } of arcadeMounts.values()) mount.cancel?.()
+  arcadeSound.stop()
+}
+
+function arcadeElapsed(frame: ArcadeFrame) {
+  const now = state.pausedAt ?? Date.now() + (arcadeLatency?.offset ?? offset)
+  return Math.max(frame.elapsedMs, Math.min(state.phaseDurationMs, now - (state.deadline - state.phaseDurationMs)))
+}
+
+function updateArcade() {
+  const screenFrame = state.question?.arcade
+  if (state.phase !== 'PHASE_PLAY' || !screenFrame || !state.arcade) {
+    if (arcadeMounts.size) disposeArcade()
+    return
+  }
+  const presentation = arcadePresentation(state.arcade.key)
+  if (!presentation) return
+  if (arcadeRoundId !== screenFrame.roundId) {
+    arcadeRoundId = screenFrame.roundId
+    arcadeSequences.clear()
+    arcadeEffects.clear()
+    arcadeSound.stop()
+  }
+  const personal = host ? state.testViews?.[testPlayer] : state
+  const playing = state.pausedAt === null && socket.readyState === WebSocket.OPEN
+  for (const root of main.querySelectorAll<HTMLElement>('[data-arcade]')) {
+    const screen = root.dataset.arcade === 'screen'
+    const frame = screen ? screenFrame : personal?.question?.arcade
+    if (!frame) continue
+    const key = frame.roundId + '/' + (screen ? 'screen' : personal?.me)
+    let current = arcadeMounts.get(root)
+    if (current?.key !== key) {
+      current?.mount.dispose()
+      if (!screen) arcadeSound.stop()
+      root.replaceChildren()
+      const mount = screen ? presentation.mountScreen(root) :
+        presentation.mountController(root, (action: ArcadeAction) => sendArcadeInput(action))
+      current = { key, stageId: frame.stageId, mount }
+      arcadeMounts.set(root, current)
+    }
+    if (!playing || current.stageId !== frame.stageId) current.mount.cancel?.()
+    current.stageId = frame.stageId
+    current.mount.update(frame, { players: state.players, active: playing, elapsedMs: () => arcadeElapsed(frame) })
+  }
+}
+
+function sendArcadeInput(action: ArcadeAction) {
+  const personal = host ? state.testViews?.[testPlayer] : state
+  const frame = personal?.question?.arcade
+  const id = personal?.me
+  if (!frame?.personal?.enabled || !id || state.phase !== 'PHASE_PLAY' ||
+      state.pausedAt !== null || dialog.open || socket.readyState !== WebSocket.OPEN) return
+  const seq = Math.max(frame.personal.lastSeq, arcadeSequences.get(id) ?? 0) + 1
+  arcadeSequences.set(id, seq)
+  send(host ? 'test_arcade_input' : 'arcade_input', {
+    ...(host ? { id } : {}), roundId: frame.roundId, stageId: frame.stageId, seq, action,
+  })
+}
+
+type ArcadeMessage = ArcadeFrame & { testFrames?: Record<string, ArcadeFrame> }
+
+function receiveArcadeFrame(message: ArcadeMessage) {
+  const question = state?.question
+  if (state?.phase !== 'PHASE_PLAY' || !question?.arcade ||
+      question.arcade.roundId !== message.roundId || message.revision <= question.arcade.revision) return
+  const { testFrames, roundId, stageId, revision, elapsedMs, public: shared, personal, effects } = message
+  question.arcade = { roundId, stageId, revision, elapsedMs, public: shared, personal, effects }
+  for (const view of state.testViews ?? []) {
+    const frame = view.me && testFrames?.[view.me]
+    if (frame && view.question) view.question.arcade = frame
+  }
+  updateArcade()
+}
+
+function arcadeClock() {
+  const frame = state.question?.arcade
+  if (state.phase !== 'PHASE_PLAY' || !frame) return
+  if (socket.readyState === WebSocket.OPEN && performance.now() >= nextArcadePing) {
+    const sent = Date.now()
+    const nonce = (arcadePing?.nonce ?? 0) + 1
+    arcadePing = { nonce, sent }
+    nextArcadePing = performance.now() + 2000
+    send('arcade_ping', { nonce })
+  }
+  if (!host || state.pausedAt !== null || dialog.open) return
+  const elapsed = arcadeElapsed(frame)
+  for (const effect of frame.effects ?? []) {
+    if (arcadeEffects.has(effect.id) || elapsed < effect.startMs) continue
+    arcadeEffects.add(effect.id)
+    if (!muted && elapsed < effect.startMs + effect.durationMs) arcadeSound.play()
+  }
+}
 
 // Only the fast-paced card game needs fitting. Other prompts can wrap freely.
 function fitCardText(card: Element) {
@@ -119,9 +242,10 @@ function renderTest() {
   const views = state.testViews!
   testPlayer = Math.min(testPlayer, views.length - 1)
   const personal = { ...state, ...views[testPlayer] }
+  disposeArcade()
   main.innerHTML = `<section class="panel test-controls">
     <div class="row"><h2>Modalità test</h2><button class="text" data-action="test_end">Esci dal test</button></div>
-    <div class="test-options"><label>Minigioco <select id="test-game">${testGames
+    <div class="test-options"><label>Minigioco <select id="test-game">${[...testGames, ...arcadeTestGames]
       .map(
         ([id, name]) =>
           `<option value="${id}" ${id === state.gameId ? 'selected' : ''}>${name}</option>`,
@@ -135,7 +259,9 @@ function renderTest() {
           `<button aria-pressed="${i === testPlayer}" class="secondary" data-action="test-player" data-value="${i}">${v.players.find((p) => p.id === v.me)!.name}</button>`,
       )
       .join('')}</div>
-    </section>${page(personal, false)}`
+    ${state.arcade ? '<output class="arcade-debug" aria-label="Ritardo di rete"></output>' : ''}
+    </section>${state.arcade && state.question ? `<div class="arcade-test-screen">${arcadeRound(state, true)}</div>
+      ${arcadeRound(personal, false)}` : page(personal, false)}`
   main.querySelector('.reactions')?.remove()
   if (
     personal.question?.kind === 'guess_draw' &&
@@ -144,6 +270,7 @@ function renderTest() {
   )
     main.insertAdjacentHTML('beforeend', liveDrawing())
   mountGameView(personal.question)
+  updateArcade()
 }
 
 document.body.className = host ? 'host' : 'phone'
@@ -217,7 +344,7 @@ function updateRulesStatus() {
 let previousHeader = ''
 function updateHeader() {
   const bar = document.querySelector('header')!
-  const html = header(host, muted || !audio, socket.readyState === WebSocket.OPEN, canEndMatch(), inRound(), state?.pausedAt != null, state?.phase === 'LOBBY')
+  const html = header(host, muted || !audio, socket.readyState === WebSocket.OPEN, canEndMatch(), inRound(), state?.pausedAt != null, state?.phase === 'LOBBY', canEndMatch() || !!(state?.arcade && state?.testViews))
   if (previousHeader === html) return
   const focused = bar.querySelector<HTMLElement>('button:focus')?.dataset.action
   bar.innerHTML = html
@@ -237,7 +364,7 @@ function clock() {
       if (stopwatch) stopwatch.textContent = elapsed < 2000 ? (elapsed / 1000).toFixed(1).replace('.', ',') + ' s' : '?,? s'
     }
     const remaining = String(Math.ceil(ms / 1000))
-    for (const timer of main.querySelectorAll('#seconds, [data-drawing-seconds]')) {
+    for (const timer of main.querySelectorAll('#seconds, [data-drawing-seconds], [data-arcade-seconds]')) {
       if (timer.textContent !== remaining) timer.textContent = remaining
     }
     const bar = main.querySelector<HTMLElement>('.time-track i')
@@ -246,6 +373,12 @@ function clock() {
       bar.style.transform = `scaleX(${Math.min(1, ms / state.phaseDurationMs)})`
     main.classList.toggle('urgent', ms <= 5000 && state.phase === 'PHASE_PLAY')
   } else main.classList.remove('urgent')
+  arcadeClock()
+  const debug = main.querySelector('.arcade-debug')
+  if (debug && arcadeLatency) {
+    const text = `RTT ${arcadeLatency.rtt} ms · incertezza ±${Math.ceil(arcadeLatency.rtt / 2)} ms`
+    if (debug.textContent !== text) debug.textContent = text
+  }
   for (const button of main.querySelectorAll<HTMLButtonElement>('.reactions button'))
     button.disabled = state.reactionAt > now
 }
@@ -303,8 +436,15 @@ function connect() {
   }
   socket.onclose = (e) => {
     updateHeader()
+    cancelArcade()
+    arcadeSequences.clear()
+    arcadePing = undefined
+    arcadeLatency = undefined
+    nextArcadePing = 0
+    if (state) updateArcade()
     if (e.code === 4001 || e.code === 4002) {
       if (dialog.open) dialog.close()
+      disposeArcade()
       document.querySelector('header .tools')?.remove()
     }
     if (e.code === 4001) {
@@ -342,9 +482,20 @@ function connect() {
       document.querySelector('#announcement')!.textContent = 'Impostazioni salvate.'
     }
     if (msg.type === 'reaction') effect(msg.button)
+    if (msg.type === 'arcade_frame' && !joining) receiveArcadeFrame(msg)
+    if (msg.type === 'arcade_pong' && msg.nonce === arcadePing?.nonce && arcadePing) {
+      const received = Date.now()
+      arcadeLatency = { rtt: received - arcadePing.sent, offset: msg.now - (received + arcadePing.sent) / 2 }
+    }
     if (msg.type !== 'state' || joining) return
+    const currentFrame = state?.question?.arcade
+    const incomingFrame = msg.question?.arcade as ArcadeFrame | undefined
+    if (currentFrame && incomingFrame?.roundId === currentFrame.roundId &&
+        incomingFrame.revision < currentFrame.revision) return
     const resetScroll = state?.phase !== msg.phase || state?.question?.id !== msg.question?.id ||
       state?.flash?.stage !== msg.flash?.stage
+    const keepArcade = !resetScroll && msg.phase === 'PHASE_PLAY' && !!msg.question?.arcade &&
+      arcadeMounts.size > 0 && !!msg.testViews === !!state?.testViews && msg.me === state?.me
     const previousPhase = state?.phase
     const openDetails =
       !resetScroll && main.querySelector('details[open].game-rules, details[open].round-plan')
@@ -395,7 +546,9 @@ function connect() {
       state.phase === 'LOBBY' &&
       state.players.length < state.max &&
       main.querySelector('#join-form')
-    if (keepDraftChoices) {
+    if (keepArcade) {
+      updateArcade()
+    } else if (keepDraftChoices) {
       const selected = draftOption(nextQuestion)
       for (const option of main.querySelectorAll<HTMLButtonElement>('[data-action=select-answer]')) {
         const pressed = option.dataset.value === selected
@@ -414,7 +567,9 @@ function connect() {
     } else if (keepLiveDrawing) {
       refreshLiveDrawing()
     } else if (!keepForm && !keepChoices && !keepSequence) {
+      disposeArcade()
       main.innerHTML = page(state, host)
+      updateArcade()
       if (savedSettingsTimer) main.querySelector('.match-lobby')?.classList.add('saved')
       mountGameView()
     }
@@ -489,8 +644,10 @@ main.addEventListener('input', (event) => {
 })
 dialog.addEventListener('input', (event) => {
   const field = event.target as HTMLInputElement
-  if (field.type === 'number')
-    field.setCustomValidity(field.valueAsNumber <= 0 ? 'Inserisci un tempo positivo.' : '')
+  if (field.type === 'number') {
+    const needsPositive = field.id !== 'transition-sec'
+    field.setCustomValidity(needsPositive && field.valueAsNumber <= 0 ? 'Inserisci un tempo positivo.' : '')
+  }
 })
 dialog.addEventListener(
   'invalid',
@@ -690,6 +847,7 @@ main.addEventListener('pointerdown', (event) => {
 
 document.addEventListener('click', async (event) => {
   const button = (event.target as Element).closest('button')
+  if (host && state?.arcade && !muted && button?.dataset.action !== 'sound') arcadeSound.unlock()
   if (host && !muted && button?.dataset.action !== 'sound') {
     if (audio) audio.resume()
     else enableAudio()
@@ -705,6 +863,7 @@ document.addEventListener('click', async (event) => {
       send(action, { matchNumber: state.matchNumber })
       break
     case 'rules':
+      cancelArcade()
       dialog.className = 'rules-dialog'
       dialog.innerHTML = rulesDialog(state)
       updateRulesStatus()
@@ -717,8 +876,13 @@ document.addEventListener('click', async (event) => {
       send('test_start', { game: document.querySelector<HTMLSelectElement>('#test-game')!.value })
       break
     case 'test-player':
+      if (testPlayer === Number(value)) break
       testPlayer = Number(value)
-      renderTest()
+      if (state.phase === 'PHASE_PLAY' && state.arcade) {
+        for (const player of main.querySelectorAll<HTMLElement>('[data-action=test-player]'))
+          player.setAttribute('aria-pressed', String(Number(player.dataset.value) === testPlayer))
+        updateArcade()
+      } else renderTest()
       break
     case 'test_advance':
     case 'test_end':
@@ -763,8 +927,12 @@ document.addEventListener('click', async (event) => {
       muted = !!audio && !muted
       if (muted) {
         audio?.stop()
+        arcadeSound.stop()
         updateHeader()
-      } else enableAudio()
+      } else {
+        enableAudio()
+        if (state?.arcade) arcadeSound.unlock()
+      }
       localStorage.setItem('muted', String(muted))
       break
     case 'network':

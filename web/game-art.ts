@@ -1,3 +1,4 @@
+import { arcadePresentation } from './arcade/core/presentation.ts'
 import type { GameId } from '../src/match-settings.ts'
 
 type GameArt = {
@@ -7,7 +8,7 @@ type GameArt = {
 }
 
 // Each game supplies a sticker (96 × 96) and a repeating line drawing (40 × 40).
-const art: Record<GameId, GameArt> = {
+const art: Partial<Record<GameId, GameArt>> = {
   sputtanamento: {
     color: '#caff42',
     motif: 'M20 5 9 23h10l-2 12 13-19H19Z',
@@ -92,16 +93,26 @@ const art: Record<GameId, GameArt> = {
   },
 }
 
-export function gameLogo(id: GameId) {
-  const { color, logo } = art[id]
+export function gameLogo(id: string) {
+  const arcade = arcadePresentation(id)
+  if (arcade) return `<span class="game-logo arcade-logo" aria-hidden="true">${arcade.art.symbol}</span>`
+  const artwork = Object.hasOwn(art, id) ? art[id as GameId] : undefined
+  if (!artwork) return ''
+  const { color, logo } = artwork
   return `<svg class="game-logo" aria-hidden="true" viewBox="0 0 96 96" color="${color}" fill="#fffbed" stroke="#191920" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${logo}</svg>`
 }
 
-export function themeGame(main: HTMLElement, id: GameId) {
+export function themeGame(main: HTMLElement, id: string) {
   if (main.dataset.game === id) return
-  const { color, motif } = art[id]
-  const tile = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><path fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" d="${motif}"/></svg>`
   main.dataset.game = id
+  const artwork = Object.hasOwn(art, id) ? art[id as GameId] : undefined
+  if (!artwork) {
+    main.style.setProperty('--game-color', arcadePresentation(id)?.art.color ?? '#d3ff63')
+    main.style.removeProperty('--game-pattern')
+    return
+  }
+  const { color, motif } = artwork
+  const tile = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><path fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" d="${motif}"/></svg>`
   main.style.setProperty('--game-color', color)
   main.style.setProperty('--game-pattern', `url("data:image/svg+xml,${encodeURIComponent(tile)}")`)
 }

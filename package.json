@@ -13,7 +13,8 @@
     "test:browser": "npm run build && node tests/browser.ts",
     "format": "prettier --write src web tests",
     "build:mac": "npm run build && sh mac/build.sh",
-    "cloudflare": "sh scripts/cloudflare.sh"
+    "cloudflare": "sh scripts/cloudflare.sh",
+    "test:arcade": "node --test tests/arcade-core.test.ts && node tests/arcade/core/runtimes.ts && node tests/arcade/core/browser.ts"
   },
   "dependencies": {
     "@fontsource-variable/outfit": "^5.3.1",
@@ -29,6 +30,7 @@
     "@types/ws": "^8.18.2",
     "cf": "^1.2.0",
     "esbuild": "^0.28.2",
+    "miniflare": "5.20261216.0",
     "playwright": "^1.63.0",
     "prettier": "^3.10.3",
     "typescript": "5.9",

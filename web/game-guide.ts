@@ -1,3 +1,4 @@
+import { arcadePresentation } from './arcade/core/presentation.ts'
 import type { Snapshot } from '../src/room.ts'
 
 type Guide = {
@@ -9,6 +10,16 @@ type Guide = {
 
 // The lobby, rules screen and host settings describe the same configured round.
 export function gameGuide(s: Snapshot): Guide {
+  const arcade = arcadePresentation(s.arcade?.key ?? s.gameId)?.guide
+  if (s.arcade || arcade) {
+    return {
+      activity: 'Arcade',
+      instructions: '',
+      scoring: '',
+      ...arcade,
+      duration: s.arcade ? `${s.arcade.duration} s` : arcade?.duration,
+    }
+  }
   switch (s.gameId) {
     case 'trivia':
       return {
@@ -101,6 +112,7 @@ export function gameGuide(s: Snapshot): Guide {
         scoring: `Una risposta corretta vale ${s.finaleRules.correctPoints * s.finaleRules.pointMultiplier} punti, dimezzati in caso di sabotaggio, più la puntata. Una risposta errata fa perdere la puntata.`,
       }
   }
+  return { activity: s.title, instructions: '', scoring: '' }
 }
 
 export function phaseName(s: Snapshot): string {
@@ -121,6 +133,7 @@ export function phaseName(s: Snapshot): string {
     prefer_speech: q.stage === 'speechA' ? 'Arringa A' : 'Arringa B',
     infame: q.stage === 'night' ? 'Notte' : q.stage === 'discussion' ? 'Discussione' :
       q.stage === 'tiebreak' ? 'Ballottaggio' : 'Votazione',
+    arcade: s.title,
     bunny: q.bunny?.stage === 'prepare' ? 'Preparazione' : q.bunny?.category ?? 'Turno',
   }
   const name = labels[q.kind]
@@ -197,4 +210,5 @@ export function phaseRules(s: Snapshot): Record<string, string> {
         answerTimeSec: 'Rispondono solo i finalisti. Se il finalista su cui hai puntato non risponde, la puntata ti viene restituita.',
       }
   }
+  return {}
 }

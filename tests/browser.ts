@@ -9,6 +9,8 @@ import { once } from 'node:events'
 import defaults from '../config.default.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import { readyRound } from './helpers.ts'
+import { triviaCards, triviaQuestionCount } from '../src/trivia-cards.ts'
+import { playPublicPanicoTotale } from './arcade/panico_totale/public-browser.ts'
 
 const folder = mkdtempSync(join(tmpdir(), 'socialgame-'))
 const cfg = structuredClone(defaults)
@@ -114,10 +116,12 @@ try {
   const trivia = captain.locator('.trivia-settings')
   for (const option of await trivia.getByRole('checkbox').all()) await option.uncheck()
   await trivia.getByRole('checkbox', { name: 'Difficile', exact: true }).check()
-  await trivia.getByRole('checkbox', { name: 'Storia', exact: true }).check()
-  await trivia.getByText('3 domande disponibili · minimo 10 per round').waitFor()
+  await trivia.getByText(`0 domande disponibili · minimo ${triviaQuestionCount} per round`, { exact: true }).waitFor()
   await captain.click('#match-settings-form .primary')
-  await captain.locator('.match-settings-error').getByText(/almeno 10 domande/).waitFor()
+  await captain.locator('.match-settings-error').getByText(/scegli almeno un mazzo e una categoria/).waitFor()
+  await trivia.getByRole('checkbox', { name: 'Storia', exact: true }).check()
+  const historyCount = triviaCards({ decks: ['difficile'], categories: ['storia'] }).length
+  await trivia.getByText(`${historyCount} domande disponibili · minimo ${triviaQuestionCount} per round`, { exact: true }).waitFor()
   await trivia.getByRole('checkbox', { name: 'Medio', exact: true }).check()
   await trivia.getByRole('checkbox', { name: 'Musica', exact: true }).check()
   await captain.click('#match-settings-form .primary')
@@ -250,6 +254,7 @@ try {
   await host.getByText('20 s a domanda').waitFor()
   assert.deepEqual(errors, [])
   console.log('OK · lobby, reazione, 6 domande, rientro, parità, podio, rivincita, reset e uscita')
+  await playPublicPanicoTotale(browser)
 } finally {
   await browser.close()
   server.close()

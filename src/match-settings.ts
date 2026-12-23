@@ -26,6 +26,7 @@ const timerLabels: { [K in keyof Config['games']]: Partial<Record<keyof Config['
       debateRevoteTimeSec: 'Voto dopo le arringhe',
     },
     bunny_hops: { prepareTimeSec: 'Preparazione', turnTimeSec: 'Turno' },
+    panico_totale: {},
     infame: {
       nightActionTimeSec: 'Azioni notturne',
       discussionTimeSec: 'Discussione',

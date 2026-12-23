@@ -1,4 +1,5 @@
 import { gameLogo } from './game-art.ts'
+import { arcadePresentation } from './arcade/core/presentation.ts'
 import type { MacStatus } from '../src/macos.ts'
 import { gameGuide, phaseName, phaseRules } from './game-guide.ts'
 import { avatar, icon } from './icons.ts'
@@ -35,12 +36,12 @@ function stats(s: State) {
     ${duration ? `<span>${icon('clock')} ${esc(duration)}</span>` : ''}</div>`
 }
 
-export function header(host: boolean, muted: boolean, online: boolean, managing = false, inRound = false, paused = false, inLobby = false) {
+export function header(host: boolean, muted: boolean, online: boolean, managing = false, inRound = false, paused = false, inLobby = false, pausable = managing) {
   return `<div class="brand"><svg viewBox="0 0 48 40" aria-hidden="true"><path fill="currentColor" d="M11 3h29q8 0 6 8l-4 17q-1 5-7 5H20L8 40l2-7H7q-8 0-6-8L5 9q1-6 6-6"/><path stroke="#18181a" stroke-width="4" stroke-linecap="round" d="M11 18h10m-4-5-2 10m15-3v.2m6-6v.2"/></svg>Zero<span>Chiacchiere</span></div>
   <div class="tools">
     <span role="status" class="status ${online ? '' : 'off'}"><i></i>${online ? (host ? 'Server online' : 'Online') : 'Riconnessione…'}</span>
     ${inRound || inLobby ? `<button class="${inLobby ? 'lobby-rules' : 'round-tool'}" data-action="rules">${icon('book')}Regole</button>` : ''}
-    ${inRound && managing ? `<button class="round-tool pause" data-action="${paused ? 'unpause' : 'pause'}">${icon(paused ? 'play' : 'pause')}${paused ? 'Riprendi' : 'Pausa'}</button>` : ''}
+    ${inRound && pausable ? `<button class="round-tool pause" data-action="${paused ? 'unpause' : 'pause'}">${icon(paused ? 'play' : 'pause')}${paused ? 'Riprendi' : 'Pausa'}</button>` : ''}
     ${managing ? `<button class="end-game" data-action="end-match" aria-label="Chiudi partita">${icon('close')} <span>Chiudi partita</span></button>` : ''}
     ${
       host
@@ -168,6 +169,7 @@ export function rulesDialog(s: State) {
       ['fabbrica_meme', 'Fabbrica del meme'],
       ['preferiresti', 'Preferiresti'],
       ['bunny_hops', 'Bunny Hops'],
+      ['panico_totale', 'Panico totale'],
       ['infame', 'L’Infame tra Noi'],
       ['finale', 'La Ghigliottina'],
     ] as const).filter(([gameId]) => gameId !== 'trivia' || s.triviaRules).map(([gameId, title]) => {
@@ -176,6 +178,7 @@ export function rulesDialog(s: State) {
       const phases = phaseRules(game)
       return `<details><summary>${esc(title)}</summary>
         <p>${esc(guide.instructions)}</p>
+        ${gameId === 'panico_totale' && guide.duration ? `<p>Fino a ${esc(guide.duration)}</p>` : ''}
         ${Object.entries(phases).filter(([key]) => key !== 'fakeTitleWriteTimeSec' || s.galleryRules.variant === 'fake_titles').map(([, rule]) => `<p>${esc(rule)}</p>`).join('')}
         <p>Punteggio · ${esc(guide.scoring)}</p></details>`
     }).join('')}`
@@ -186,6 +189,7 @@ export function rulesDialog(s: State) {
     <h3>${esc(s.title)}</h3><p class="rules-status"></p>
     <p>${esc(guide.instructions)}</p>
     <h3>Fasi e tempi</h3>
+    ${s.arcade ? `<p>Fino a ${s.arcade.duration} s</p>` : ''}
     ${(s.gameTimers ?? []).map(t => `<details>
       <summary>${esc(t.label)} <b>${t.seconds} s</b></summary>
       <p>${esc(steps[t.key])}</p>
@@ -217,6 +221,8 @@ export function settings(s: State) {
 }
 
 export function roundTimers(game: GameSettings, index: number, durations?: RoundSettings['seconds']) {
+  const fixedDuration = arcadePresentation(game.id)?.guide.duration
+  if (!game.timers.length && fixedDuration) return `<p>Durata fissa · ${esc(fixedDuration)}</p>`
   return game.timers.map(({ key, label, seconds }) => `<label class="time-field">${esc(label)}
     <span><input type="number" name="time-${index}-${key}" value="${durations?.[key] ?? seconds}" inputmode="decimal" min="0" step="any" required> s</span>
   </label>`).join('')
@@ -425,6 +431,23 @@ function phaseLabel(s: State) {
   const q = s.question!
   const count = q.count > 1 && q.kind !== 'chain_vote' ? ` · ${q.index} / ${q.count}` : ''
   return phaseName(s) + count
+}
+
+export function arcadeRound(s: State, screen: boolean) {
+  const result = s.question?.result
+  const players = result ? s.players.filter((p) => Object.hasOwn(result.outcomes, p.id) && (screen || s.me === p.id)) : []
+  return `<section class="panel arcade-round">
+    <div class="row"><h1>${esc(s.title)}</h1><span class="tag"><span data-arcade-seconds></span> s</span></div>
+    ${result ? `<h2>Risultati</h2>
+      ${result.forfeit ? '<p>Round annullato per giocatori insufficienti.</p>' : ''}
+      <ul class="arcade-results">${players.map((p) => {
+        const total = result.totals[p.id]
+        const unit = total === 1 ? s.arcade!.totalUnitSingular ?? s.arcade!.totalUnit : s.arcade!.totalUnit
+        return `<li class="${result.winners.includes(p.id) ? 'winner' : ''}">
+          <strong>${esc(p.name)}</strong><span>${total} ${esc(unit)} · ${signed(result.outcomes[p.id].delta)} pt</span>
+        </li>`
+      }).join('')}</ul>` : `<div data-arcade="${screen ? 'screen' : 'controller'}" class="${screen ? 'arcade-screen' : 'arcade-controller'}"></div>`}
+  </section>`
 }
 
 function question(s: State, host: boolean) {
@@ -804,6 +827,7 @@ export function page(s: State, host: boolean) {
       <div class="ready-progress"><progress value="${s.readyCount}" max="${Math.max(1, s.active)}" aria-label="Giocatori pronti"></progress><strong>${s.readyCount} / ${s.active} pronti</strong></div>
       ${host ? '<p>Il round inizia quando tutti premono “Sono pronto” sul telefono.</p>' : s.ready ? '<p>Sei pronto! Aspetta gli altri giocatori.</p>' : `<button class="primary" data-action="ready">${icon('check')} Sono pronto</button>`}</div></section>`
   } else if (s.flash) content = flashView(s, host)
+  else if (s.question?.kind === 'arcade') content = arcadeRound(s, host)
   else if (s.question) content = question(s, host)
   else content = scoreboard(s, host)
   const identity =

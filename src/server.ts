@@ -1,3 +1,6 @@
+import { ArcadeIngress, parseArcadeInput } from './arcade/core/session.ts'
+import type { ArcadeGame } from './arcade/core/round.ts'
+import type { GameRandomness } from './config.ts'
 import { createServer } from 'node:http'
 import { listNetworks, inviteUrl } from './network.ts'
 import { readFileSync } from 'node:fs'
@@ -12,8 +15,12 @@ function send(socket: WebSocket, data: object) {
   if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(data))
 }
 
-export async function serve(port: number, configFile = 'config.json', driver: MacDriver = macDriver) {
-  const room = new Room(loadConfig(configFile))
+type TestRuntime = { game?: ArcadeGame; assetsDir?: string; now?: () => number; randomness?: GameRandomness }
+
+export async function serve(port: number, configFile = 'config.json', driver: MacDriver = macDriver, test?: TestRuntime) {
+  const room = new Room(loadConfig(configFile), test?.randomness, test?.game)
+  const nowMs = test?.now ?? Date.now
+  const arcadeIngress = new ArcadeIngress()
   let networks = listNetworks()
   let selected: string | undefined
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 65536 })
@@ -57,7 +64,7 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
     const file = ['/', '/play', '/host'].includes(path)
       ? 'web/index.html'
       : /^\/(app\.(css|js)|[\w-]+\.woff2)$/.test(path)
-        ? 'dist' + path
+        ? (test?.assetsDir ?? 'dist') + path
         : /^\/meme-[1-4]\.svg$/.test(path)
           ? 'web' + path
           : path === '/mascot.svg'
@@ -80,12 +87,33 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
 
   function state(ws: WebSocket, client: Client) {
     const invite = client.host ? { joinUrl, networks, selected, mac, configuring } : {}
-    send(ws, { type: 'state', now: Date.now(), ...invite, ...room.view(client.id),
-      ...(client.host && room.testGame ? { testViews: room.members.map((m) => room.view(m.id)) } : {}) })
+    send(ws, { type: 'state', now: nowMs(), ...invite, ...room.view(client.id),
+      ...(client.host && room.virtualTest ? { testViews: room.members.map((m) => room.view(m.id)) } : {}) })
   }
   function broadcast(screenOnly = false) {
     for (const [ws, client] of clients)
       if (!screenOnly || client.host) state(ws, client)
+  }
+  function broadcastArcade() {
+    for (const [ws, client] of clients) {
+      const frame = room.arcadeMessage(client.id, client.host)
+      if (frame) send(ws, frame)
+      else state(ws, client)
+    }
+  }
+  function tick(now: number) {
+    const sameRoster = room.members.every((member) => member.expired || member.offlineSince === null ||
+      now < member.offlineSince + room.cfg.match.timers.reconnectGraceSec * 1000)
+    const playing = room.phase === 'PHASE_PLAY' && room.round?.arcade
+    if (!room.tick(now)) return
+    if (playing && sameRoster) broadcastArcade()
+    else broadcast()
+  }
+  function arcadeInput(ws: WebSocket, msg: Record<string, unknown>, id: string, now: number, virtual: boolean) {
+    if (virtual && (!room.virtualTest || !room.members.some((member) => member.id === id))) return
+    if (!arcadeIngress.allow(ws, id, now)) return
+    const input = parseArcadeInput(msg)
+    if (input && room.arcadeInput(id, input, now, virtual)) broadcastArcade()
   }
   function updateInvite() {
     networks = listNetworks()
@@ -131,22 +159,26 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
       ws.on('close', () => {
         clients.delete(ws)
         if (client.id) {
-          room.disconnect(client.id, Date.now())
+          room.disconnect(client.id, nowMs())
           broadcast()
         }
       })
       ws.on('message', (raw) => {
         if (ws.readyState !== WebSocket.OPEN) return
-        const now = Date.now()
-        if (room.tick(now)) broadcast()
+        const now = nowMs()
+        tick(now)
         try {
           const msg = JSON.parse(raw.toString())
           let screenOnly = false
+          if (msg.type === 'arcade_ping' && Number.isSafeInteger(msg.nonce)) {
+            send(ws, { type: 'arcade_pong', nonce: msg.nonce, now })
+            return
+          }
           if (host) {
             switch (msg.type) {
               case 'test_start':
                 if (typeof msg.game !== 'string') throw new Error('Minigioco non valido.')
-                room.startTest(msg.game, now)
+                room.startTest(msg.game, now, msg.connected === true)
                 break
               case 'test_advance':
                 room.advanceTest(now)
@@ -154,12 +186,15 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
               case 'test_end':
                 room.endTest()
                 break
+              case 'test_arcade_input':
+                if (typeof msg.id === 'string') arcadeInput(ws, msg, msg.id, now, true)
+                return
               case 'test_ready':
-                if (!room.testGame || typeof msg.id !== 'string') throw new Error('Conferma non valida.')
+                if (!room.virtualTest || typeof msg.id !== 'string') throw new Error('Conferma non valida.')
                 room.ready(msg.id, now)
                 break
               case 'test_answer':
-                if (!room.testGame || typeof msg.id !== 'string' || typeof msg.question !== 'string')
+                if (!room.virtualTest || typeof msg.id !== 'string' || typeof msg.question !== 'string')
                   throw new Error('Risposta non valida.')
                 screenOnly = room.answer(msg.id, msg.question, msg.choice, now, msg.draft === true) === 'screen'
                 break
@@ -233,6 +268,9 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
               case 'ready':
                 room.ready(client.id, now)
                 break
+              case 'arcade_input':
+                arcadeInput(ws, msg, client.id, now, false)
+                return
               case 'answer': {
                 const audience = room.answer(client.id, msg.question, msg.choice, now, msg.draft === true)
                 if (audience === 'player') {
@@ -277,13 +315,13 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
 
   await new Promise<void>((resolve, reject) => {
     http.once('error', reject)
-    http.listen(port, '0.0.0.0', resolve)
+    http.listen(port, test ? '127.0.0.1' : '0.0.0.0', resolve)
   })
   const address = http.address()
   if (!address || typeof address === 'string') throw new Error('Porta non disponibile.')
   const localPort = address.port
   const hostUrl = 'http://127.0.0.1:' + localPort + '/host'
-  joinUrl = inviteUrl(localPort, networks)
+  joinUrl = test ? new URL('/play', hostUrl).href : inviteUrl(localPort, networks)
   const refresh = setInterval(() => {
     if (room.phase !== 'LOBBY') return
     const next = listNetworks()
@@ -293,7 +331,7 @@ export async function serve(port: number, configFile = 'config.json', driver: Ma
     broadcast()
   }, 2000)
   const timer = setInterval(() => {
-    if (room.tick(Date.now())) broadcast()
+    tick(nowMs())
   }, 100)
   const heartbeat = setInterval(() => {
     for (const [ws, client] of clients) {

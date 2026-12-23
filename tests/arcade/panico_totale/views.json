@@ -1,0 +1,73 @@
+{
+  "screen": {
+    "roundId": "fixture-9",
+    "stageId": "trial-1",
+    "revision": 3,
+    "elapsedMs": 600,
+    "public": {
+      "phase": "trial",
+      "index": 1,
+      "count": 10,
+      "kind": "acchiappa",
+      "startMs": 0,
+      "endMs": 6000,
+      "parameters": {
+        "lanes": 3,
+        "goal": 2
+      },
+      "warning": {
+        "lane": 0,
+        "landsAtMs": 2100
+      },
+      "landing": null
+    },
+    "effects": [
+      {
+        "id": "0:egg:600",
+        "type": "egg",
+        "startMs": 600,
+        "durationMs": 350
+      }
+    ]
+  },
+  "phone": {
+    "roundId": "fixture-9",
+    "stageId": "trial-1",
+    "revision": 3,
+    "elapsedMs": 600,
+    "public": {
+      "phase": "trial",
+      "index": 1,
+      "count": 10,
+      "kind": "acchiappa",
+      "startMs": 0,
+      "endMs": 6000,
+      "parameters": {
+        "lanes": 3,
+        "goal": 2
+      },
+      "warning": {
+        "lane": 0,
+        "landsAtMs": 2100
+      },
+      "landing": null
+    },
+    "effects": [
+      {
+        "id": "0:egg:600",
+        "type": "egg",
+        "startMs": 600,
+        "durationMs": 350
+      }
+    ],
+    "personal": {
+      "data": {
+        "outcome": null,
+        "lane": 0,
+        "caught": 0
+      },
+      "enabled": true,
+      "lastSeq": 1
+    }
+  }
+}

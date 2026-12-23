@@ -16,6 +16,8 @@ LOBBY
 
 Le [sfide lampo](./regole.md#sfide-lampo) usano le sottofasi di `FLASH` per istruzioni, eventuale osservazione, gioco e risultati. Prima di aprire il round successivo la stanza ricontrolla il minimo di connessi.
 
+[Panico totale](./regole.md#panico-totale) svolge le dieci prove e gli stacchi in una sola `PHASE_PLAY`. Il server risolve le scadenze delle prove prima dei comandi allo stesso istante. Alla chiusura del round passa a `PHASE_REVEAL` e accredita i punti una volta.
+
 L’introduzione non ha un timer: aspetta le conferme dei giocatori connessi. Alcune sottofasi saltano la rivelazione; le altre la mostrano per la durata configurata. La classifica usa la stessa durata. Quando il numero di connessi scende sotto il minimo, il round in corso termina e la partita passa al podio, senza iniziare un altro round. L’host può anche chiudere anticipatamente la partita e tornare in lobby.
 
 Nelle sottofasi a scelta la stanza conserva l’ultima selezione valida di ciascun giocatore e la mostra soltanto a lui. La conferma rende definitiva la scelta. Alla scadenza, prima di calcolare i risultati, la stanza registra le selezioni ancora in sospeso. Solo le risposte definitive contano per il completamento anticipato della fase.
