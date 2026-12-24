@@ -82,6 +82,12 @@ export function gameGuide(s: Snapshot): Guide {
         instructions: `${s.memeRules.mode === 'cards' ? 'Scegli' : 'Scrivi'} una didascalia per l’immagine, poi vota il meme migliore.`,
         scoring: `Il primo posto vale ${s.memeRules.winGroupPoints} punti. Nei gruppi da quattro in su il secondo vale ${s.memeRules.secondPlacePoints}. In parità il premio si divide.`,
       }
+    case 'codenames':
+      return {
+        activity: '2–16 giocatori · 25 parole',
+        instructions: 'Ogni squadra sceglie un capo spia. Solo i capi spia vedono la chiave. A turno danno una parola e un numero. Gli agenti discutono e uno di loro conferma una carta alla volta. Evitate l’assassino!',
+        scoring: 'Vince chi trova tutti i propri agenti o se gli avversari scoprono l’assassino. Ogni vincitore guadagna 300 punti in classifica.',
+      }
     case 'wavelength':
       return {
         activity: s.waveRules?.mode === 'coop' || s.active < 4 ? 'Cooperativa · 7 carte' : 'Due squadre · 10 punti',
@@ -157,6 +163,14 @@ export function gameDetails(s: Snapshot): string[] {
     case 'indovina_parola': return ['Chi disegna non può usare lettere o numeri. Gli altri inviano tentativi e possono riprovare dopo un errore.']
     case 'catena_disegni': return ['Le catene avanzano in parallelo: ognuno vede soltanto l’ultimo contributo. Con almeno cinque giocatori ci sono più passaggi. Se manca un contributo si passa avanti l’ultimo disponibile.']
     case 'fabbrica_meme': return ['Le didascalie restano anonime fino alla rivelazione. Nei gruppi grandi votano i giocatori delle altre batterie; nell’arena unica non è permesso l’autovoto. Possono applicarsi bonus e penalità dei confronti creativi.']
+    case 'codenames': return [
+      'Scegli in alto la lingua delle carte sul tuo telefono. La griglia è la stessa per tutti. Concordate la lingua degli indizi, che restano come li scrivete. Le parole sulle carte ancora da scoprire sono vietate in tutte le lingue disponibili.',
+      'Chi inizia ha 9 agenti, gli avversari 8. Le altre carte nascondono 7 civili e un assassino. La chiave indica i rossi con un triangolo e i blu con un cerchio.',
+      'Collega le parole per significato, senza gesti né riferimenti alle lettere o alla posizione. Evita parole ancora in gioco, loro parti e derivati. Se concordate che un indizio è irregolare, il capo spia può annullarlo prima del primo tentativo. Perde il turno e gli avversari possono coprire un proprio agente.',
+      'Fate almeno un tentativo. Dopo ogni successo potete passare oppure continuare fino al numero indicato più uno. Con zero nessuna carta da trovare è legata all’indizio. Con ∞ il numero è segreto. Entrambi consentono tentativi illimitati.',
+      'Un civile o un avversario chiude il turno. Scoprire l’ultimo agente avversario fa vincere gli altri.',
+      'In tre, un agente estratto gioca per entrambe le squadre e prende i punti insieme al capo spia vincitore. In due o in cooperativa siete rossi. Dopo ogni turno il capo spia copre una carta blu. Vincete se finite prima dei blu e il vostro punteggio è il numero di blu rimasti.',
+    ]
     case 'wavelength': return [
       'Da 2 giocatori. In automatico si gioca tutti insieme in 2 o 3, a squadre da 4 in su. La cooperativa è disponibile anche per gruppi più grandi.',
       'Dai una sola idea, esistente e pertinente, senza usare gli estremi, sinonimi o numeri per indicare la posizione. Per esempio, tra caldo e freddo puoi dire «caffè». Evita spiegazioni e gesti.',
@@ -195,6 +209,7 @@ export function phaseName(s: Snapshot): string {
     guess: 'Ultimo tentativo',
   }
   const labels = {
+    codenames: q.code ? { roles: 'Ruoli', clue: 'Indizio', guess: 'Ricerca', bonus: 'Bonus', enemy: 'Avversari', result: 'Fine partita' }[q.code.stage] : 'Codenames',
     alta_marea: q.tide?.stage === 'bid' ? 'Puntate' : q.tide?.stage === 'preview' ? 'Memoria' :
       q.tide?.stage === 'link' ? 'Compagno' : q.tide?.stage === 'pass' || q.tide?.stage === 'swap' || q.tide?.stage === 'pick' ? 'Scambio' : `Presa ${q.index} / ${q.count}`,
     quiz: 'Quiz', poll: 'Sondaggio', write: 'Scrittura', duel: 'Voto sulle risposte',
@@ -218,6 +233,7 @@ export function phaseName(s: Snapshot): string {
   }
   const name = labels[q.kind]
   if (s.phase !== 'PHASE_REVEAL') return name
+  if (q.kind === 'codenames') return name
   if (q.kind === 'debate') return q.debate?.finished ? 'Fine turno' : 'Carta conclusa'
   if (q.kind === 'guess_draw') return 'Soluzione'
   if (q.kind === 'final_bet') return 'Puntate chiuse'

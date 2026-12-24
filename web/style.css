@@ -3491,3 +3491,91 @@ dialog.tv-help {
 .voice-row [data-remove] {
   color: var(--danger);
 }
+
+/* Codenames */
+[data-game=codenames] .game-screen { gap: 9px }
+[data-game=codenames] .game-card { padding: 10px 6px; border-radius: 13px; text-align: center }
+[data-game=codenames] .game-card h1 { font-size: clamp(20px, 6vw, 29px) }
+[data-game=codenames] .question.panel { padding: clamp(12px, 2vh, 24px) }
+[data-game=codenames] .question.panel h1 { margin: 1vh auto; font-size: clamp(26px, 4.5vh, 44px) }
+.code-teams, .code-grid, #code-clue {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.code-red { --card: #ff887f }
+.code-blue { --card: #79c7ff }
+.code-civilian { --card: #d3b88a }
+.code-assassin { --card: #101015; color: white }
+.code-teams > div {
+  padding: 4px 10px;
+  color: var(--card);
+  border-radius: 9px;
+  background: var(--ink);
+  text-align: left;
+}
+.code-teams > .active, .code-history span { color: var(--ink); background: var(--card) }
+.code-teams strong { display: flex; align-items: center; justify-content: space-between }
+.code-teams b { font-size: 1.3em; line-height: 1.15 }
+.code-teams span { font-size: .91em; display: block }
+.code-info { text-align: center; font-size: 14px; font-weight: 650 }
+.panel > .code-info { margin: 1vh 0; font-size: clamp(16px, 2.4vh, 24px) }
+.code-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; color: var(--ink) }
+.code-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: clamp(44px, 6.7vh, 60px);
+  background: var(--card, #fff5da);
+  border-radius: 6px;
+  padding: 5px 2px;
+  box-shadow: inset 0 -3px #0002;
+  font-size: clamp(12px, 3.5vw, 16px);
+  font-weight: 800;
+  line-height: 1.07;
+  letter-spacing: -.025em;
+}
+.code-tile span { width: 100%; overflow-wrap: anywhere; text-wrap: balance }
+.code-tile small { font-size: 11px }
+.code-tile.long { font-size: clamp(11px, 3.2vw, 14px) }
+.code-tile.uncovered { background: var(--ink); color: var(--card); border: 1px solid; }
+.code-tile.uncovered span { text-decoration: line-through; opacity: .8 }
+.code-tile.code-assassin { border: 1px solid #fff9; color: white }
+.code-tile.latest { box-shadow: inset 0 0 0 2px var(--card) }
+.code-tile[aria-pressed=true] {
+  background: var(--lime);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  outline: 2px solid var(--lime);
+  transition: none;
+}
+.panel > .code-grid { gap: clamp(5px, 1vh, 12px) }
+.panel > .code-grid .code-tile { min-height: clamp(50px, 8.7vh, 120px); font-size: clamp(14px, 2vw, 31px); border-radius: 10px }
+.panel > .code-grid .code-tile.long { font-size: clamp(12px, 1.55vw, 25px) }
+.panel > .code-grid small { font-size: 16px }
+.code-history { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px }
+.code-history span { font-size: 15px; padding: 3px 8px; border-radius: 6px; font-weight: 700 }
+#code-clue { grid-template-columns: minmax(0, 1fr) 76px }
+#code-clue input, #code-clue select { width: 100%; min-width: 0; padding: 10px; height: 46px; margin: 0 }
+#code-clue button { grid-column: 1 / -1 }
+.code-language {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dim);
+  font-size: 14px;
+}
+#code-language {
+  margin: 0;
+  padding: 6px;
+  border: 1px solid #625c53;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--cream);
+  font: inherit;
+  font-size: 16px;
+  min-height: 36px;
+}
+@media (max-width: 430px) {
+  .code-language { font-size: 0; gap: 0 }
+}

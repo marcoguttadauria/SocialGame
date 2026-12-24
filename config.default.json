@@ -102,6 +102,7 @@
       "secondPlacePoints": 100
     },
     "alta_marea": { "bidTimeSec": 25, "playTimeSec": 15, "mode": "expert" },
+    "codenames": { "pack": "original", "mode": "auto" },
     "wavelength": {
       "timed": false,
       "mode": "auto",

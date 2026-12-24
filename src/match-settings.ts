@@ -20,6 +20,7 @@ const timerLabels: { [K in keyof Config['games']]: Partial<Record<keyof Config['
     },
     fabbrica_meme: { writeTimeSec: 'Didascalia', voteTimeSec: 'Voto' },
     alta_marea: { bidTimeSec: 'Previsione', playTimeSec: 'Carta per presa' },
+    codenames: {},
     wavelength: { cardTimeSec: 'Scelta della faccia', clueTimeSec: 'Indizio', dialTimeSec: 'Quadrante', sideTimeSec: 'Sinistra o destra' },
     preferiresti: {
       standardVoteTimeSec: 'Scelta',
@@ -53,6 +54,28 @@ const timerLabels: { [K in keyof Config['games']]: Partial<Record<keyof Config['
 export type GameId = keyof typeof timerLabels
 export const tideMin = 2
 export const tideMax = 8
+export const codePacks = {
+  original: 'Base · 7 lingue', duet: 'Duet', simple: 'Parole semplici',
+  potter: 'Harry Potter', starwars: 'Star Wars', lotr: 'Il Signore degli Anelli e Lo Hobbit',
+  biology: 'Biologia', physics: 'Fisica', chemistry: 'Chimica', geography: 'Geografia',
+  history: 'Storia', tech: 'Informatica', adult: 'Sotto copertura · 18+',
+}
+export const codeLanguages = {
+  it: 'Italiano', en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', zh: '中文', ru: 'Русский',
+}
+export type CodeLanguage = keyof typeof codeLanguages
+export type CodeWord = { it: string; en: string } & Partial<Record<CodeLanguage, string>>
+export function languagesForPack(pack: keyof typeof codePacks): CodeLanguage[] {
+  return pack === 'original' ? Object.keys(codeLanguages) as CodeLanguage[] : ['it', 'en']
+}
+export const codeModes = { auto: 'Automatica · sfida da 3 in su', coop: 'Cooperativa per tutti' }
+export type CodeSettings = { pack: keyof typeof codePacks; mode: keyof typeof codeModes }
+export function parseCodeSettings(input: unknown): CodeSettings {
+  if (!isRecord(input) || typeof input.pack !== 'string' || !Object.hasOwn(codePacks, input.pack) ||
+      (input.mode !== 'auto' && input.mode !== 'coop'))
+    throw new Error('Impostazioni di Codenames non valide.')
+  return { pack: input.pack as CodeSettings['pack'], mode: input.mode }
+}
 export const waveMin = 2
 export const waveTeamsMin = 4
 export const waveModes = { auto: 'Automatica · squadre da 4 in su', coop: 'Cooperativa per tutti' }
@@ -75,6 +98,7 @@ export function parseWaveSettings(input: unknown): WaveSettings {
 }
 
 export function playerLimitError(game: string, seats: number, active = seats) {
+  if (game === 'codenames' && active < 2) return 'Codenames richiede almeno 2 giocatori connessi.'
   if (game === 'wavelength' && active < waveMin) return 'Wavelength richiede almeno 2 giocatori connessi.'
   return game === 'alta_marea' && (active < tideMin || seats > tideMax)
     ? `Alta Marea richiede da ${tideMin} a ${tideMax} giocatori. I posti in riconnessione restano riservati.`
@@ -97,6 +121,7 @@ export type RoundSettings = {
   debate?: DebateSettings
   bunnyPlus?: boolean
   tideMode?: 'base' | 'standard' | 'expert'
+  code?: CodeSettings
   wave?: WaveSettings
   impostorePack?: CardPack
 }
@@ -208,6 +233,7 @@ export function parseMatchSettings(input: unknown, cfg: Config, maxRounds: numbe
       ...(round.turns === undefined ? {} : { turns }),
       ...(round.game === 'bunny_hops' && round.bunnyPlus === true ? { bunnyPlus: true } : {}),
       ...(mode ? { tideMode: mode } : {}),
+      ...(round.game === 'codenames' ? { code: parseCodeSettings(round.code ?? cfg.games.codenames) } : {}),
       ...(wave ? { wave } : {}),
       ...(round.game === 'obiezione'
         ? { debate: parseDebateSettings(round.debate === undefined ? cfg.games.obiezione : round.debate, players) }

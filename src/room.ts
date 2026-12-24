@@ -9,6 +9,7 @@ import { infame } from './games/infame.ts'
 import { impostore } from './games/impostore.ts'
 import { obiezione } from './games/obiezione.ts'
 import { altaMarea } from './games/alta_marea.ts'
+import { codenames } from './games/codenames.ts'
 import { wavelength } from './games/wavelength.ts'
 import { preferiresti } from './games/preferiresti.ts'
 import { createDeck, liveRandomness, type Config, type GameRandomness } from './config.ts'
@@ -21,7 +22,7 @@ import { bottaRisposta } from './games/botta_risposta.ts'
 import { sputtanamento } from './games/sputtanamento.ts'
 import { trivia } from './games/trivia.ts'
 import { triviaOptions, triviaQuestionCount } from './trivia-cards.ts'
-import { tideMin, waveMin, parseWaveSettings, playerLimitError, gameTimers, isGameId, parseImpostorePack, parseMatchSettings, type GameId, type RoundSettings, type MatchSettings } from './match-settings.ts'
+import { parseCodeSettings, tideMin, waveMin, parseWaveSettings, playerLimitError, gameTimers, isGameId, parseImpostorePack, parseMatchSettings, type GameId, type RoundSettings, type MatchSettings } from './match-settings.ts'
 
 const games = {
   sputtanamento,
@@ -32,6 +33,7 @@ const games = {
   catena_disegni: catenaDisegni,
   fabbrica_meme: fabbricaMeme,
   alta_marea: altaMarea,
+  codenames,
   wavelength,
   preferiresti,
   obiezione,
@@ -126,18 +128,21 @@ export class Room {
   }
   private get minPlayers() {
     if (this.cfg.match.minPlayers !== 4) return this.cfg.match.minPlayers
-    return Math.max(...this.roundOrder.map(game => game === 'alta_marea' ? tideMin :
+    return Math.max(...this.roundOrder.map(game => game === 'codenames' ? 2 : game === 'alta_marea' ? tideMin :
       game === 'wavelength' ? waveMin : game === 'obiezione' ? 3 : 4))
   }
   private get maxRounds() {
     return Math.max(32, this.cfg.match.roundOrder.length)
   }
+  private get manualResults() {
+    return this.gameId === 'codenames' || (this.gameId === 'wavelength' && !this.useLegacyWaveTimers)
+  }
   private get revealSec() {
-    if (this.gameId === 'wavelength' && !this.useLegacyWaveTimers) return 0
+    if (this.manualResults) return 0
     return (!this.testGame ? this.settings?.revealSec : undefined) ?? this.cfg.match.timers.revealPerItemSec
   }
   private get resultConfirmation() {
-    if (this.gameId !== 'wavelength' || this.deadline ||
+    if (!this.manualResults || this.deadline ||
         (this.phase !== 'PHASE_REVEAL' && this.phase !== 'ROUND_SCOREBOARD')) return
     const q = this.round!.view()
     const scoreboard = this.phase === 'ROUND_SCOREBOARD'
@@ -148,7 +153,7 @@ export class Room {
     return {
       id: this.phase + ':' + q.id,
       actorId: player.id,
-      label: scoreboard ? 'Continua' : !q.wave?.finished ? 'Prossima mano' :
+      label: scoreboard ? 'Continua' : q.wave && !q.wave.finished ? 'Prossima mano' :
         this.turnNumber < this.turnCount ? 'Prossimo turno' : 'Mostra classifica',
     }
   }
@@ -182,6 +187,7 @@ export class Room {
           ...round.seconds,
           ...(round.game === 'bunny_hops' ? { bunnyPlus: round.bunnyPlus === true } : {}),
           ...(round.tideMode ? { mode: round.tideMode } : {}),
+          ...round.code,
           ...round.wave,
           ...round.trivia,
           ...round.debate,
@@ -432,7 +438,7 @@ export class Room {
       this.beginRound(now)
       return
     }
-    if (!this.deadline && this.gameId === 'wavelength' && this.pausedAt === null) {
+    if (!this.deadline && this.manualResults && this.pausedAt === null) {
       if (this.phase === 'PHASE_PLAY') return this.reveal(now)
       if (this.phase === 'PHASE_REVEAL') return this.beginRound(now)
       if (this.phase === 'ROUND_SCOREBOARD') return this.nextRound(now)
@@ -473,7 +479,7 @@ export class Room {
   }
 
   private beginRound(now: number) {
-    const delay = this.phase === 'ROUND_INTRO' || this.gameId === 'alta_marea' || this.gameId === 'wavelength' ? 0 : this.transitionSec * 1000
+    const delay = this.phase === 'ROUND_INTRO' || this.gameId === 'alta_marea' || this.gameId === 'wavelength' || this.gameId === 'codenames' ? 0 : this.transitionSec * 1000
     if (!this.round!.next()) {
       if (this.turnNumber >= this.turnCount || this.active.length < this.minPlayers) {
         this.enter('ROUND_SCOREBOARD', now, this.revealSec)
@@ -485,7 +491,7 @@ export class Room {
       return
     }
     this.enter('PHASE_PLAY', now + delay, this.round!.duration)
-    if (this.gameId === 'wavelength' && !this.useLegacyWaveTimers) this.completeAfterExpiry(now)
+    if (this.manualResults) this.completeAfterExpiry(now)
     const arcade = this.round!.arcade
     if (arcade && arcade.onlineCount() < this.cfg.match.minPlayers) this.finishArcade('forfeit', now)
     else if (arcade) this.tickArcade(now)
@@ -826,6 +832,7 @@ export class Room {
       impostoreRules: rules.impostore,
       finaleRules: rules.finale,
       bunnyRules: rules.bunny_hops,
+      codeRules: parseCodeSettings(rules.codenames),
       waveRules: rules.wavelength,
       allowPhotos: this.cfg.meta.allowCustomLobbyPhotos,
       photoCount: this.photoCount,
@@ -861,6 +868,7 @@ export class Room {
         turns: 1,
         seconds: Object.fromEntries(gameTimers(this.cfg, game).map(({ key, seconds }) => [key, seconds])),
         ...(game === 'alta_marea' ? { tideMode: this.cfg.games.alta_marea.mode as RoundSettings['tideMode'] } : {}),
+        ...(game === 'codenames' ? { code: parseCodeSettings(this.cfg.games.codenames) } : {}),
         ...(game === 'wavelength' ? { wave: parseWaveSettings(this.cfg.games.wavelength) } : {}),
         ...(game === 'trivia' ? { trivia: triviaDefaults } : {}),
         ...(game === 'impostore' ? { impostorePack: impostoreDefaultPack } : {}),

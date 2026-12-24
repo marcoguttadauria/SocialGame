@@ -31,6 +31,7 @@ export interface QuestionView {
   id: string
   kind:
     | 'alta_marea'
+    | 'codenames'
     | 'wavelength'
     | 'arcade'
     | 'bunny'
@@ -124,6 +125,7 @@ export interface QuestionView {
     canUndo: boolean
   }
   tide?: import('./alta_marea.ts').TideView
+  code?: import('./codenames.ts').CodeView
   wave?: import('./wavelength.ts').WaveView
   arcade?: ArcadeFrame
   detail?: string

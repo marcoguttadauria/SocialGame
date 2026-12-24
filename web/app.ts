@@ -1,3 +1,4 @@
+import { syncCodeWords } from './codenames.ts'
 import { editProfile } from './profile.ts'
 import { voiceLibrary } from './voice.ts'
 import {
@@ -83,6 +84,7 @@ const testGames: [string, string][] = [
   ['bunny_hops', 'Bunny Hops'],
   ['panico_totale', 'Panico totale'],
   ['alta_marea', 'Alta Marea'],
+  ['codenames', 'Codenames'],
   ['wavelength', 'Wavelength'],
   ['preferiresti', 'Preferiresti'],
   ['infame', 'L’Infame tra Noi'],
@@ -236,6 +238,17 @@ function fitCardText(card: Element) {
 function fitCurrentCard() {
   const card = main.querySelector('.bunny-turn .game-card')
   if (card) fitCardText(card)
+  for (const text of main.querySelectorAll<HTMLElement>('.code-tile span')) {
+    text.style.removeProperty('font-size')
+    text.style.overflowWrap = 'normal'
+    fitFontSize(
+      10,
+      parseFloat(getComputedStyle(text).fontSize),
+      (size) => { text.style.fontSize = size + 'px' },
+      () => text.scrollWidth <= text.clientWidth,
+    )
+    text.style.removeProperty('overflow-wrap')
+  }
   for (const text of main.querySelectorAll<HTMLElement>('.drawing-stage .chain-entries p')) {
     text.style.removeProperty('font-size')
     fitFontSize(
@@ -254,7 +267,13 @@ function refreshLiveDrawing() {
   if (preview) paintDrawing(preview, state.question?.drawing)
 }
 
+function codeLanguageKey() {
+  const device = state.testViews ? 'test.' + testPlayer : tv ? 'tv' : host ? 'screen' : 'player'
+  return 'socialgame.codenames.language.' + device
+}
+
 function mountGameView(personalQuestion = state.question) {
+  if (personalQuestion?.code) syncCodeWords(main, personalQuestion.code, codeLanguageKey())
   fitCurrentCard()
   paintDrawingPreviews(main)
   refreshLiveDrawing()
@@ -283,7 +302,7 @@ function renderTest() {
       )
       .join('')}</select></label>
     <button class="secondary" data-action="test-restart">Avvia gioco scelto</button>
-    <button class="primary" data-action="test_advance" ${state.deadline || state.phase === 'ROUND_INTRO' || (state.gameId === 'wavelength' && inRound()) ? '' : 'disabled'}>Avanza fase</button></div>
+    <button class="primary" data-action="test_advance" ${state.deadline || state.phase === 'ROUND_INTRO' || (['wavelength', 'codenames'].includes(state.gameId) && inRound()) ? '' : 'disabled'}>Avanza fase</button></div>
     <div class="test-players" role="group" aria-label="Controlla un giocatore">${views
       .map(
         (v, i) =>
@@ -662,7 +681,11 @@ function connect() {
         option.setAttribute('aria-pressed', String(pressed))
       }
       const confirm = main.querySelector<HTMLButtonElement>('[data-action=confirm-answer]')
-      if (confirm) confirm.disabled = selected === undefined
+      if (confirm) {
+        confirm.disabled = selected === undefined
+        if (nextQuestion.code && selected !== undefined)
+          confirm.textContent = 'Conferma · ' + main.querySelector('.code-tile[aria-pressed=true] span')!.textContent!.toUpperCase()
+      }
     } else if (host && state.testViews) {
       const keepDrawing =
         !resetScroll &&
@@ -786,14 +809,15 @@ function triviaSelection(data: FormData, index: number) {
 function syncRoundSettings() {
   const form = dialog.querySelector<HTMLFormElement>('#match-settings-form')
   if (!form) return
-  const onlyWave = [...form.querySelectorAll<HTMLSelectElement>('select[name=game]')].every(select => select.value === 'wavelength')
+  const manualResults = [...form.querySelectorAll<HTMLSelectElement>('select[name=game]')].every(select => ['wavelength', 'codenames'].includes(select.value))
   for (const field of form.querySelectorAll<HTMLInputElement>('#reveal-sec, #transition-sec')) {
-    field.hidden = field.disabled = onlyWave
-    form.querySelector<HTMLLabelElement>(`label[for="${field.id}"]`)!.hidden = onlyWave
+    field.hidden = field.disabled = manualResults
+    form.querySelector<HTMLLabelElement>(`label[for="${field.id}"]`)!.hidden = manualResults
   }
   let error = ''
   for (const option of form.querySelectorAll<HTMLOptionElement>('select[name=game] option')) {
     if (option.value === 'alta_marea') option.textContent = `Alta Marea (${tideMin}–${tideMax} giocatori)`
+    else if (option.value === 'codenames') option.textContent = `Codenames (2–${state.max} giocatori)`
     else if (option.value === 'wavelength') option.textContent = `Wavelength (2–${state.max} giocatori)`
     else continue
     const limit = playerLimitError(option.value, state.players.length, state.active)
@@ -860,6 +884,10 @@ dialog.addEventListener('submit', (event) => {
         game.timers.map(({ key, seconds }) => [key, Number(data.get(`time-${index}-${key}`) ?? seconds)]),
       ),
       ...(game.id === 'bunny_hops' ? { bunnyPlus: data.has(`bunny-plus-${index}`) } : {}),
+      ...(game.id === 'codenames' ? { code: {
+        mode: data.get(`code-mode-${index}`),
+        pack: data.get(`code-pack-${index}`),
+      } } : {}),
       ...(game.id === 'wavelength' ? { wave: {
         timed: data.has(`wave-timed-${index}`),
         mode: data.get(`wave-mode-${index}`),
@@ -890,6 +918,11 @@ dialog.addEventListener('submit', (event) => {
 })
 main.addEventListener('change', async (event) => {
   const control = event.target as HTMLInputElement | HTMLSelectElement
+  if (control.id === 'code-language') {
+    syncCodeWords(main, questionForPlayer(state)!.code!, codeLanguageKey(), true)
+    fitCurrentCard()
+    return
+  }
   if (control.id === 'tide-joker') return selectAnswer(control.value)
   if (control instanceof HTMLInputElement && control.id === 'prefer-allin') {
     if (control.dataset.choice) selectAnswer(control.dataset.choice)
@@ -942,6 +975,11 @@ main.addEventListener('change', async (event) => {
 })
 main.addEventListener('submit', (event) => {
   event.preventDefault()
+  if ((event.target as HTMLFormElement).id === 'code-clue') {
+    const data = new FormData(event.target as HTMLFormElement)
+    send('answer', { choice: data.get('number') + ':' + String(data.get('word')).trim(), question: questionForPlayer(state)!.id })
+    return
+  }
   if (['guess-form', 'chain-form', 'impostore-guess-form'].includes((event.target as HTMLFormElement).id)) {
     const reply = (event.target as HTMLFormElement).querySelector<HTMLInputElement>('#reply')!
     send('answer', { choice: reply.value, question: questionForPlayer(state)!.id })

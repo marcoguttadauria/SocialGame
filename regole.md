@@ -130,6 +130,23 @@ La regola sulla carta prevale su quella generale. Il foglio italiano descrive gl
 
 Nell’app il timer parte subito a ogni azione. Alla scadenza vale l’ultima selezione o, se manca, la prima opzione valida. I giocatori con sessione scaduta vengono sostituiti da scelte automatiche e non partecipano alla vittoria.
 
+## Codenames
+
+In **Impostazioni partita** scegli **Codenames**, la modalità e il mazzo. Un turno della partita di ZeroChiacchiere corrisponde a un tabellone completo. Il [catalogo locale](./codenames.json) include 13 mazzi con 3.193 carte. Il mazzo Base ha 400 carte in italiano, inglese, spagnolo, francese, tedesco, cinese e russo. Gli altri 12 mazzi sono disponibili in italiano e inglese. I nomi dei mazzi indicano solo le parole usate. Anche il mazzo Duet segue le regole descritte qui.
+
+**Lingua delle carte**. Il mazzo è comune. Dal menu in alto ogni giocatore sceglie la lingua da visualizzare, anche durante il turno. La preferenza resta nel browser e vale anche per le partite successive. Lo schermo comune ha un selettore indipendente. Se manca la traduzione scelta, vedrai le carte in italiano. Le posizioni e le identità coincidono per tutti. Concordate una lingua per gli indizi, che restano come li avete scritti. Il controllo automatico considera le parole visibili in tutte le lingue del mazzo.
+
+**Da 4 a 16 giocatori** il gioco forma due squadre casuali bilanciate. Decidete chi dà gli indizi e fategli premere **Diventa capo spia**. Solo i due capi spia vedono la chiave sui telefoni. La squadra iniziale ha 9 agenti, l’altra 8. Fra le 25 carte ci sono anche 7 civili e un assassino. Il triangolo indica i rossi, il cerchio i blu, il rombo i civili e la croce l’assassino.
+
+1. Il capo spia scrive una sola parola legata al significato di una o più carte e indica quante sono. Evitate riferimenti alla posizione, all’ortografia e a parti o derivati delle parole ancora da scoprire. Il gioco blocca le corrispondenze dirette. Per i casi dubbi decidete insieme. Prima del primo tentativo il capo spia può annullare un indizio irregolare e perdere il turno. Gli avversari possono allora coprire un loro agente prima di dare l’indizio.
+2. Gli agenti discutono e uno di loro tocca una carta e conferma. La selezione resta privata fino alla conferma. Serve almeno un tentativo. Dopo ogni risposta corretta potete passare oppure proseguire, fino a un tentativo in più del numero indicato. Potete anche recuperare indizi precedenti.
+3. Con **0** nessun bersaglio è collegato all’indizio. Con **∞** il capo spia tiene segreto il numero di parole collegate. Entrambe le opzioni consentono tentativi illimitati.
+4. Un civile o un avversario chiude il turno. Vince la prima squadra che scopre tutti i propri agenti, anche se gli avversari hanno scoperto l’ultimo. Chi tocca l’assassino perde subito.
+
+**In tre** il gioco sorteggia un agente comune alle due squadre. Gli altri due giocatori sono i capi spia. **In due**, o scegliendo la cooperativa per il gruppo, siete tutti rossi. Dopo ogni turno il capo spia copre una carta blu a sua scelta. Se finite prima dei blu, il punteggio cooperativo è il numero di carte blu rimaste, da 1 a 8.
+
+Ogni vincitore guadagna 300 punti in classifica. In tre l’agente comune li riceve insieme al capo spia vincitore. La partita è senza timer e l’host conferma risultati e classifica. Una rimozione durante il gioco annulla il tabellone senza assegnare punti.
+
 ## Wavelength
 
 In **Impostazioni partita** scegli Wavelength. Un turno comprende una partita completa. In modalità automatica si gioca in cooperativa con 2 o 3 persone e in due squadre equilibrate con 4–16. Puoi scegliere la cooperativa per tutto il gruppo anche da 4 in su. Il tetto di 16 dipende dalla stanza. Se inserisci altri minigiochi, valgono anche i loro limiti.

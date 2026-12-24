@@ -61,6 +61,8 @@ export function localMatch(
     const committed = data.slice(0, data.lastIndexOf('\n') + 1)
     const [header, ...lines] = committed.trimEnd().split('\n')
     const { cfg: original, lobby, event } = JSON.parse(header) as Start
+    // Older local saves predate the Codenames settings.
+    original.games.codenames ??= cfg.games.codenames
     journal = new MatchJournal(validate(original), record, options)
     journal.room.restoreCheckpoint(lobby)
     journal.replay(event)

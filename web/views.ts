@@ -1,3 +1,4 @@
+import { codeLanguagePicker } from './codenames.ts'
 import { waveDial } from './wavelength.ts'
 import { gameLogo } from './game-art.ts'
 import { arcadePresentation } from './arcade/core/presentation.ts'
@@ -7,7 +8,7 @@ import { avatar, icon } from './icons.ts'
 import type { BunnyCardResult, BunnyTeam, QuestionView } from '../src/games/round.ts'
 import type { Snapshot } from '../src/room.ts'
 import type { Network } from '../src/network.ts'
-import { playerLimitError, waveModes, waveLanguages, wavePacks, cardPacks, debateFields, maxTurnsPerRound, type CardPack, type GameSettings, type RoundSettings } from '../src/match-settings.ts'
+import { codePacks, codeModes, playerLimitError, waveModes, waveLanguages, wavePacks, cardPacks, debateFields, maxTurnsPerRound, type CardPack, type GameSettings, type RoundSettings } from '../src/match-settings.ts'
 import { drawingColor, drawingLimits, drawingSize, drawingTools } from '../src/drawing.ts'
 
 export type State = Snapshot & {
@@ -227,6 +228,7 @@ export function rulesDialog(s: State) {
       ['catena_disegni', 'Catena di disegni'],
       ['fabbrica_meme', 'Fabbrica del meme'],
       ['alta_marea', 'Alta Marea'],
+      ['codenames', 'Codenames'],
       ['wavelength', 'Wavelength'],
       ['preferiresti', 'Preferiresti'],
       ['obiezione', 'Obiezione!'],
@@ -280,6 +282,7 @@ export function roundTimers(game: GameSettings, index: number, durations?: Round
 
 export function roundTiming(s: State, game: GameSettings, index: number, round?: RoundSettings) {
   const fields = roundTimers(game, index, round?.seconds)
+  if (game.id === 'codenames') return '<small>Ognuno sceglie la lingua delle carte sul proprio dispositivo. Il mazzo base offre 7 lingue, gli altri italiano e inglese. Senza timer.</small>'
   if (game.id !== 'wavelength')
     return `<details><summary>Tempi delle fasi</summary><div class="round-timers">${fields}</div></details>`
   const timed = round?.wave?.timed ?? s.waveRules.timed
@@ -323,8 +326,15 @@ function packSelect(index: number, selected: CardPack) {
     `<option value="${id}" ${selected === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`
 }
 
-export function roundOptions(s: State, index: number, round: Pick<RoundSettings, 'game' | 'trivia' | 'debate' | 'impostorePack' | 'bunnyPlus' | 'tideMode' | 'wave'>) {
+export function roundOptions(s: State, index: number, round: Pick<RoundSettings, 'game' | 'trivia' | 'debate' | 'impostorePack' | 'bunnyPlus' | 'tideMode' | 'code' | 'wave'>) {
   const settings = s.lobbySettings!
+  if (round.game === 'codenames') {
+    const code = round.code ?? s.codeRules
+    const select = (name: 'mode' | 'pack', label: string, values: Record<string,string>) =>
+      `<label>${label}<select name="code-${name}-${index}">${Object.entries(values).map(([id,title]) =>
+        `<option value="${id}" ${code[name] === id ? 'selected' : ''}>${esc(title)}</option>`).join('')}</select></label>`
+    return select('mode','Modalità',codeModes) + select('pack','Mazzo di parole',codePacks)
+  }
   if (round.game === 'wavelength') {
     const wave = round.wave ?? s.waveRules
     const select = (name: 'mode' | 'pack' | 'language', label: string, values: Record<string,string>) =>
@@ -472,7 +482,7 @@ function playerQuestion(
     ? `${icon('book')}<span>${restriction ? '<strong>Regole</strong>' : ''}<span>${esc(instruction)}</span></span>`
     : ''
   return `<section class="question game-screen${bunny ? ' bunny-turn' : ''}"${bunnyTeam ? ` data-bunny-team="${bunnyTeam}"` : ''}>
-    <div class="game-header"><div class="row"><strong class="game-name">${gameLogo(game.gameId)}${esc(game.title)}</strong>${game.deadline ? timer : ''}</div>
+    <div class="game-header"><div class="row"><strong class="game-name">${gameLogo(game.gameId)}${esc(game.title)}</strong>${game.question?.code ? codeLanguagePicker(game.codeRules.pack) : ''}${game.deadline ? timer : ''}</div>
       ${game.deadline ? timeTrack : ''}
       ${phase ? `<div class="game-phase">${bunnyTeam ? bunnyTeamLabel(bunnyTeam) : ''}${badge ? `<span class="game-badge">${esc(badge)}</span>` : ''}<span>${esc(phase)}</span></div>` : ''}
     </div>
@@ -544,7 +554,7 @@ const draftHint = 'Puoi cambiare scelta fino allo scadere del tempo. Allo zero v
 
 function confirmChoice(q: QuestionView, label: string) {
   if (!q.canAnswer || !q.canRevise) return ''
-  return `<button type="button" class="primary" data-action="confirm-answer" ${q.draft === undefined ? 'disabled' : ''}>${label}</button>${q.wave ? '' : `<p class="note">${draftHint}</p>`}`
+  return `<button type="button" class="primary" data-action="confirm-answer" ${q.draft === undefined ? 'disabled' : ''}>${label}</button>${q.wave || q.code ? '' : `<p class="note">${draftHint}</p>`}`
 }
 
 function phaseLabel(s: State) {
@@ -618,9 +628,53 @@ function question(s: State, host: boolean) {
     hostContext = options.media ?? '',
     heading = q.prompt,
   ) => host
-    ? `<div class="question panel${fitDrawing ? ' drawing-stage' : ''}"><div class="row"><span class="tag">${esc(phaseLabel(s))}</span>${roundContext(s)}${s.deadline ? timer : ''}</div>${s.deadline ? timeTrack : ''}<h1>${esc(heading)}</h1>${hostContext}${actions}</div>`
+    ? `<div class="question panel${fitDrawing ? ' drawing-stage' : ''}"><div class="row"><span class="tag">${esc(phaseLabel(s))}</span>${q.code ? codeLanguagePicker(s.codeRules.pack) : ''}${roundContext(s)}${s.deadline ? timer : ''}</div>${s.deadline ? timeTrack : ''}<h1>${esc(heading)}</h1>${hostContext}${actions}</div>`
     : playerQuestion(s, q.prompt, actions, options)
 
+  if (q.code) {
+    const c = q.code
+    const colors = { red: 'Rossi', blue: 'Blu', civilian: 'Civile', assassin: 'Assassino' }
+    const marks = { red: '▲', blue: '●', civilian: '◇', assassin: '✕' }
+    const role = c.mine ? colors[c.mine] + (c.master ? ' · Capo spia' : c.stage === 'roles' ? '' : ' · Agente') : 'Agente doppio'
+    const teams = `<div class="code-teams">${c.teams.map(t => `<div class="code-${t.color} ${t.color === (c.winner ?? c.active) ? 'active' : ''}">
+      <strong>${marks[t.color]} ${colors[t.color]} <b>${t.remaining}</b></strong>
+      ${c.stage === 'roles' || host ? `<span>${t.members.map(name => (name === t.master ? '★ ' : '') + esc(name)).join(' · ') || 'Avversario virtuale'}</span>` : ''}
+      </div>`).join('')}</div>`
+    const grid = `<div class="code-grid">${c.cards.map(({identity, revealed}, i) => {
+      const enabled = q.canRevise && !revealed && (c.stage === 'guess' || identity === (c.stage === 'enemy' ? 'blue' : c.active))
+      const marker = identity ? `<small>${marks[identity]}${revealed ? ' ✓' : ''}</small>` : ''
+      return `<button type="button" class="code-tile${identity ? ' code-' + identity : ''}${revealed ? ' uncovered' : ''}${i === c.last ? ' latest' : ''}"
+        data-status="${identity ? ', ' + colors[identity] : ''}${revealed ? ', scoperta' : ''}"
+        ${enabled ? optionAction(q, String(i)) : 'disabled'}>${marker}<span></span></button>`
+    }).join('')}</div>`
+    const info = c.stage === 'roles' ? 'Concordate chi darà gli indizi per la squadra.' :
+      c.stage === 'result' ? '' : c.stage === 'enemy' ? 'Il capo spia simula gli avversari' :
+      c.stage === 'bonus' ? 'Il capo spia può coprire un suo agente' :
+      c.stage === 'guess' ? `${colors[c.active]} · Tentativi ${c.guesses} / ${c.limit ?? '∞'}` : 'Turno dei ' + colors[c.active]
+    const last = c.last === undefined ? '' : '<span class="code-last"></span>'
+    const board = teams + `<div class="code-info" aria-live="polite">${esc(info)}${info && q.detail ? ' · ' : ''}${last}${esc(q.detail ?? '')}</div>` + (c.stage === 'roles' ? '' : grid)
+    const past = c.stage === 'guess' ? c.clues.slice(0, -1) : c.clues
+    const history = past.length ? `<div class="code-history">${[...past].reverse().map(clue =>
+      `<span class="code-${clue.team}">${marks[clue.team]} ${esc(clue.word)} · ${clue.number}</span>`).join('')}</div>` : ''
+    const extra = c.shared ? `<div class="code-info">Agente doppio · ${esc(c.shared)}</div>` : ''
+    if (host) return render(resultControl(s) + extra + history, {}, board)
+    let actions = ''
+    if (q.canAnswer && c.stage === 'roles') {
+      actions = '<button class="primary" data-action="answer" data-value="master">Diventa capo spia</button>'
+    } else if (q.canAnswer && c.stage === 'clue') {
+      actions = `<form id="code-clue"><input name="word" placeholder="Una parola" aria-label="Indizio" maxlength="32" required autocomplete="off">
+        <select name="number" aria-label="Numero di parole">${['1','2','3','4','5','6','7','8','9','0','∞'].map(n => `<option>${n}</option>`).join('')}</select>
+        <button class="primary">Invia indizio</button></form>`
+    } else if (q.canRevise) {
+      actions = confirmChoice(q, 'Seleziona una carta')
+      if (c.stage === 'bonus') actions += '<button class="secondary" data-action="answer" data-value="skip">Rinuncia al bonus</button>'
+      if (c.stage === 'guess' && c.guesses) actions += '<button class="secondary" data-action="answer" data-value="pass">Passa il turno</button>'
+    } else if (c.canInvalidate) {
+      actions = '<details><summary>Indizio non valido?</summary><button class="secondary" data-action="answer" data-value="invalid">Annulla indizio e perdi il turno</button></details>'
+    }
+    const legend = c.master && c.stage !== 'roles' && !q.result ? '<div class="code-info">Chiave privata · ▲ Rossi · ● Blu · ◇ Civile · ✕ Assassino</div>' : ''
+    return render(actions + resultControl(s) + legend + extra + history, { badge: role, media: board })
+  }
   if (q.wave) {
     const w = q.wave
     const { stage, teams, mine, active, remaining } = w

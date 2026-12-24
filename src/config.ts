@@ -2,12 +2,13 @@ import { randomInt, randomUUID } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import defaults from '../config.default.json' with { type: 'json' }
 import deck from '../deck.json' with { type: 'json' }
+import codeWords from '../codenames.json' with { type: 'json' }
 import wavelengthCards from '../wavelength.json' with { type: 'json' }
 import debateCards from '../obiezione.json' with { type: 'json' }
 import impostoreCards from '../impostore.json' with { type: 'json' }
 import bunnyPlusCards from '../bunny-zerochiacchiere-plus.json' with { type: 'json' }
 import bunnyCards from '../bunny-decks.json' with { type: 'json' }
-import { isGameId, parseWaveSettings, parseDebateSettings, parseImpostorePack, type DebateLineup } from './match-settings.ts'
+import { isGameId, parseCodeSettings, codePacks, languagesForPack, type CodeWord, parseWaveSettings, parseDebateSettings, parseImpostorePack, type DebateLineup } from './match-settings.ts'
 import { parseTriviaSelection } from './trivia-cards.ts'
 import { definition as panicoTotale } from './arcade/panico_totale/index.ts'
 
@@ -210,6 +211,7 @@ export function validate(cfg: Config) {
     throw new Error('Configurazione non valida. Controlla config.json o ripristina i valori iniziali.')
   }
   parseDebateSettings(debate)
+  parseCodeSettings(games.codenames)
   parseWaveSettings(games.wavelength)
   parseImpostorePack(impostore.pack)
   parseTriviaSelection(games.trivia)
@@ -227,6 +229,7 @@ export function loadConfig(file = 'config.json', reset = false): Config {
     games: {
       ...defaults.games,
       ...saved.games,
+      codenames: { ...defaults.games.codenames, ...saved.games?.codenames },
       wavelength: { ...defaults.games.wavelength, ...saved.games?.wavelength },
       trivia: { ...defaults.games.trivia, ...saved.games?.trivia },
       obiezione: { ...defaults.games.obiezione, ...saved.games?.obiezione },
@@ -288,6 +291,15 @@ export function loadConfig(file = 'config.json', reset = false): Config {
 }
 
 const nonempty = (s: string) => typeof s === 'string' && s.trim().length > 0
+for (const pack of Object.keys(codePacks) as (keyof typeof codePacks)[]) {
+  const words: CodeWord[] = codeWords[pack]
+  for (const language of languagesForPack(pack)) {
+    const labels = words.map(word => word[language])
+    if (labels.length < 25 || !labels.every(label => label && nonempty(label)) ||
+        new Set(labels).size !== labels.length)
+      throw new Error('Controlla il mazzo ' + pack + ' (' + language + ') in codenames.json')
+  }
+}
 if (![wavelengthCards.base, wavelengthCards.advanced].every(cards =>
   cards.length >= 2 && cards.length % 2 === 0 && cards.every(card =>
     [card.it, card.en, card.es].every(pair => Array.isArray(pair) && pair.length === 2 && pair.every(nonempty)))))
@@ -379,6 +391,12 @@ export function createDeck(randomness = liveRandomness, piles: Piles = {}) {
     piles,
     bunnyCards,
     bunnyPlusCards,
+    codenames(pack: keyof typeof codePacks) {
+      const draw = pile<CodeWord>('codenames.' + pack, codeWords[pack])
+      const words = new Set<CodeWord>()
+      while (words.size < 25) words.add(draw())
+      return [...words]
+    },
     wavelength: {
       base: pile('base', wavelengthCards.base),
       advanced: pile('advanced', wavelengthCards.advanced),
