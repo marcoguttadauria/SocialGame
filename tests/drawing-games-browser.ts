@@ -42,6 +42,20 @@ try {
   }
 
   const screen = await page()
+  async function checkGuessLayout() {
+    const fits = await screen.evaluate(() => {
+      const root = document.documentElement
+      const panel = document.querySelector('.question.panel')!
+      const canvas = panel.querySelector('canvas')!
+      const box = canvas.getBoundingClientRect()
+      const sections = panel.querySelectorAll('.guess-canvas, .guess-status, .guess-players, .guess-attempts')
+      return root.scrollHeight <= innerHeight && root.scrollWidth <= innerWidth &&
+        panel.scrollHeight <= panel.clientHeight && panel.scrollWidth <= panel.clientWidth &&
+        [...sections].every(el => el.scrollHeight <= el.clientHeight) &&
+        box.width > 0 && Math.abs(box.height - box.width * canvas.height / canvas.width) < 1
+    })
+    assert.ok(fits, `Tela e testi fuori schermo a ${JSON.stringify(screen.viewportSize())}`)
+  }
   await screen.addInitScript(() => {
     const setTargetAtTime = AudioParam.prototype.setTargetAtTime
     AudioParam.prototype.setTargetAtTime = function (target, time, constant) {
@@ -100,6 +114,7 @@ try {
       assert.ok((await screen.locator('.guess-canvas canvas').boundingBox())!.width > 360)
       await artist.mouse.up()
       await artist.reload()
+      await screen.locator('.resume-actions [data-action=unpause]').click()
       await waitForInk(artist, '#drawing', true)
       await artist.getByRole('button', { name: 'Svuota' }).click()
       await waitForInk(screen, '[data-live-drawing]', false)
@@ -109,6 +124,10 @@ try {
       await guessers[0].getByRole('button', { name: 'Prova' }).click()
       await guessers[0].getByText('Tentativo sbagliato. Riprova!').waitFor()
       await screen.locator('.guess-attempts').getByText('parola sbagliata').waitFor()
+      for (const [width, height] of [[1024, 600], [1366, 768], [1280, 720]]) {
+        await screen.setViewportSize({ width, height })
+        await checkGuessLayout()
+      }
     }
     for (const [index, guesser] of guessers.entries()) {
       await guesser.locator('#reply').fill(word)
@@ -119,6 +138,7 @@ try {
       }
     }
     await screen.getByRole('heading', { name: word, exact: true }).waitFor()
+    if (turn === 0) await checkGuessLayout()
   }
 
   await readyRound(phones)
@@ -129,6 +149,17 @@ try {
     await phone.getByRole('button', { name: 'Invia', exact: true }).click()
   }
   for (const phone of phones) {
+    await phone.locator('#drawing').waitFor()
+    const prompt = phone.locator('.drawing-prompt')
+    assert.ok(await prompt.isVisible(), 'Frase visibile dal primo disegno')
+    const phrase = await prompt.innerText()
+    assert.match(phrase, /^Una frase da disegnare [1-4]$/)
+    if (phone === captain) {
+      await phone.getByRole('button', { name: 'Ingrandisci tela' }).click()
+      assert.ok(await prompt.isVisible())
+      assert.equal(await prompt.innerText(), phrase)
+      await phone.getByRole('button', { name: 'Riduci tela' }).click()
+    }
     await draw(phone)
     await phone.getByRole('button', { name: 'Invia disegno' }).click()
   }

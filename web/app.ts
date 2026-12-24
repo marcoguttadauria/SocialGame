@@ -199,7 +199,19 @@ function arcadeClock() {
   }
 }
 
-// Only the fast-paced card game needs fitting. Other prompts can wrap freely.
+function fitFontSize(min: number, max: number, resize: (size: number) => void, fits: () => boolean) {
+  if (fits()) return
+  let low = min
+  let high = Math.floor(max)
+  while (high - low > 1) {
+    const size = Math.floor((high + low) / 2)
+    resize(size)
+    if (fits()) low = size
+    else high = size
+  }
+  resize(low)
+}
+
 function fitCardText(card: Element) {
   const title = card.querySelector<HTMLElement>('h1')!
   const artist = card.querySelector<HTMLElement>('.game-subtitle')
@@ -218,24 +230,21 @@ function fitCardText(card: Element) {
     (!artist || artist.scrollWidth <= artist.clientWidth) &&
     title.offsetHeight + (artist?.offsetHeight ?? 0) <= limit
   card.classList.add('measuring')
-  if (fits()) {
-    card.classList.remove('measuring')
-    return
-  }
-  let low = 20
-  let high = Math.floor(max)
-  while (high - low > 1) {
-    const size = Math.floor((high + low) / 2)
-    resize(size)
-    if (fits()) low = size
-    else high = size
-  }
-  resize(low)
+  fitFontSize(20, max, resize, fits)
   card.classList.remove('measuring')
 }
 function fitCurrentCard() {
   const card = main.querySelector('.bunny-turn .game-card')
   if (card) fitCardText(card)
+  for (const text of main.querySelectorAll<HTMLElement>('.drawing-stage .chain-entries p')) {
+    text.style.removeProperty('font-size')
+    fitFontSize(
+      8,
+      parseFloat(getComputedStyle(text).fontSize),
+      (size) => { text.style.fontSize = size + 'px' },
+      () => text.scrollHeight <= text.clientHeight && text.scrollWidth <= text.clientWidth,
+    )
+  }
 }
 window.addEventListener('resize', fitCurrentCard)
 document.fonts.addEventListener('loadingdone', fitCurrentCard)

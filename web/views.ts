@@ -498,10 +498,12 @@ export function liveDrawing() {
   return `<canvas class="art-image live-drawing" width="${drawingSize.width}" height="${drawingSize.height}" data-live-drawing role="img" aria-label="Disegno in diretta"></canvas>`
 }
 
-function drawingEditor(prompt: string, live = false) {
+function drawingEditor({ prompt, kind }: QuestionView) {
+  const live = kind === 'guess_draw'
+  const pinPrompt = live || kind === 'chain_draw'
   const width = drawingTools.pencil.width
   const tools = Object.entries(drawingTools).map(([id, tool]) => `<option value="${id}">${tool.label}</option>`).join('')
-  return `<div class="drawing-editor${live ? ' drawing-editor-live' : ''}">
+  return `<div class="drawing-editor${pinPrompt ? ' drawing-editor-pinned' : ''}">
     <div class="drawing-board">
       <div class="drawing-header">
         <button type="button" class="secondary" data-action="expand-drawing" aria-controls="drawing-expanded" aria-expanded="false">${icon('fullscreen')} <span>Ingrandisci tela</span></button>
@@ -606,6 +608,7 @@ function question(s: State, host: boolean) {
   const q = s.question!
   const result = q.result
   const actor = s.players.find((p) => p.id === q.actorId)
+  const fitDrawing = q.kind === 'guess_draw' || q.kind === 'chain_show'
   const memeImage = q.image
     ? `<img class="meme-image" src="${esc(q.image)}" alt="Immagine per il meme">`
     : ''
@@ -615,7 +618,7 @@ function question(s: State, host: boolean) {
     hostContext = options.media ?? '',
     heading = q.prompt,
   ) => host
-    ? `<div class="question panel"><div class="row"><span class="tag">${esc(phaseLabel(s))}</span>${roundContext(s)}${s.deadline ? timer : ''}</div>${s.deadline ? timeTrack : ''}<h1>${esc(heading)}</h1>${hostContext}${actions}</div>`
+    ? `<div class="question panel${fitDrawing ? ' drawing-stage' : ''}"><div class="row"><span class="tag">${esc(phaseLabel(s))}</span>${roundContext(s)}${s.deadline ? timer : ''}</div>${s.deadline ? timeTrack : ''}<h1>${esc(heading)}</h1>${hostContext}${actions}</div>`
     : playerQuestion(s, q.prompt, actions, options)
 
   if (q.wave) {
@@ -784,7 +787,7 @@ function question(s: State, host: boolean) {
       })
     }
     if (q.guessArtist && q.canAnswer)
-      return playerQuestion(s, 'Disegna la parola', drawingEditor(q.prompt, true), {
+      return playerQuestion(s, 'Disegna la parola', drawingEditor(q), {
         instruction: 'Il disegno appare in diretta sullo schermo comune. Niente lettere o numeri.',
       })
     const controls = q.canAnswer
@@ -796,7 +799,7 @@ function question(s: State, host: boolean) {
     if (host) return render(`<div class="note">${q.received} / ${q.expected} contributi ricevuti${q.chainInitial ? ' · Si prosegue quando tutti hanno inviato' : ''}</div>`)
     const media = q.drawing ? renderDrawing(q.drawing) : ''
     if (!q.canAnswer) return render(`<div class="note">${q.selected ? 'Contributo inviato.' : 'Aspetta il prossimo passaggio.'}</div>`, {}, '')
-    if (q.kind === 'chain_draw') return playerQuestion(s, 'Disegna la frase', drawingEditor(q.prompt))
+    if (q.kind === 'chain_draw') return playerQuestion(s, 'Disegna la frase', drawingEditor(q))
     return render(`<form id="chain-form"><label for="reply">${q.drawing ? 'La tua descrizione' : 'La tua frase'}</label><input id="reply" name="reply" maxlength="180" required autocomplete="off"><button class="primary">Invia</button></form>`, { media })
   }
   if (q.kind === 'chain_show') {
@@ -1003,7 +1006,7 @@ function question(s: State, host: boolean) {
   }
   if (q.kind === 'draw')
     return render(!host && q.canAnswer
-      ? drawingEditor(q.prompt)
+      ? drawingEditor(q)
       : `<div class="note">${host ? `${q.received} / ${q.expected} disegni ricevuti` : q.selected ? 'Disegno inviato! Aspetta gli altri.' : 'In attesa della prossima fase.'}</div>`, {
       caption: q.canAnswer ? 'Frase da disegnare' : '',
       instruction: q.canAnswer ? 'Disegna la frase nella tela qui sotto.' : '',

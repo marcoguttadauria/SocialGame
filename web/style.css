@@ -2042,7 +2042,7 @@ body:has(.drawing-expanded[open]) {
   font-weight: 650;
   overflow-wrap: anywhere;
 }
-.drawing-editor-live .drawing-prompt {
+.drawing-editor-pinned .drawing-prompt {
   display: block;
   position: sticky;
   top: 0;
@@ -2053,8 +2053,9 @@ body:has(.drawing-expanded[open]) {
   border-radius: 10px;
   font-size: clamp(16px, 5vw, 22px);
   font-weight: 750;
+  overflow-wrap: anywhere;
 }
-.game-screen:has(.drawing-editor-live) .game-header {
+.game-screen:has(.drawing-editor-pinned) .game-header {
   position: static;
 }
 .drawing-expanded #drawing {
@@ -2127,55 +2128,124 @@ body:has(.drawing-expanded[open]) {
   font-size: clamp(22px, 4vw, 48px);
   font-weight: 750;
 }
+#shell:has(.drawing-stage) {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  max-width: 1440px;
+}
+main:has(.drawing-stage) {
+  flex: 1;
+  min-height: 0;
+  padding-block: clamp(6px, 1.5vh, 20px);
+}
+.question.drawing-stage {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.4vh, 16px);
+  padding: clamp(10px, 2vh, 24px) clamp(12px, 2vw, 32px);
+}
+.drawing-stage .time-track {
+  flex: none;
+  margin: 0;
+}
+.drawing-stage h1 {
+  margin: 0;
+  font-size: clamp(24px, 5vh, 52px);
+}
+.drawing-stage:has(.live-drawing) h1 {
+  display: none;
+}
 .guess-screen {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 30%);
-  align-items: start;
-  gap: clamp(14px, 3vw, 38px);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: clamp(10px, 2vw, 32px);
+}
+.guess-canvas {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: center;
 }
 .guess-canvas .art-image {
-  width: min(100%, 660px, calc(67svh * 0.8));
-  max-width: none;
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
 }
 .guess-canvas .screen-actor {
-  justify-content: center;
-  margin-bottom: 0;
+  gap: 10px;
+  margin: 8px 0 0;
 }
 .guess-canvas .screen-actor .avatar {
-  width: 42px;
+  width: 36px;
 }
 .guess-canvas .screen-actor strong,
 .guess-canvas .screen-actor p {
-  font-size: 19px;
+  display: inline;
+  font-size: clamp(16px, 2.4vh, 22px);
+}
+.guess-canvas .screen-actor p {
+  margin-left: 0.5em;
+  color: var(--dim);
+}
+.guess-status {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: clamp(15px, 2.3vh, 20px);
+}
+.guess-status .note {
+  margin: 0;
+  font-size: inherit;
 }
 .guess-players,
 .guess-attempts {
   list-style: none;
-  margin: 8px 0 15px;
+  margin: 0;
   padding: 0;
   overflow: auto;
   overscroll-behavior: contain;
 }
 .guess-players {
-  max-height: max(175px, 32svh);
+  flex: none;
+  max-height: max(45%, 100% - 8.5em);
 }
-.guess-attempts {
-  max-height: max(125px, 27svh);
+.guess-players:has(li:nth-child(5)) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  font-size: clamp(13px, 2vh, 18px);
 }
 .guess-players li,
 .guess-attempts li {
-  padding: 6px 4px;
+  padding: 4px;
   border-bottom: 1px solid var(--border);
+}
+.guess-attempts li {
+  padding-block: 2px;
 }
 .guess-players li {
   display: flex;
   align-items: center;
   gap: 8px;
+  text-align: left;
 }
 .guess-players .avatar {
   flex: none;
   width: 34px;
   height: 34px;
+}
+.guess-players:has(li:nth-child(9)) li {
+  line-height: 1.1;
+  padding-block: 0.1em;
+  gap: 5px;
+}
+.guess-players:has(li:nth-child(9)) .avatar {
+  width: 1.8em;
+  height: 1.8em;
 }
 .guess-players small {
   display: block;
@@ -2194,9 +2264,48 @@ body:has(.drawing-expanded[open]) {
 .guess-feedback:empty {
   display: none;
 }
-@media (max-width: 650px) {
+@media (max-height: 580px) and (min-width: 801px) {
+  #shell:has(.drawing-stage) header {
+    height: 54px;
+  }
+  .question.drawing-stage {
+    gap: 5px;
+    padding-block: 6px;
+  }
+}
+@media (max-width: 800px) {
+  .question.drawing-stage .row {
+    row-gap: 4px;
+  }
+  .drawing-stage .tag {
+    font-size: 12px;
+    letter-spacing: 0.03em;
+  }
+  .drawing-stage .timer {
+    font-size: 18px;
+  }
+}
+@media (min-width: 601px) and (max-width: 800px) {
+  .drawing-stage .round-context {
+    order: 0;
+    flex-basis: auto;
+  }
+}
+@media (max-width: 600px) {
   .guess-screen {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+  .guess-status {
+    font-size: 14px;
+    gap: 3px;
+  }
+  .guess-players li {
+    padding-block: 2px;
+  }
+  .guess-players .avatar {
+    width: 26px;
+    height: 26px;
   }
 }
 .chain-entries {
@@ -2221,6 +2330,76 @@ body:has(.drawing-expanded[open]) {
 .chain-entries .art-image {
   max-width: 230px;
   margin: 4px auto 0;
+}
+.drawing-stage .chain-entries {
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: clamp(5px, 1vw, 14px);
+  margin: 0;
+}
+.drawing-stage .chain-entries li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  padding: clamp(5px, 0.9vw, 14px);
+  font-size: clamp(14px, 1.5vw, 22px);
+  background: #14141655;
+}
+.drawing-stage .chain-entries strong {
+  color: var(--game-color);
+}
+.drawing-stage .chain-entries p {
+  min-height: 0;
+  display: grid;
+  place-content: safe center;
+  font-size: clamp(18px, min(2.2vw, 4vh), 32px);
+  line-height: 1.2;
+}
+.drawing-stage .chain-entries .art-image {
+  place-self: center;
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+}
+.drawing-stage [data-chain-progress] {
+  margin: 0;
+  font-size: clamp(15px, 2.5vh, 22px);
+}
+@media (max-width: 650px) {
+  .drawing-stage h1 {
+    font-size: 22px;
+  }
+  .question.drawing-stage {
+    gap: 5px;
+    padding-block: 8px;
+  }
+  .drawing-stage .chain-entries {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+  .drawing-stage .chain-entries li {
+    grid-template-columns: 30% minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    column-gap: 6px;
+    padding-block: 2px;
+    font-size: 13px;
+  }
+  .drawing-stage .chain-entries p {
+    line-height: 1.1;
+  }
+  .drawing-stage .chain-entries strong {
+    align-self: end;
+  }
+  .drawing-stage .chain-entries :is(p, canvas) {
+    grid-area: 1 / 2 / 3;
+  }
 }
 .option:has(.art-image) {
   align-items: flex-start;
@@ -2549,7 +2728,8 @@ main[data-game] :is(.banner, .intro, .question, .scores:has(.game-name)) {
   font-size: 0;
   margin: 0;
 }
-.phone header:has(.round-tool) ~ main .game-header {
+.phone header:has(.round-tool) ~ main .game-header,
+.phone header:has(.round-tool) ~ main .drawing-editor-pinned > .drawing-board .drawing-prompt {
   top: calc(52px + env(safe-area-inset-top));
 }
 .game-screen .game-phase {
