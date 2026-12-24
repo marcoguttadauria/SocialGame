@@ -1,3 +1,4 @@
+import { profileSource } from '../../icons.ts'
 import type { ArcadeMount } from '../core/presentation.ts'
 import { arcadeScreenSize, drawArcadeAvatar } from '../core/screen.ts'
 import { drawTrial, palette } from './art.ts'
@@ -15,6 +16,7 @@ export function mountScreen(root: HTMLElement): ArcadeMount {
   root.append(canvas, status)
   const ctx = canvas.getContext('2d')!
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const portraits = new Map<string, HTMLImageElement>()
   let paint = () => {}
   let raf = 0
 
@@ -41,6 +43,13 @@ export function mountScreen(root: HTMLElement): ArcadeMount {
 
   return {
     update(frame, { players, active, elapsedMs }) {
+      for (const { id, profile } of players) {
+        if (!profile || portraits.has(id)) continue
+        const image = new Image()
+        portraits.set(id, image)
+        image.onload = redraw
+        image.src = profileSource(profile)
+      }
       const scene = readFrame(frame)
       const trial = scene.phase === 'trial' && !!scene.kind
       const title =
@@ -117,6 +126,7 @@ export function mountScreen(root: HTMLElement): ArcadeMount {
               x,
               y,
               reduced.matches ? 'idle' : success ? 'win' : 'lose',
+              portraits.get(player.id),
             )
             write(
               result ? (success ? '✓' : '×') : '·',
@@ -135,6 +145,7 @@ export function mountScreen(root: HTMLElement): ArcadeMount {
     dispose() {
       cancelAnimationFrame(raf)
       reduced.removeEventListener('change', redraw)
+      for (const image of portraits.values()) image.onload = null
       canvas.remove()
       status.remove()
     },

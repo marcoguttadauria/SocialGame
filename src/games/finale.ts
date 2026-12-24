@@ -25,6 +25,7 @@ export const finale: Game = {
     let questionId = ''
     let result: QuestionView['result']
     const participants = () => (stage === 'bet' ? players : finalists)
+    const available = (id: string) => finalists.some(p => p.id === id && !p.removed)
     const responded = () => (stage === 'bet' ? bets : answers)
     const canAnswer = (id?: string) =>
       !!id && !result && participants().some((p) => p.id === id && !p.expired) && !responded().has(id)
@@ -60,7 +61,7 @@ export const finale: Game = {
           bet.amount > maxBets.get(id)! ||
           (ids.has(id)
             ? bet.target !== undefined || bet.sabotage !== undefined
-            : !bet.target || !ids.has(bet.target) || !bet.sabotage || !ids.has(bet.sabotage))
+            : !bet.target || !available(bet.target) || !bet.sabotage || !available(bet.sabotage))
         )
           throw new Error('Puntata non valida.')
         bets.set(id, bet)
@@ -115,7 +116,7 @@ export const finale: Game = {
           prompt: stage === 'bet' ? 'Puntate e sabotaggi' : card.q,
           options:
             stage === 'bet'
-              ? finalists.map((p) => ({ id: p.id, label: p.name }))
+              ? finalists.filter(p => !p.removed).map((p) => ({ id: p.id, label: p.name }))
               : card.options.map((label, i) => ({ id: String(i), label })),
           index: stage === 'bet' ? 1 : 2,
           count: 2,
@@ -136,7 +137,7 @@ export const finale: Game = {
           maxBet: id ? maxBets.get(id) : undefined,
           detail:
             stage === 'bet'
-              ? `Finalisti: ${finalists.map((p) => p.name).join(', ')}. Le puntate restano segrete fino alla risposta.`
+              ? `Finalisti: ${finalists.filter(p => !p.removed).map((p) => p.name).join(', ')}. Le puntate restano segrete fino alla risposta.`
               : isFinalist && sabotaged
                 ? 'Sei stato sabotato: il premio base per una risposta corretta è dimezzato.'
                 : undefined,

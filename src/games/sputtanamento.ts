@@ -106,6 +106,14 @@ export const sputtanamento: Game = {
       next,
       answer,
       reveal,
+      remove(id) {
+        eligible = eligible.filter(p => p.id !== id)
+        answers.delete(id)
+        if (question.kind === 'poll') {
+          question.options = question.options.filter(o => o.id !== id)
+          for (const [voter, target] of answers) if (target === id) answers.delete(voter)
+        }
+      },
       complete: () => eligible.length > 0 && answers.size === eligible.length,
       view: (id) => ({
         ...question,

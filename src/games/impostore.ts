@@ -124,7 +124,7 @@ export const impostore: Game = {
         clueGiven = true
       } else if (voting()) {
         const candidates = stage === 'runoff' ? finalists : order
-        if (value === who || !candidates.some((p) => p.id === value)) throw new Error('Voto non valido.')
+        if (value === who || !candidates.some((p) => !p.removed && p.id === value)) throw new Error('Voto non valido.')
         commit(() => votes.set(who, value))
       } else {
         if (value.length > 120 || !normalize(value)) throw new Error('Scrivi la parola o la frase che vuoi tentare.')
@@ -207,7 +207,7 @@ export const impostore: Game = {
           prompt: result ? 'Risultato' : labels[stage],
           category: card.category,
           options: !result && eligibleVoters.some((p) => p.id === who)
-            ? candidates.filter((p) => p.id !== who).map((p) => ({ id: p.id, label: p.name }))
+            ? candidates.filter((p) => !p.removed && p.id !== who).map((p) => ({ id: p.id, label: p.name }))
             : [],
           index: stage === 'clue' ? clueIndex % order.length + 1 : stage === 'extra_clue' ? clueIndex + 1 : 1,
           count: stage === 'clue' ? order.length : stage === 'extra_clue' ? speakers.length : 1,

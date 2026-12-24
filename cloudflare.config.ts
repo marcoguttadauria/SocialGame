@@ -16,6 +16,7 @@ export default defineConfig({
       HOST_PASSWORD: bindings.secret(),
     },
     exports: {
+      TvCodes: exports.durableObject({ storage: 'sqlite' }),
       Match: exports.durableObject({ storage: 'sqlite' }),
     },
   },

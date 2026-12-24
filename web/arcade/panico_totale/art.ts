@@ -26,7 +26,8 @@ function box(
 ) {
   ctx.fillStyle = color
   ctx.beginPath()
-  ctx.roundRect(x, y, w, h, radius)
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, radius)
+  else ctx.rect(x, y, w, h)
   ctx.fill()
 }
 

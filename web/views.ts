@@ -22,6 +22,7 @@ export type State = Snapshot & {
 }
 type Player = State['players'][number]
 export const emoji: Record<string, string> = {
+  voice: '🎙️',
   booo: '👎',
   scoreggia: '💨',
   applauso_sarcastico: '👏',
@@ -29,13 +30,15 @@ export const emoji: Record<string, string> = {
 }
 const art = '<img class="mascot" src="/mascot.svg" alt="">'
 const esc = (s: string) =>
-  s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const signed = (n: number) => (n > 0 ? '+' + n : String(n))
 function stats(s: State) {
   const { activity, duration } = gameGuide(s)
   return `<div class="stats"><span>${icon('question')} ${esc(activity)}</span>
     ${duration ? `<span>${icon('clock')} ${esc(duration)}</span>` : ''}</div>`
 }
+
+const tvButton = `<button class="tv-button" data-action="tv" aria-label="Trasmetti alla TV" title="Trasmetti alla TV">${icon('tv')} TV</button>`
 
 export function header(
   host: boolean,
@@ -47,6 +50,7 @@ export function header(
   inLobby = false,
   pausable = managing,
   fullscreen?: boolean,
+  tv = false,
 ) {
   const screenLabel = fullscreen ? 'Esci da schermo intero' : 'Schermo intero'
   return `<div class="brand"><svg viewBox="0 0 48 40" aria-hidden="true"><path fill="currentColor" d="M11 3h29q8 0 6 8l-4 17q-1 5-7 5H20L8 40l2-7H7q-8 0-6-8L5 9q1-6 6-6"/><path stroke="#18181a" stroke-width="4" stroke-linecap="round" d="M11 18h10m-4-5-2 10m15-3v.2m6-6v.2"/></svg>Zero<span>Chiacchiere</span></div>
@@ -55,9 +59,10 @@ export function header(
     ${inRound || inLobby ? `<button class="${inLobby ? 'lobby-rules' : 'round-tool'}" data-action="rules">${icon('book')}Regole</button>` : ''}
     ${inRound && pausable ? `<button class="round-tool pause" data-action="${paused ? 'unpause' : 'pause'}">${icon(paused ? 'play' : 'pause')}${paused ? 'Riprendi' : 'Pausa'}</button>` : ''}
     ${managing ? `<button class="end-game" data-action="end-match" aria-label="Chiudi partita">${icon('close')} <span>Chiudi partita</span></button>` : ''}
+    ${host && !tv ? tvButton : ''}
     ${host ? `<button data-action="sound" aria-pressed="${!muted}" aria-label="Audio di gioco" title="${muted ? 'Attiva audio' : 'Disattiva audio'}">${icon(muted ? 'muted' : 'sound')}</button>` : ''}
     ${fullscreen === undefined ? '' : `<button type="button" data-action="fullscreen" title="${screenLabel}" aria-label="${screenLabel}">${icon(fullscreen ? 'fullscreenExit' : 'fullscreen')}</button>`}
-    ${host ? `<button data-action="settings" title="Impostazioni">${icon('settings')}</button>` : ''}
+    ${host && !tv ? `<button data-action="settings" title="Impostazioni">${icon('settings')}</button>` : ''}
   </div>`
 }
 
@@ -66,11 +71,34 @@ function banner(s: State) {
     <h1>${esc(s.title)}</h1>${stats(s)}</div>${gameLogo(s.gameId)}</section>`
 }
 
-function roster(s: State) {
+function removeButton(s: State, p: Player) {
+  if (s.me === p.id || (s.phase !== 'LOBBY' && s.players.length < 2)) return ''
+  return `<button class="remove-player" data-action="kick" data-value="${esc(p.id)}" aria-label="Rimuovi ${esc(p.name)}">${icon('close')}</button>`
+}
+
+export function pausePanel(s: State, manage: boolean, screen: boolean) {
+  const absent = s.players.filter(p => !p.online)
+  const waiting = s.screenMissing || absent.length > 0
+  const names = [...(s.screenMissing ? ['schermo principale'] : []), ...absent.map(p => esc(p.name))]
+  const qr = screen && absent.length && s.joinUrl
+    ? `<details class="resume-qr"><summary>QR per rientrare</summary><img src="/qr.svg${esc(new URL(s.joinUrl).search)}" alt="QR per rientrare"><p>Apri il link nello stesso browser usato per entrare.</p></details>`
+    : ''
+  const controls = s.interrupted && manage
+    ? `<div class="resume-actions"><button class="primary" data-action="unpause" ${waiting ? 'disabled' : ''}>${icon('play')} Riprendi</button>
+       <button class="secondary" data-action="end-match">Nuova partita</button></div>` : ''
+  const list = manage && s.players.length > 1
+    ? `<details class="manage-players" ${absent.length ? 'open' : ''}><summary>Gestisci giocatori · ${s.active} / ${s.players.length} online</summary>
+      <div>${[...absent, ...s.players.filter(p => p.online)].map(p =>
+        `<div class="seat">${avatar(p)}<span>${esc(p.name)}${p.id === s.me ? ' (tu)' : ''}</span>${p.online ? '' : '<em>Offline</em>'}${removeButton(s, p)}</div>`
+      ).join('')}</div></details>` : ''
+  return `${s.interrupted ? `<p>${waiting ? 'In attesa di ' + names.join(', ') : 'Tutti collegati.'}</p>` : ''}${controls}${list}${qr}`
+}
+
+function roster(s: State, manage = s.isHost) {
   return `<div role="list" class="roster ${s.players.length > 9 ? 'crowded' : ''}">${s.players
     .map(
       (p) =>
-        `<div role="listitem" class="person ${p.online ? '' : 'absent'}">${avatar(p.avatar)}<span>${esc(p.name)}${p.id === s.me ? ' (tu)' : ''}${p.id === s.hostId ? `<small>${icon('crown')} Host</small>` : ''}${p.online ? '' : '<small>Offline</small>'}</span></div>`,
+        `<div role="listitem" class="person ${p.online ? '' : 'absent'}">${avatar(p)}<span>${esc(p.name)}${p.id === s.me ? ' (tu)' : ''}${p.id === s.hostId ? `<small>${icon('crown')} Host</small>` : ''}${p.online ? '' : '<small>Offline</small>'}</span>${manage ? removeButton(s, p) : ''}</div>`,
     )
     .join('')}</div>`
 }
@@ -81,10 +109,11 @@ function roundPlan(s: State) {
 }
 
 function lobbyReady(s: State) {
-  return s.active >= s.min && !s.roundIds?.some(id => playerLimitError(id, s.players.length, s.active))
+  return s.active === s.players.length && s.active >= s.min && !s.roundIds?.some(id => playerLimitError(id, s.players.length, s.active))
 }
 
 function lobbyStatus(s: State) {
+  if (s.active !== s.players.length) return 'Attendi chi è offline o rimuovilo dalla lobby.'
   for (const game of s.roundIds ?? []) {
     const error = playerLimitError(game, s.players.length, s.active)
     if (error) return error
@@ -98,25 +127,25 @@ function lobbyStatus(s: State) {
     : 'In attesa che l’host si riconnetta.'
 }
 
-function lobby(s: State) {
+function lobby(s: State, tv: boolean) {
   const url = new URL(s.joinUrl)
-  const canInvite = s.cloud || s.networks.length > 0
+  const canInvite = s.cloud || (tv ? url.hostname !== '127.0.0.1' : s.networks.length > 0)
   const qrQuery = s.cloud ? url.search : '?ip=' + url.hostname
   return `<div class="lobby">
     <section class="invite">
       <h2>Entra in partita</h2>
       ${canInvite ? '<p>Inquadra il QR con il telefono</p>' : ''}
-      ${canInvite ? `<img class="qr" src="/qr.svg${esc(qrQuery)}" alt="QR per entrare nella lobby">` : `<div class="offline-invite">${icon('wifi')}<strong>Gioca senza Internet</strong><p>Apri Rete del Mac per configurare il Wi-Fi della partita.</p></div>`}
+      ${canInvite ? `<img class="qr" src="${tv ? '/tv' : ''}/qr.svg${esc(qrQuery)}" alt="QR per entrare nella lobby">` : `<div class="offline-invite">${icon('wifi')}<strong>Gioca senza Internet</strong><p>Apri Rete del Mac per configurare il Wi-Fi della partita.</p></div>`}
       <div class="wifi">${icon('wifi')} ${s.cloud ? 'Puoi usare anche la rete mobile' : url.hostname === '127.0.0.1' ? 'In attesa di una rete locale' : 'Usa lo stesso Wi-Fi del Mac'}</div>
-      <button class="copy" ${canInvite ? '' : 'disabled hidden'} data-action="copy" title="Copia indirizzo">${s.cloud ? 'Copia link di invito' : esc(url.host + (url.pathname === '/' ? '' : url.pathname))}${icon('copy')}</button>
-      ${s.cloud ? '' : `<button class="network-link" data-action="network">Rete del Mac ${icon('arrow')}</button>`}
+      ${tv ? (s.cloud ? '' : `<strong>${esc(url.host)}</strong>`) : `<button class="copy" ${canInvite ? '' : 'disabled hidden'} data-action="copy" title="Copia indirizzo">${s.cloud ? 'Copia link di invito' : esc(url.host + (url.pathname === '/' ? '' : url.pathname))}${icon('copy')}</button>`}
+      ${s.cloud || tv ? '' : `<button class="network-link" data-action="network">Rete del Mac ${icon('arrow')}</button>`}
     </section>
     ${banner(s)}
     <section class="players panel">
       <div class="row"><h2>${icon('people')} Giocatori</h2><b class="count">${s.active} <em>/ ${s.max}</em></b></div>
-      ${s.players.length ? roster(s) : `<div class="empty"><div>${[0, 1, 2, 3].map((i) => avatar(i, true)).join('')}</div>In attesa dei giocatori…</div>`}
+      ${s.players.length ? roster(s, !tv) : `<div class="empty"><div>${[0, 1, 2, 3].map((i) => avatar(i, true)).join('')}</div>In attesa dei giocatori…</div>`}
       <div class="bottom"><span class="lobby-status ${lobbyReady(s) ? 'ready' : ''}">${icon(lobbyReady(s) ? 'check' : 'people')} ${lobbyStatus(s)}</span>${roundPlan(s)}</div>
-      ${s.players.length === 0 ? `<div class="test-invite"><p>Giochi da solo?</p><button class="secondary" data-action="test_start" data-value="sputtanamento">Apri modalità test</button></div>` : ''}
+      ${!tv && s.players.length === 0 ? `<div class="test-invite"><p>Giochi da solo?</p><button class="secondary" data-action="test_start" data-value="sputtanamento">Apri modalità test</button></div>` : ''}
     </section>
   </div>`
 }
@@ -179,13 +208,15 @@ export function rulesDialog(s: State) {
     return `${heading}
     <h3>Entrare e iniziare</h3>
     <p>Entra dal telefono con il QR o il link di invito. L’host avvia la partita quando ci sono abbastanza giocatori. Prima di ogni round, tutti i giocatori connessi devono premere «Sono pronto».</p>
+    <p>In lobby tocca «Personalizza profilo» per scegliere espressione e colore${s.allowPhotos ? ' o caricare una foto' : ''}.</p>
+    ${s.reactions.length ? '<p>Quando puoi reagire, tocca il microfono per registrare o importare un vocale. Riascoltalo sul telefono, salvalo e premi «Invia» per farlo sentire a tutti.</p>' : ''}
     <h3>Giocare</h3>
     <p>Segui le istruzioni sullo schermo comune e gioca dal telefono. Nelle fasi a scelta puoi cambiare risposta fino alla conferma. Se è previsto un timer, allo scadere vale l’ultima scelta valida.</p>
     <h3>Punteggi</h3>
     <p>Tra i round possono comparire sfide lampo a sorpresa. Valgono fino a 100 punti extra, senza penalità.</p>
     <p>I punti si sommano da un round all’altro. La classifica compare tra i round e il podio a fine partita. Durante ogni round puoi aprire «Regole» per consultare le istruzioni del minigioco.</p>
     <h3>Rientrare in partita</h3>
-    <p>Se perdi la connessione, hai ${s.timers.reconnectGraceSec} secondi per rientrare dallo stesso browser. Il timer continua.</p>
+    <p>In lobby hai ${s.timers.reconnectGraceSec} secondi per rientrare dallo stesso browser. Durante la partita, se manca un telefono o lo schermo principale, il gioco si ferma fino alla ripresa. L’host può rimuovere chi lascia dalla pausa.</p>
     <h3>Minigiochi</h3>
     ${([
       ['sputtanamento', 'Sputtanamento'],
@@ -217,9 +248,9 @@ export function rulesDialog(s: State) {
 }
 
 export function endMatchDialog(s: State) {
-  return `<div class="row"><h2 id="dialog-title">Chiudere la partita?</h2></div>
-    <p>Tutti torneranno nella lobby. I punteggi saranno azzerati${s.photoCount ? ' e le foto usciranno dal mazzo' : ''}.</p>
-    <p>Giocatori, impostazioni e QR restano gli stessi. Potrai subito iniziare una nuova partita.</p>
+  return `<div class="row"><h2 id="dialog-title">${s.interrupted ? 'Iniziare una nuova partita?' : 'Chiudere la partita?'}</h2></div>
+    <p>I punteggi saranno azzerati${s.photoCount ? ' e le foto usciranno dal mazzo' : ''}.</p>
+    <p>${s.interrupted ? 'Il salvataggio sarà eliminato. Solo i giocatori online resteranno in lobby.' : 'Giocatori, impostazioni e QR restano gli stessi. Potrai subito iniziare una nuova partita.'}</p>
     <button class="secondary" data-action="close" autofocus>Annulla</button>
     <button class="secondary danger" data-action="confirm-end" data-value="${s.matchNumber}">Chiudi e torna in lobby</button>`
 }
@@ -229,7 +260,7 @@ export function settings(s: State) {
     <h3>${esc(s.title)}</h3>
     ${stats(s)}
     <p>Giocatori <b>${s.min} – ${s.max}</b></p>
-    <p>Tempo per rientrare <b>${s.timers.reconnectGraceSec} s</b></p>
+    <p>Rientro in lobby <b>${s.timers.reconnectGraceSec} s</b></p>
     <p>Risultati e classifiche <b>${s.timers.revealPerItemSec ? s.timers.revealPerItemSec + ' s' : 'Su conferma'}</b></p>
     ${s.gameId === 'sputtanamento' ? `<p>Risposta corretta <b>${signed(s.rules.quizCorrectPoints)}</b></p>
     <p>Bonus velocità <b>${signed(s.scoring.speedBonusPoints)}</b></p>
@@ -398,7 +429,9 @@ function reactions(s: State) {
       (key) =>
         `<button data-action="react" data-value="${key}" aria-label="${key.replaceAll('_', ' ')}">${emoji[key]}</button>`,
     )
-    .join('')}</div>`
+    .join('')}
+    <button data-action="voices" aria-label="Reazioni vocali">${icon('mic')}</button>
+    <div class="voice-shortcuts"></div></div>`
 }
 const timer = `<span class="timer" role="timer" aria-label="Tempo rimanente">${icon('clock')} <b><span id="seconds"></span> s</b></span>`
 const timeTrack = '<div class="time-track" aria-hidden="true"><i></i></div>'
@@ -538,7 +571,7 @@ export function arcadeRound(s: State, screen: boolean) {
 
 function screenActor(player: Player | undefined, action: string) {
   if (!player) return `<p class="screen-action">${esc(action)}</p>`
-  return `<div class="screen-actor">${avatar(player.avatar)}<div><strong>${esc(player.name)}</strong><p>${esc(action)}</p></div></div>`
+  return `<div class="screen-actor">${avatar(player)}<div><strong>${esc(player.name)}</strong><p>${esc(action)}</p></div></div>`
 }
 
 export function guessStatus(s: State) {
@@ -548,14 +581,15 @@ export function guessStatus(s: State) {
   const attempts = q.guessAttempts ?? []
   return `<h2>${q.received} / ${q.expected} hanno indovinato</h2>
     <ul class="guess-players">${guesses.map(({ id, guessed }) => {
-      const p = players.get(id)!
+      const p = players.get(id)
+      if (!p) return ''
       const delta = q.result?.outcomes[id]?.delta
-      return `<li>${avatar(p.avatar)}<span><strong>${esc(p.name)}</strong>
+      return `<li>${avatar(p)}<span><strong>${esc(p.name)}</strong>
         <small>${guessed ? 'Ha indovinato' : q.result ? 'Non ha indovinato' : 'Deve ancora indovinare'}${delta === undefined ? '' : ` · ${signed(delta)} pt`}</small></span></li>`
     }).join('')}</ul>
     <h3>Tentativi${attempts.length ? ` · ${attempts.length}` : ''}</h3>
     ${attempts.length ? `<ol class="guess-attempts" tabindex="0">${[...attempts].reverse().map(({ playerId, correct, text }) =>
-      `<li><strong>${esc(players.get(playerId)!.name)}</strong> <span class="${correct ? 'correct' : ''}">${esc(text ?? 'Ha indovinato')}${correct && text ? ' ✓' : ''}</span></li>`,
+      `<li><strong>${esc(players.get(playerId)?.name ?? 'Giocatore rimosso')}</strong> <span class="${correct ? 'correct' : ''}">${esc(text ?? 'Ha indovinato')}${correct && text ? ' ✓' : ''}</span></li>`,
     ).join('')}</ol>` : '<p class="note">In attesa del primo tentativo.</p>'}`
 }
 
@@ -1003,7 +1037,7 @@ function question(s: State, host: boolean) {
       const tag = host ? 'div' : 'button'
       const attrs = host ? '' : optionAction(q, o.id, self)
       return `<${tag} class="option ${winner ? 'winner' : ''} ${selected ? 'selected' : ''} ${self ? 'self' : ''}" ${attrs}>
-      ${quiz || duel || prefer ? `<b>${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i]}</b>` : avatar(s.players.find((p) => p.id === o.id)!.avatar)}
+      ${quiz || duel || prefer ? `<b>${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i]}</b>` : avatar(s.players.find((p) => p.id === o.id) ?? 0)}
       <span>${art ? renderDrawing(q.drawings![o.id]) : ''}${esc(o.label)}${result && q.authors?.[o.id] ? ` · ${esc(q.authors[o.id])}` : self ? ' (tu)' : ''}</span>${winner || (q.selected === o.id && !result) ? icon('check') : ''}${selected && result ? '<small class="your-choice">Scelta tua</small>' : ''}
       ${count !== undefined ? `<small>${count} ${count === 1 ? 'voto' : 'voti'}</small>` : ''}
     </${tag}>`
@@ -1079,9 +1113,10 @@ function flashView(s: State, host: boolean) {
     if (result) {
       const scores = [...result.scores].sort((a, b) => b.bonus - a.bonus)
       const rows = scores.map(({ id, label, bonus }) => {
-        const player = s.players.find((p) => p.id === id)!
+        const player = s.players.find((p) => p.id === id)
+        if (!player) return ''
         return `<div class="flash-score ${id === s.me ? 'mine' : ''}">
-          ${avatar(player.avatar)}<span>${esc(player.name)}</span><b>${esc(label)}</b>
+          ${avatar(player)}<span>${esc(player.name)}</span><b>${esc(label)}</b>
           <strong>${signed(bonus)}</strong></div>`
       })
       return `<h2>${esc(result.solution)}</h2><div class="flash-scores">${rows.join('')}</div>`
@@ -1133,7 +1168,7 @@ function scoreboard(s: State, sharedScreen: boolean) {
       <h1>${winners.map((p) => esc(p.name)).join(' · ')}</h1>
       <strong>${winners[0]?.points ?? 0} punti</strong></div>${art}</div>` : s.deadline ? timeTrack : ''}
     <div class="ranking">${sorted.map((p) => `<div class="score rank${rank(p)} ${p.id === s.me ? 'mine' : ''}">
-      <b>${rank(p)}°</b> ${avatar(p.avatar)}<div>${esc(p.name)}${p.id === s.me ? ' (tu)' : ''}<small>${p.titles.map(esc).join(' · ')}</small></div>
+      <b>${rank(p)}°</b> ${avatar(p)}<div>${esc(p.name)}${p.id === s.me ? ' (tu)' : ''}<small>${p.titles.map(esc).join(' · ')}</small></div>
       <strong>${p.points}</strong></div>`).join('')}</div>
     ${final ? canReplay ? `<button class="primary" data-action="replay">Torna in lobby ${icon('arrow')}</button>`
       : '<div class="note">L’host può tornare in lobby per una nuova partita.</div>'
@@ -1141,15 +1176,16 @@ function scoreboard(s: State, sharedScreen: boolean) {
   </section>`
 }
 
-export function page(s: State, host: boolean) {
-  if (host && s.phase === 'LOBBY') return lobby(s)
+export function page(s: State, host: boolean, tv = false) {
+  if (host && s.phase === 'LOBBY') return lobby(s, tv)
   if (!host && !s.me) return join(s)
   const me = s.players.find((p) => p.id === s.me)
   let content = ''
   if (s.phase === 'LOBBY') {
     content = `<section class="panel waiting">
-      <div class="welcome">${avatar(me!.avatar)}<div><h2>Ci sei, ${esc(me!.name)}!</h2>
-        ${s.isHost ? `<strong>${icon('crown')} Sei l’host</strong>` : 'Guarda lo schermo comune'}</div></div>
+      <div class="welcome"><button data-action="profile" aria-label="Modifica avatar">${avatar(me!)}${icon('edit')}</button><div><h2>Ci sei, ${esc(me!.name)}!</h2>
+        ${s.isHost ? `<strong>${icon('crown')} Sei l’host</strong>` : 'Guarda lo schermo comune'}
+        <button data-action="profile" class="profile-link">Personalizza profilo</button></div></div>
       <div class="match-lobby">
         <p class="lobby-status ${lobbyReady(s) ? 'ready' : ''}">${icon(lobbyReady(s) ? 'check' : 'people')}${lobbyStatus(s)}</p>
         ${s.isHost ? `<button class="primary" data-action="start" ${!lobbyReady(s) ? 'disabled' : ''}>${icon('play')} Inizia partita</button>
@@ -1157,6 +1193,7 @@ export function page(s: State, host: boolean) {
             <span>${icon('settings')} Impostazioni partita</span>
             <span class="saved-label">${icon('check')} Impostazioni salvate</span>
           </button>` : ''}
+        ${s.isHost ? tvButton : ''}
         ${roundPlan(s)}
       </div>
       <div class="row"><strong>Giocatori</strong> <b>${s.active} / ${s.max}</b></div>
@@ -1173,10 +1210,10 @@ export function page(s: State, host: boolean) {
   } else if (s.flash) content = flashView(s, host)
   else if (s.question?.kind === 'arcade') content = arcadeRound(s, host)
   else if (s.question) content = question(s, host)
-  else content = scoreboard(s, host)
+  else content = scoreboard(s, host && !tv)
   const identity =
     me && s.phase !== 'LOBBY'
-      ? `<div class="identity">${avatar(me.avatar)} ${esc(me.name)} <b>${me.points} pt</b></div>`
+      ? `<div class="identity">${avatar(me)} ${esc(me.name)} <b>${me.points} pt</b></div>`
       : ''
   if (s.flash) return identity + content
   if (!host && s.question && s.phase !== 'ROUND_INTRO')

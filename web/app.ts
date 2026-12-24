@@ -1,3 +1,5 @@
+import { editProfile } from './profile.ts'
+import { voiceLibrary } from './voice.ts'
 import {
   arcadePresentation,
   arcadeTestGames,
@@ -17,6 +19,7 @@ import {
   page,
   arcadeRound,
   endMatchDialog,
+  pausePanel,
   rulesDialog,
   settings,
   header,
@@ -33,6 +36,7 @@ import {
   draftOption,
   type State,
 } from './views.ts'
+import { tvControls } from './tv.ts'
 import { syncNetwork, showCodes } from './wifi.ts'
 import { createReactionAudio } from './reaction-sounds.ts'
 import { mountDrawingEditor, paintDrawing, paintDrawingPreviews } from './drawing.ts'
@@ -40,18 +44,26 @@ import { appWindow, canEnterFullscreen, isFullscreen, keepScreenAwake, toggleFul
 
 registerArcadePresentation('panico_totale', panicoTotale)
 
-const host = location.pathname === '/host'
+const tv = location.pathname === '/tv'
+const host = tv || location.pathname === '/host'
+// Some TV browsers predate Object.hasOwn.
+if (!Object.hasOwn) Object.hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key)
 const main = document.querySelector('main')!
 const dialog = document.querySelector<HTMLDialogElement>('body > dialog')!
+const voices = voiceLibrary(dialog, samples => send('react', { button: 'voice', samples }))
 const toast = document.querySelector<HTMLElement>('#toast')!
 const room = new URLSearchParams(location.search).get('room')
 const roomQuery = room ? '?' + new URLSearchParams({ room }) : ''
+const casting = tv ? undefined : tvControls(dialog, roomQuery, host)
 const storageKey = 'socialgame.session' + roomQuery
 let reconnectDelay = 1200
+let retry = 0
+let disconnected = false
+let ended = false
 let socket: WebSocket
 let state: State
 let offset = 0
-let muted = localStorage.getItem('muted') === 'true'
+let muted = !tv && localStorage.getItem('muted') === 'true'
 let audio: ReturnType<typeof createReactionAudio> | undefined
 let noticeTimer = 0
 let savedSettingsTimer = 0
@@ -128,7 +140,7 @@ function updateArcade() {
     if (current?.key !== key) {
       current?.mount.dispose()
       if (!screen) arcadeSound.stop()
-      root.replaceChildren()
+      root.textContent = ''
       const mount = screen ? presentation.mountScreen(root) :
         presentation.mountController(root, (action: ArcadeAction) => sendArcadeInput(action))
       current = { key, stageId: frame.stageId, mount }
@@ -284,7 +296,7 @@ function renderTest() {
 }
 
 document.body.className = host ? 'host' : 'phone'
-document.title = host ? 'ZeroChiacchiere · Host' : 'ZeroChiacchiere · Gioca'
+document.title = tv ? 'ZeroChiacchiere · TV' : host ? 'ZeroChiacchiere · Host' : 'ZeroChiacchiere · Gioca'
 const allowScreenSleep = keepScreenAwake()
 function notice(message: string) {
   const name = main.querySelector<HTMLInputElement>('#name')
@@ -311,7 +323,7 @@ function canEndMatch() {
     Number.isInteger(state.matchNumber) &&
     !state.testViews &&
     state.phase !== 'LOBBY' &&
-    (host || state.isHost)
+    !tv && (host || state.isHost)
   )
 }
 function inRound() {
@@ -323,10 +335,13 @@ interlude.className = 'interlude'
 interlude.hidden = true
 interlude.setAttribute('role', 'status')
 interlude.innerHTML = '<div><small></small><h2></h2><strong></strong></div>'
+const pauseActions = document.createElement('div')
+pauseActions.className = 'pause-actions'
+interlude.firstElementChild!.append(pauseActions)
 main.before(interlude)
 
 function roundClock(now: number) {
-  const paused = state.pausedAt != null
+  const paused = disconnected || state.pausedAt != null
   const countdown = state.phase === 'PHASE_PLAY' ? Math.ceil((state.deadline - state.phaseDurationMs - now) / 1000) : 0
   const blocked = inRound() && (paused || countdown > 0)
   if (main.inert !== blocked) {
@@ -335,8 +350,10 @@ function roundClock(now: number) {
     if (blocked) window.scrollTo(0, 0)
   }
   if (!blocked) return
-  const label = paused ? 'Partita in pausa' : 'Prossima fase'
-  const detail = paused ? (canEndMatch() ? 'Premi Riprendi per continuare' : 'Aspetta che l’host riprenda la partita') : String(countdown)
+  const label = disconnected ? 'Connessione persa' : state.interrupted ? 'Partita interrotta' : paused ? 'Partita in pausa' : 'Prossima fase'
+  const detail = disconnected ? 'Riconnessione in corso…' : state.interrupted
+    ? `Round ${state.roundNumber} · ${state.title}${canEndMatch() ? '' : ' · Attendi la ripresa'}`
+    : paused ? (canEndMatch() ? 'Premi Riprendi per continuare' : 'Aspetta che l’host riprenda la partita') : String(countdown)
   const [context, title, info] = interlude.firstElementChild!.children
   const heading = phaseName(state)
   if (context.textContent !== label) context.textContent = label
@@ -359,26 +376,29 @@ function updateHeader() {
     host,
     muted || !audio,
     socket.readyState === WebSocket.OPEN,
-    canEndMatch(),
+    canEndMatch() && !state.interrupted,
     inRound(),
     state?.pausedAt != null,
     state?.phase === 'LOBBY',
-    canEndMatch() || !!(state?.arcade && state?.testViews),
+    (canEndMatch() && !state.interrupted) || !!(state?.arcade && state?.testViews),
     appWindow && !canEnterFullscreen() ? undefined : isFullscreen(),
+    tv,
   )
   if (previousHeader === html) return
   const focused = bar.querySelector<HTMLElement>('button:focus')?.dataset.action
   bar.innerHTML = html
   previousHeader = html
+  casting?.refresh()
   if (focused)
     bar.querySelector<HTMLElement>(`[data-action="${focused}"]`)?.focus({ preventScroll: true })
 }
 document.addEventListener('fullscreenchange', updateHeader)
 document.addEventListener('webkitfullscreenchange', updateHeader)
 function clock() {
-  if (!state) return
+  if (!state || ended) return
   const now = state.pausedAt ?? Date.now() + offset
   roundClock(now)
+  if (disconnected) return
   if (state.deadline) {
     const ms = Math.min(state.phaseDurationMs || Infinity, Math.max(0, state.deadline - now))
     if (state.flash?.kind === 'timer' && state.flash.stage === 'play') {
@@ -402,7 +422,7 @@ function clock() {
     const text = `RTT ${arcadeLatency.rtt} ms · incertezza ±${Math.ceil(arcadeLatency.rtt / 2)} ms`
     if (debug.textContent !== text) debug.textContent = text
   }
-  for (const button of main.querySelectorAll<HTMLButtonElement>('.reactions button'))
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-action=react], [data-action=send-voice]'))
     button.disabled = state.reactionAt > now
 }
 setInterval(clock, 100)
@@ -426,13 +446,13 @@ function announce() {
   if (target.textContent !== message) target.textContent = message
 }
 
-function effect(key: string) {
+function effect(key: string, samples?: string) {
   const item = document.createElement('span')
   item.textContent = emoji[key]
   item.style.left = 8 + Math.random() * 76 + '%'
   document.querySelector('#effects')!.append(item)
   setTimeout(() => item.remove(), 2200)
-  if (!muted) audio?.play(key)
+  if (!muted) audio?.play(key, samples)
 }
 function send(type: string, extra = {}) {
   if (socket.readyState !== WebSocket.OPEN) return notice('Attendi la riconnessione.')
@@ -446,18 +466,44 @@ function send(type: string, extra = {}) {
   }
   socket.send(JSON.stringify({ type, ...extra }))
 }
+function retryWhenOnline() {
+  if (!ended && socket.readyState === WebSocket.CLOSED) {
+    clearTimeout(retry)
+    connect()
+  }
+}
+window.addEventListener('online', retryWhenOnline)
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) retryWhenOnline()
+})
+
 function connect() {
   const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
-  socket = new WebSocket(protocol + '//' + location.host + (host ? '/ws/host' : '/ws/play') + roomQuery)
+  socket = new WebSocket(protocol + '//' + location.host + (tv ? '/ws/tv' : host ? '/ws/host' : '/ws/play') + roomQuery)
   updateHeader()
+  let lastMessage = Date.now()
+  let heartbeat = 0
   socket.onopen = () => {
+    if (room && !tv) {
+      lastMessage = Date.now()
+      send('heartbeat')
+      heartbeat = window.setInterval(() => {
+        if (socket.readyState !== WebSocket.OPEN) return
+        if (Date.now() - lastMessage > 12000) socket.close()
+        else send('heartbeat')
+      }, 3000)
+    }
     reconnectDelay = 1200
     updateHeader()
-    const token = localStorage.getItem(storageKey)
+    const token = !host && localStorage.getItem(storageKey)
     joining = !host && !!token
     if (joining) send('resume', { token })
   }
   socket.onclose = (e) => {
+    clearInterval(heartbeat)
+    disconnected = true
+    if (dialog.open && dialog.classList.contains('media-editor')) dialog.close()
+    pauseActions.textContent = ''
     syncMusic()
     updateHeader()
     cancelArcade()
@@ -467,6 +513,9 @@ function connect() {
     nextArcadePing = 0
     if (state) updateArcade()
     if (e.code === 4001 || e.code === 4002) {
+      ended = true
+      main.inert = false
+      interlude.hidden = true
       allowScreenSleep()
       if (dialog.open) dialog.close()
       disposeArcade()
@@ -477,14 +526,16 @@ function connect() {
       return
     }
     if (e.code === 4002) {
+      voices.sync()
       main.textContent = 'Partita scaduta.'
-      localStorage.removeItem(storageKey)
+      if (!host) localStorage.removeItem(storageKey)
       return
     }
-    setTimeout(connect, reconnectDelay)
+    retry = window.setTimeout(connect, reconnectDelay)
     if (room) reconnectDelay = Math.min(reconnectDelay * 2, 30000)
   }
   socket.onmessage = (event) => {
+    lastMessage = Date.now()
     const msg = JSON.parse(event.data)
     if (msg.type === 'identity') {
       joining = false
@@ -506,7 +557,7 @@ function connect() {
       }, 2400)
       document.querySelector('#announcement')!.textContent = 'Impostazioni salvate.'
     }
-    if (msg.type === 'reaction') effect(msg.button)
+    if (msg.type === 'reaction') effect(msg.button, msg.samples)
     if (msg.type === 'arcade_frame' && !joining) receiveArcadeFrame(msg)
     if (msg.type === 'arcade_pong' && msg.nonce === arcadePing?.nonce && arcadePing) {
       const received = Date.now()
@@ -517,7 +568,9 @@ function connect() {
     const incomingFrame = msg.question?.arcade as ArcadeFrame | undefined
     if (currentFrame && incomingFrame?.roundId === currentFrame.roundId &&
         incomingFrame.revision < currentFrame.revision) return
-    const resetScroll = state?.phase !== msg.phase || state?.question?.id !== msg.question?.id ||
+    const removed = state?.players.length > msg.players.length &&
+      (msg.question?.canRevise || msg.question?.kind === 'final_bet')
+    const resetScroll = removed || state?.me !== msg.me || state?.phase !== msg.phase || state?.question?.id !== msg.question?.id ||
       state?.flash?.stage !== msg.flash?.stage
     const keepArcade = !resetScroll && msg.phase === 'PHASE_PLAY' && !!msg.question?.arcade &&
       arcadeMounts.size > 0 && !!msg.testViews === !!state?.testViews && msg.me === state?.me
@@ -529,8 +582,8 @@ function connect() {
     if (resetScroll) {
       clearTimeout(savedSettingsTimer)
       savedSettingsTimer = 0
-      toast.textContent = ''
-      document.querySelector('#effects')!.replaceChildren()
+      if (!state?.me || msg.me) toast.textContent = ''
+      document.querySelector('#effects')!.textContent = ''
     }
     // Un altro voto non deve sostituire i pulsanti sotto il dito del giocatore.
     const keepChoices =
@@ -567,7 +620,16 @@ function connect() {
     const newRound = state?.gameId !== msg.gameId || state?.roundNumber !== msg.roundNumber ||
       state?.turnNumber !== msg.turnNumber
     themeGame(main, msg.gameId)
+    for (const player of msg.players as State['players']) {
+      if (player.profile === '') player.profile = state?.players.find(p => p.id === player.id)?.profile
+    }
     state = msg
+    if (!host) voices.sync(state.me)
+    disconnected = false
+    const qrOpen = pauseActions.querySelector('.resume-qr[open]')
+    pauseActions.innerHTML = inRound() && state.pausedAt !== null
+      ? pausePanel(state, canEndMatch(), host && !tv) : ''
+    if (qrOpen) pauseActions.querySelector('.resume-qr')?.setAttribute('open', '')
     syncMusic()
     updateHeader()
     offset = state.now - Date.now()
@@ -605,7 +667,8 @@ function connect() {
       if (guessStatusChanged && status) status.innerHTML = guessStatus(state)
     } else if (!keepForm && !keepChoices && !keepSequence) {
       disposeArcade()
-      main.innerHTML = page(state, host)
+      main.innerHTML = page(state, host, tv)
+      if (!host) voices.shortcuts()
       updateArcade()
       if (savedSettingsTimer) main.querySelector('.match-lobby')?.classList.add('saved')
       mountGameView()
@@ -617,12 +680,12 @@ function connect() {
     }
     // A vote or ready update also rebuilds the view. Only animate real transitions.
     if ((newRound || resetScroll) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      main.querySelector('.banner .game-logo, .question .game-logo, .scores .game-logo')?.animate(
+      main.querySelector('.banner .game-logo, .question .game-logo, .scores .game-logo')?.animate?.(
         [{ scale: '0.65', rotate: '-16deg' }, { scale: '1.09', rotate: '6deg' }, { scale: '1', rotate: '0deg' }],
         { duration: 420, easing: 'ease-out' },
       )
       if (newRound || previousPhase !== state.phase)
-        main.querySelector('.game-card, .question.panel h1, .intro > .panel')?.animate(
+        main.querySelector('.game-card, .question.panel h1, .intro > .panel')?.animate?.(
           [{ transform: 'translateY(6px)', opacity: 0.7 }, { transform: 'none', opacity: 1 }],
           { duration: 220, easing: 'ease-out' },
         )
@@ -641,8 +704,12 @@ function connect() {
       )
     if (!keepLiveDrawing && !keepChoices && !savedSettingsTimer) announce()
     if (resetScroll) window.scrollTo(0, 0)
+    if (dialog.open && dialog.classList.contains('tv-help')) casting?.updateAddress(state.joinUrl)
     if (dialog.open && !dialog.classList.contains('screen-help')) {
-      if (dialog.classList.contains('rules-dialog')) {
+      if (dialog.classList.contains('media-editor')) {
+        if (resetScroll || state.pausedAt !== null || !state.me ||
+            (dialog.classList.contains('voices') && !main.querySelector('.reactions'))) dialog.close()
+      } else if (dialog.classList.contains('rules-dialog')) {
         const rulesEnded = previousPhase === 'LOBBY' ? state.phase !== 'LOBBY' : !inRound() || newRound
         if (rulesEnded || (state.flash && previousPhase !== 'FLASH')) dialog.close()
         else updateRulesStatus()
@@ -665,7 +732,7 @@ function connect() {
 }
 dialog.addEventListener('close', () => {
   if (dialog.open) return
-  dialog.replaceChildren()
+  dialog.textContent = ''
   dialog.className = ''
 })
 window.addEventListener('focus', () => {
@@ -904,6 +971,7 @@ main.addEventListener('submit', (event) => {
   send('join', { name: data.get('name') })
 })
 function enableAudio() {
+  if (!window.AudioContext) return
   audio ??= createReactionAudio()
   audio.resume()
   syncMusic()
@@ -1024,6 +1092,18 @@ document.addEventListener('click', async (event) => {
     case 'ready':
       send('ready')
       break
+    case 'profile': {
+      const me = state.players.find(p => p.id === state.me)
+      if (me && state.phase === 'LOBBY') editProfile(dialog, me, state.allowPhotos, profile => send('profile', { profile }))
+      break
+    }
+    case 'voices':
+      voices.open()
+      clock()
+      break
+    case 'send-voice':
+      if (state.reactionAt <= Date.now() + offset) voices.send(Number(value))
+      break
     case 'react':
       send(action, { button: value })
       break
@@ -1043,7 +1123,7 @@ document.addEventListener('click', async (event) => {
         enableAudio()
         if (state?.arcade) arcadeSound.unlock()
       }
-      localStorage.setItem('muted', String(muted))
+      if (!tv) localStorage.setItem('muted', String(muted))
       break
     case 'network':
       dialog.className = 'network'
@@ -1067,6 +1147,14 @@ document.addEventListener('click', async (event) => {
         break
       send('mac', { action: value })
       break
+    case 'kick': {
+      const player = state.players.find(p => p.id === value)
+      const consequence = state.phase === 'LOBBY' ? 'Potrà rientrare dalla lobby.' :
+        state.players.length === 2 ? 'Alla ripresa si passerà al podio.' : 'Non potrà recuperare il posto in questa partita.'
+      if (player && confirm(`Rimuovere ${player.name}? ${consequence}`))
+        send('kick', { matchNumber: state.matchNumber, target: player.id })
+      break
+    }
     case 'end-match':
       if (canEndMatch()) {
         dialog.className = 'end-match'
@@ -1112,6 +1200,15 @@ document.addEventListener('click', async (event) => {
         send('reset')
         dialog.close()
       }
+      break
+    case 'tv':
+      casting?.open(state?.joinUrl)
+      break
+    case 'present':
+      await casting?.present(button)
+      break
+    case 'tv-code':
+      await casting?.code(button)
       break
     case 'fullscreen':
       try {

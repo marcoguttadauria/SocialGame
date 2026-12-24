@@ -2,7 +2,7 @@
 
 Questa guida descrive i minigiochi disponibili e i valori iniziali di [config.default.json](./config.default.json). In lobby l’host può scegliere ordine, ripetizioni e durata delle fasi. Le altre regole e i punteggi si configurano sul server locale. Per avviare una partita consulta il [README](./README.md).
 
-Ogni round inizia quando tutti i giocatori connessi confermano di essere pronti. Quando la fase propone una scelta, puoi cambiarla fino allo scadere del timer. Invia la scelta appena sei sicuro per renderla definitiva, oppure aspetta la scadenza: il gioco userà automaticamente l’ultima selezione valida. Le fasi che prevedono la chiusura anticipata terminano quando tutti gli aventi diritto hanno confermato. Le persone entrate in lobby partecipano al round se connesse all’inizio; la riconnessione conserva il posto per 90 secondi. I punteggi sono cumulativi e la classifica compare fra i round.
+Ogni round inizia quando tutti i giocatori connessi confermano di essere pronti. Quando la fase propone una scelta, puoi cambiarla fino allo scadere del timer. Invia la scelta appena sei sicuro per renderla definitiva, oppure aspetta la scadenza: il gioco userà automaticamente l’ultima selezione valida. Le fasi che prevedono la chiusura anticipata terminano quando tutti gli aventi diritto hanno confermato. In lobby il posto resta riservato per 90 secondi. Durante la partita le disconnessioni mettono in pausa il gioco fino alla [ripresa](./README.md#riprendere-una-partita-interrotta). I punteggi sono cumulativi e la classifica compare fra i round.
 
 ## Bonus e penalità comuni
 
@@ -37,7 +37,7 @@ La partita predefinita comprende un round di sei domande, con tre quiz alternati
 
 Nei sondaggi compaiono i nomi dei connessi all’apertura della domanda. Fino a sei candidati è vietato l’autovoto. Senza voti validi non ci sono eletti. Le reazioni sono disponibili nell’attesa e dopo aver risposto, con tre secondi di pausa fra invii.
 
-Nuovi giocatori possono entrare solo in lobby. Chi perde il collegamento ha 90 secondi per riprendere la sessione dallo stesso browser. Il timer continua e il posto resta riservato. Se il gruppo scende sotto il minimo, il round termina normalmente e per ripartire servono almeno quattro connessi.
+Nuovi giocatori possono entrare solo in lobby. Se un telefono o lo schermo principale si scollega, il timer si ferma. Si riprende quando tutti sono collegati. L’host o lo schermo principale può rimuovere chi lascia. Sotto il minimo di giocatori si passa al podio dopo il round in corso. Se resta una sola persona si passa direttamente al podio alla ripresa.
 
 ## Trivia
 
@@ -162,7 +162,7 @@ Con il **timer opzionale**, il quadrante parte da 60 secondi e il pronostico da 
 | 22–24 | Menti galattiche! |
 | 25 e oltre | 🤯 🤯 🤯 |
 
-**Classifica di ZeroChiacchiere.** Ogni vincitore riceve 300 punti. In cooperativa il premio va a tutti se il gruppo vince. La partita si interrompe senza premi se dopo il tempo di riconnessione una squadra resta con meno di due persone, oppure se nella sfida a squadre nessuno muove o conferma la lancetta per due mani consecutive.
+**Classifica di ZeroChiacchiere.** Ogni vincitore riceve 300 punti. In cooperativa il premio va a tutti se il gruppo vince. La partita si interrompe senza premi se dopo una rimozione una squadra resta con meno di due persone, oppure se nella sfida a squadre nessuno muove o conferma la lancetta per due mani consecutive.
 
 ## Preferiresti
 
@@ -183,7 +183,7 @@ Ogni turno è una gara a 5 carte, modificabile da 1 a 10. Il giudice e le squadr
 1. **Ruoli · 15 s.** Il gioco estrae una tesi e un criterio fra umorismo, dialettica, discorso ispirato, prontezza e improvvisazione. Con la prontezza conta soltanto la velocità. Con l’improvvisazione il giudice sceglie cosa premiare. Il giudice legge la tesi e decide chi attacca. Se il tempo scade, attacca A sulle carte dispari e B sulle pari.
 2. **Preparazione · 15 s.** Ciascuna squadra parte con 3 aiuti, configurabili da 0 a 5. Solo la prima che tocca **Chiedi aiuto** spende un gettone e vede entrambi gli spunti sui propri telefoni durante la preparazione e il dibattito.
 3. **Dibattito · 120 s per squadra e carta.** Il giudice dà il via oppure si parte allo scadere del tempo. Parla prima l’attacco, poi la difesa. Le squadre alternano tre interventi da 40 secondi ciascuna. Puoi scegliere da uno a tre interventi per squadra, tutti di uguale durata. Il giudice può chiudere un intervento in anticipo.
-4. **Verdetto · 20 s.** Il giudice valuta soltanto il criterio estratto e assegna la carta. Allo zero vale l’ultima selezione. Senza scelta si scarta la carta. Dopo due verdetti mancati di fila il turno finisce. Il turno si interrompe anche se scade il tempo di rientro del giudice o di un’intera squadra.
+4. **Verdetto · 20 s.** Il giudice valuta soltanto il criterio estratto e assegna la carta. Allo zero vale l’ultima selezione. Senza scelta si scarta la carta. Dopo due verdetti mancati di fila il turno finisce. Il turno si interrompe anche se viene rimosso il giudice o se una squadra resta senza giocatori.
 
 La prima squadra che raggiunge il traguardo vince il turno. Per la classifica generale ogni carta vale **100 punti** per ciascun componente della squadra vincitrice e **50 punti** per il giudice. Puoi cambiare entrambi i valori in `games.obiezione` nella configurazione locale.
 
@@ -193,7 +193,7 @@ Due squadre casuali affrontano mimo, descrizione e canzoni in ordine casuale. Og
 
 Nel mimo sono ammessi solo gesti ed espressioni, senza suoni, parole, oggetti o lettere. Nella descrizione non si pronunciano soluzione, sue parti o derivati, e non si usano gesti, suoni, traduzioni o indizi sulle lettere. Nelle canzoni si canticchia la melodia senza parole, gesti, oggetti o registrazioni. Non si mostra la carta ai compagni. Piccole variazioni equivalenti della risposta sono valide. I passaggi sono illimitati.
 
-Per ogni prova, la squadra che indovina più carte riceve 3 punti squadra; in parità con almeno una risposta ciascuna riceve 1 punto. Una parità a zero non assegna punti. Al termine, ogni componente della squadra vincitrice riceve 300 punti individuali; la squadra sconfitta riceve 125 punti a persona se ha indovinato almeno una carta nel round. In parità ogni squadra con almeno una risposta riceve 200 punti a persona. Se entrambe sono a zero non si assegnano punti. Se alla conclusione una squadra ha meno di due giocatori connessi il round è annullato. Se il suggeritore si disconnette, un compagno connesso prende il suo posto.
+Per ogni prova, la squadra che indovina più carte riceve 3 punti squadra; in parità con almeno una risposta ciascuna riceve 1 punto. Una parità a zero non assegna punti. Al termine, ogni componente della squadra vincitrice riceve 300 punti individuali; la squadra sconfitta riceve 125 punti a persona se ha indovinato almeno una carta nel round. In parità ogni squadra con almeno una risposta riceve 200 punti a persona. Se entrambe sono a zero non si assegnano punti. Se alla conclusione una squadra ha meno di due giocatori connessi il round è annullato. Se il suggeritore viene rimosso, un compagno connesso prende il suo posto.
 
 Di base si gioca con il mazzo ufficiale. Nelle impostazioni di ciascun round, l’host può selezionare **zerochiacchiere+** per mescolare le [carte extra](./bunny-zerochiacchiere-plus.json) alle prove di mimo e descrizione. Le canzoni restano invariate.
 

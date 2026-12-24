@@ -124,6 +124,9 @@ export const galleria: Game = {
       next,
       answer,
       reveal,
+      remove(id) {
+        if (can(id)) eligible = eligible.filter(p => p.id !== id)
+      },
       complete: () =>
         eligible.length > 0 && (stage === 'draw' ? submissions.size : votes.size) === eligible.length,
       view: (who) => {

@@ -153,6 +153,9 @@ export const bottaRisposta: Game = {
       next,
       answer,
       reveal,
+      remove(id) {
+        if (can(id)) eligible = eligible.filter(p => p.id !== id)
+      },
       complete: () =>
         eligible.length > 0 && (stage === 'write' ? submissions.size : votes.size) === eligible.length,
       view: (who) => {

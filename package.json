@@ -8,9 +8,9 @@
   },
   "scripts": {
     "start": "npm run build && node src/main.ts",
-    "build": "tsc --noEmit && esbuild web/app.ts --bundle --target=safari16,chrome110 --outdir=dist --loader:.woff2=file --loader:.mp4=dataurl",
+    "build": "tsc --noEmit && esbuild web/app.ts --bundle --target=safari14.1,chrome79 --outdir=dist --loader:.woff2=file --loader:.mp4=dataurl",
     "test": "node --test tests/*.test.ts",
-    "test:browser": "npm run build && node tests/browser.ts",
+    "test:browser": "npm run build && node tests/tv-browser.ts && node tests/media-browser.ts && node tests/browser.ts",
     "format": "prettier --write src web tests",
     "build:mac": "npm run build && sh mac/build.sh",
     "cloudflare": "sh scripts/cloudflare.sh",

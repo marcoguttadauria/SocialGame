@@ -136,6 +136,9 @@ export const fabbricaMeme: Game = {
       next,
       answer,
       reveal,
+      remove(id) {
+        if (can(id)) eligible = eligible.filter(p => p.id !== id)
+      },
       complete: () =>
         eligible.length > 0 &&
         (stage === 'meme_write' ? eligible.filter((p) => submissions.has(p.id)).length : votes.size) ===

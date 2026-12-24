@@ -1,4 +1,10 @@
+import type { Profile } from '../src/player-media.ts'
 const paths = {
+  mic: '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v-2m-4 5h8"/>',
+  camera: '<path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 2-2 2H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/>',
+  edit: '<path d="m4 15 12-12 5 5-12 12-6 1zM14 5l5 5"/>',
+  trash: '<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15m-9 4v7m4-7v7"/>',
+  tv: '<path d="M3 8V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-7M3 11a8 8 0 0 1 8 8m-8-4a4 4 0 0 1 4 4m-4 0h.1"/>',
   sound: '<path d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8m3-11q7 7 0 14"/>',
   muted: '<path d="M11 4 5 9H2v6h3l6 5zM16 9l6 6m0-6-6 6"/>',
   fullscreen: '<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>',
@@ -36,6 +42,20 @@ const faces = [
   '<path d="m13 16 7 6-7 2m22-8-7 6 7 2"/><ellipse cx="24" cy="32" rx="4" ry="5"/>',
 ]
 export const hues = ['#d0ff48', '#bba0ff', '#ff875f', '#7ae7ed', '#ff92c9', '#ffd35d']
-export function avatar(i: number, ghost = false) {
-  return `<svg viewBox="0 0 48 48" class="avatar ${ghost ? 'ghost' : ''}" style="--hue:${hues[i % hues.length]}" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${faces[i % faces.length]}</g></svg>`
+function expression(face: number) {
+  return `<g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${faces[face]}</g>`
+}
+
+export function profileSource(profile: Profile) {
+  if (typeof profile === 'string') return profile
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 48 48" color="#141416"><circle cx="24" cy="24" r="24" fill="${hues[profile.color]}"/>${expression(profile.face)}</svg>`
+  return 'data:image/svg+xml,' + encodeURIComponent(svg)
+}
+
+export function avatar(player: number | { avatar: number; profile?: Profile }, ghost = false) {
+  const i = typeof player === 'number' ? player : player.avatar
+  const profile = typeof player === 'number' ? undefined : player.profile
+  if (typeof profile === 'string') return `<img class="avatar" alt="" src="${profile}">`
+  const { face, color } = profile ?? { face: i % faces.length, color: i % hues.length }
+  return `<svg viewBox="0 0 48 48" class="avatar ${ghost ? 'ghost' : ''}" style="--hue:${hues[color]}" aria-hidden="true">${expression(face)}</svg>`
 }

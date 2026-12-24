@@ -12,3 +12,6 @@ ZeroChiacchiere.app/
 .dev.vars
 .dev.vars.*
 .wrangler/
+
+*.json.match
+*.json.match.tmp

@@ -83,10 +83,15 @@ export const trivia: Game = {
       next,
       answer,
       reveal,
+      remove(id) {
+        eligible = eligible.filter(p => p.id !== id)
+        answers.delete(id)
+      },
       complete: () => eligible.length > 0 && answers.size === eligible.length,
       view: (id) => ({
         ...question,
         received: answers.size,
+        expected: eligible.length,
         selected: id ? answers.get(id) : undefined,
         canAnswer: canAnswer(id),
         detail: result ? explanation : undefined,

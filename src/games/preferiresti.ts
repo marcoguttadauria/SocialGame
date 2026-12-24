@@ -229,6 +229,9 @@ export const preferiresti: Game = {
       next,
       answer,
       reveal,
+      remove(id) {
+        if (canAnswer(id)) eligible = eligible.filter(p => p.id !== id)
+      },
       complete: () =>
         !stage.startsWith('speech') && voters().length > 0 && answers.size === voters().length,
       view: (id) => ({

@@ -132,6 +132,9 @@ export function fakeTitles(cfg: Config, players: Player[], deck: Deck): Round {
     next,
     answer,
     reveal,
+    remove(id) {
+      if (can(id)) eligible = eligible.filter(p => p.id !== id)
+    },
     complete: () =>
       eligible.length > 0 &&
       (stage === 'draw'

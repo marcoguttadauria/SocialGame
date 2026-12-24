@@ -1,3 +1,5 @@
+import { voiceBuffer } from './voice.ts'
+import { validVoice } from '../src/player-media.ts'
 import { createBackgroundMusic } from './background-music.ts'
 
 // Sintesi mono a frequenza fissa, indipendente dalla scheda audio del Mac.
@@ -107,10 +109,13 @@ export function createReactionAudio() {
     stop() {
       for (const source of playing) source.stop()
     },
-    play(key: string) {
-      if (context.state !== 'running' || !Object.hasOwn(effects, key)) return
+    play(key: string, samples?: string) {
+      if (context.state !== 'running') return
       let buffer = buffers.get(key)
-      if (!buffer) {
+      if (key === 'voice' && validVoice(samples)) {
+        buffer = voiceBuffer(context, samples)
+      } else if (!buffer) {
+        if (!Object.hasOwn(effects, key)) return
         const { render, gain } = effects[key as keyof typeof effects]
         const samples = render()
         buffer = context.createBuffer(1, samples.length, rate)

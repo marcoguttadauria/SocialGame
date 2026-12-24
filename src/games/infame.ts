@@ -29,7 +29,7 @@ export const infame: Game = {
     let finalDetail = ''
     const names = (ids: string[]) => ids.map((key) => players.find((p) => p.id === key)!.name).join(', ')
     const eligible = (p: Player) => !p.expired
-    const options = () => (stage === 'tiebreak' ? players.filter((p) => tied.includes(p.id)) : players)
+    const options = () => players.filter(p => !p.removed && (stage !== 'tiebreak' || tied.includes(p.id)))
     function next() {
       if (!started) started = true
       else if (stage === 'night') stage = 'discussion'
@@ -60,7 +60,7 @@ export const infame: Game = {
           if (
             targets.length !== count ||
             new Set(targets).size !== count ||
-            targets.some((target) => target === playerId || !players.some((p) => p.id === target))
+            targets.some((target) => target === playerId || !options().some((p) => p.id === target))
           )
             throw new Error('Scegli giocatori diversi da te.')
         } else if (value !== 'ready') throw new Error('Azione non valida.')

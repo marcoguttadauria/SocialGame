@@ -1,3 +1,4 @@
+import { parseProfile, type Profile } from './player-media.ts'
 import { arcadeGame, type ArcadeGame } from './arcade/core/round.ts'
 import type { ArcadeInput, FinishReason } from './arcade/core/session.ts'
 import { definition as panicoTotale } from './arcade/panico_totale/index.ts'
@@ -42,10 +43,11 @@ const games = {
 } satisfies Record<GameId, Game>
 type Phase = 'LOBBY' | 'ROUND_INTRO' | 'PHASE_PLAY' | 'PHASE_REVEAL' | 'ROUND_SCOREBOARD' | 'FLASH' | 'GAME_OVER'
 
-type Member = Player & { token: string; reactionAt: number }
+type Member = Player & { token: string; reactionAt: number; profile?: Profile }
 export type EndMatch = { type: 'end_match'; matchNumber: number }
 export type PauseCommand = { type: 'pause' | 'unpause'; matchNumber: number }
-export type HostCommand = PauseCommand | EndMatch | { type: 'start' | 'replay' } | { type: 'match_settings'; settings: unknown }
+export type Kick = { type: 'kick'; target: string; matchNumber: number }
+export type HostCommand = Kick | PauseCommand | EndMatch | { type: 'start' | 'replay' } | { type: 'match_settings'; settings: unknown }
 
 export class Room {
   cfg: Config
@@ -53,6 +55,11 @@ export class Room {
   phase: Phase = 'LOBBY'
   deadline = 0
   pausedAt: number | null = null
+  interrupted = false
+  screenMissing = false
+  // Keep the seated players intact while frozen. Games may replace an offline actor on view().
+  private missing = new Set<string>()
+  private rosterChanged = false
   private phaseDurationMs = 0
   private matchNumber = 0
   roundIndex = 0
@@ -62,7 +69,8 @@ export class Room {
   useLegacyWaveTimers = false
   round?: Round
   deck: ReturnType<typeof createDeck>
-  photoCount = 0
+  private photos: string[] = []
+  get photoCount() { return this.photos.length }
   testGame?: string
   virtualTest = false
   readyPlayers = new Set<string>()
@@ -79,8 +87,32 @@ export class Room {
     this.deck = createDeck(randomness)
   }
 
+  // Only lobby and podium have no live round closures to reconstruct.
+  checkpoint() {
+    if (this.phase !== 'LOBBY' && this.phase !== 'GAME_OVER') throw new Error('Partita in corso.')
+    return {
+      phase: this.phase, members: this.members, hostId: this.hostId, settings: this.settings,
+      matchNumber: this.matchNumber, roundIndex: this.roundIndex, turnNumber: this.turnNumber,
+      piles: this.deck.piles,
+      photos: this.phase === 'LOBBY' ? this.photos : [],
+    }
+  }
+
+  restoreCheckpoint(saved: ReturnType<Room['checkpoint']>) {
+    this.phase = saved.phase
+    this.members = saved.members
+    this.hostId = saved.hostId
+    this.settings = saved.settings
+    this.matchNumber = saved.matchNumber
+    this.roundIndex = saved.roundIndex
+    this.turnNumber = saved.turnNumber
+    this.photos = saved.photos
+    this.deck = createDeck(this.deck.randomness, saved.piles)
+    for (const photo of this.photos) this.deck.addPhoto(photo)
+  }
+
   get active() {
-    return this.members.filter((m) => m.offlineSince === null)
+    return this.members.filter((m) => m.offlineSince === null && !this.missing.has(m.id))
   }
   private get gameId() {
     return this.testGame ?? this.roundOrder[this.roundIndex]
@@ -166,6 +198,9 @@ export class Room {
       case 'pause':
       case 'unpause':
         return this.setPause(command, now)
+      case 'kick':
+        if (command.target === id) throw new Error('Non puoi rimuovere te stesso.')
+        return this.kick(command)
       case 'start':
         return this.start(now, withSurprises)
       case 'end_match':
@@ -190,9 +225,24 @@ export class Room {
       arcade?.pause(true)
       this.pausedAt = now
     } else if (command.type === 'unpause' && this.pausedAt !== null) {
+      if (this.interrupted && (this.screenMissing || this.active.length !== this.members.length))
+        throw new Error('Attendi lo schermo e tutti i giocatori oppure rimuovi chi ha lasciato.')
+      this.interrupted = false
       arcade?.pause(false)
       if (this.deadline) this.deadline += now - this.pausedAt
       this.pausedAt = null
+      const changed = this.rosterChanged
+      this.rosterChanged = false
+      if (changed && this.members.length < 2) {
+        this.flash = undefined
+        this.enter('GAME_OVER', now)
+        return
+      }
+      if (changed && this.phase === 'PHASE_PLAY' && this.round?.complete()) {
+        if (arcade) this.finishArcade('complete', now)
+        else this.reveal(now)
+        return
+      }
       this.startIfReady(now)
       this.completeAfterExpiry(now)
     }
@@ -236,10 +286,51 @@ export class Room {
     this.tick(now)
     const member = this.members.find((m) => !m.expired && m.token === token)
     if (!member) throw new Error('Sessione scaduta. Rientra dalla lobby.')
-    if (member.offlineSince !== null) this.arcadePresence(member.id, true, now)
+    if (member.offlineSince !== null && !this.interrupted) this.arcadePresence(member.id, true, now)
     member.offlineSince = null
+    this.missing.delete(member.id)
     this.hostId ??= member.id
     return member
+  }
+
+  get playing() {
+    return !this.testGame && this.phase !== 'LOBBY' && this.phase !== 'GAME_OVER'
+  }
+
+  // A transport failure reserves the seat. Only an explicit removal retires it.
+  connectionLost(now: number, id?: string) {
+    if (!this.playing) {
+      if (id) this.disconnect(id, now)
+      return
+    }
+    const member = id ? this.active.find(p => p.id === id) : undefined
+    if (id && !member) return
+    if (this.pausedAt === null) this.setPause({ type: 'pause', matchNumber: this.matchNumber }, now)
+    this.interrupted = true
+    if (member) this.missing.add(member.id)
+    else this.screenMissing = true
+  }
+
+  kick(command: Kick) {
+    const member = this.members.find(p => p.id === command.target)
+    if (!member || this.testGame || command.matchNumber !== this.matchNumber ||
+        (this.phase !== 'LOBBY' && (this.pausedAt === null || this.members.length < 2)))
+      throw new Error('Rimozione non disponibile.')
+    if (this.playing) this.rosterChanged = true
+    if (this.phase === 'PHASE_PLAY') {
+      this.round?.remove?.(member.id)
+      for (const [id, draft] of this.drafts)
+        if (draft.choice.split(',').includes(member.id)) this.drafts.delete(id)
+    }
+    this.missing.delete(member.id)
+    member.expired = true
+    member.removed = true
+    member.offlineSince = this.pausedAt ?? 0
+    this.round?.arcade?.presence(member.id, false)
+    this.readyPlayers.delete(member.id)
+    this.drafts.delete(member.id)
+    this.members = this.members.filter(p => p !== member)
+    if (member.id === this.hostId) this.hostId = this.active[0]?.id
   }
 
   disconnect(id: string, now: number) {
@@ -260,6 +351,16 @@ export class Room {
     if (id === this.hostId) this.hostId = this.active[0]?.id
   }
 
+  setProfile(id: string, value: unknown) {
+    const member = this.active.find(p => p.id === id)
+    if (!member || this.phase !== 'LOBBY' || this.testGame)
+      throw new Error('Puoi modificare il profilo solo nella lobby.')
+    const profile = parseProfile(value)
+    if (typeof profile === 'string' && !this.cfg.meta.allowCustomLobbyPhotos)
+      throw new Error('Caricamento foto disattivato.')
+    member.profile = profile ?? undefined
+  }
+
   addPhoto(photo: unknown) {
     if (this.phase !== 'LOBBY' || !this.cfg.meta.allowCustomLobbyPhotos)
       throw new Error('Caricamento non disponibile.')
@@ -271,7 +372,7 @@ export class Room {
     )
       throw new Error('Foto non valida.')
     this.deck.addPhoto(photo)
-    this.photoCount++
+    this.photos.push(photo)
   }
 
   private enter(phase: Phase, now: number, seconds?: number) {
@@ -509,6 +610,7 @@ export class Room {
   }
 
   tick(now: number) {
+    if (this.interrupted) return false
     let changed = false
     for (const m of this.members) {
       if (
@@ -617,7 +719,8 @@ export class Room {
       this.pausedAt !== null ||
       !crowd.enabled ||
       this.phase === 'FLASH' ||
-      !crowd.buttons.includes(button) ||
+      !crowd.buttons.length ||
+      (button !== 'voice' && !crowd.buttons.includes(button)) ||
       now < m.reactionAt ||
       (this.phase === 'PHASE_PLAY' && this.round!.view(id).canAnswer)
     )
@@ -638,13 +741,20 @@ export class Room {
   }
 
   private returnToLobby() {
+    if (this.interrupted) {
+      this.members = this.active
+      if (!this.members.some(m => m.id === this.hostId)) this.hostId = this.members[0]?.id
+    }
+    this.missing.clear()
+    this.rosterChanged = false
+    this.interrupted = this.screenMissing = false
     this.testGame = undefined
     this.virtualTest = false
     this.surprises = undefined
     this.flash = undefined
     this.readyPlayers.clear()
     this.deck.clearPhotos()
-    this.photoCount = 0
+    this.photos = []
     this.members = this.members.filter((m) => !m.expired)
     for (const m of this.members) {
       m.points = 0
@@ -665,7 +775,7 @@ export class Room {
     const { match, crowdReactions, games: rules } = this.roundConfig
     const me = this.members.find((m) => m.id === id)
     const hostId = this.virtualTest ? undefined : this.hostId
-    const isHost = !!me && me.id === hostId && me.offlineSince === null
+    const isHost = !!me && me.id === hostId && me.offlineSince === null && !this.missing.has(me.id)
     const lobbySettings = this.phase === 'LOBBY' && isHost ? this.lobbySettings() : undefined
     const question =
       this.phase === 'PHASE_PLAY' || this.phase === 'PHASE_REVEAL' ? this.round!.view(id) : undefined
@@ -674,6 +784,8 @@ export class Room {
       phase: this.phase,
       flash: this.flash?.view(id),
       pausedAt: this.pausedAt,
+      interrupted: this.interrupted,
+      screenMissing: this.screenMissing,
       resultConfirmation: this.resultConfirmation,
       gameTimers: isGameId(this.gameId) && (this.gameId !== 'wavelength' || rules.wavelength.timed || this.useLegacyWaveTimers)
         ? gameTimers(this.roundConfig, this.gameId, this.useLegacyWaveTimers) : [],
@@ -720,13 +832,14 @@ export class Room {
       scoring: this.cfg.globalScoring,
       reactions: crowdReactions.enabled ? crowdReactions.buttons : [],
       reactionAt: me?.reactionAt ?? 0,
-      players: this.members.map(({ id, name, avatar, points, titles, offlineSince }) => ({
+      players: this.members.map(({ id, name, avatar, profile, points, titles, offlineSince }) => ({
         id,
         name,
         avatar,
+        profile,
         points,
         titles,
-        online: offlineSince === null,
+        online: offlineSince === null && !this.missing.has(id),
       })),
       me: me?.id,
       question,

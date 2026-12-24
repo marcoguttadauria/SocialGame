@@ -112,7 +112,7 @@ export const indovinaParola: Game = {
       next,
       answer,
       reveal,
-      complete: () => (stage === 'guess_choose' ? !!word : guessers().every((p) => guessed.has(p.id))),
+      complete: () => players[turn].expired || (stage === 'guess_choose' ? !!word : guessers().every((p) => guessed.has(p.id))),
       view(who) {
         const artist = players[turn]
         const isArtist = who === artist.id

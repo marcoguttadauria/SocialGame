@@ -9,6 +9,7 @@ export function drawArcadeAvatar(
   x: number,
   y: number,
   pose: ArcadePose = 'idle',
+  portrait?: HTMLImageElement,
 ) {
   ctx.save()
   ctx.translate(x, y)
@@ -20,7 +21,12 @@ export function drawArcadeAvatar(
   ctx.textBaseline = 'middle'
   ctx.fillStyle = '#17171d'
   ctx.font = 'bold 23px system-ui'
-  ctx.fillText(symbols[avatar % symbols.length], pose === 'push' ? 6 : 0, pose === 'win' ? -7 : 0)
+  if (portrait?.naturalWidth) {
+    ctx.save()
+    ctx.clip()
+    ctx.drawImage(portrait, -25, pose === 'win' ? -32 : -25, 50, 50)
+    ctx.restore()
+  } else ctx.fillText(symbols[avatar % symbols.length], pose === 'push' ? 6 : 0, pose === 'win' ? -7 : 0)
   ctx.fillStyle = pose === 'lose' ? '#bcbcc8' : '#fffbed'
   ctx.font = 'bold 19px system-ui'
   ctx.fillText(name, 0, 48, 130)

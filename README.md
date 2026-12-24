@@ -22,6 +22,25 @@ Per provare i minigiochi da solo, crea una partita e nella lobby vuota scegli **
 
 I file statici sono serviti dalla rete Cloudflare. Un Durable Object SQLite per stanza gestisce i WebSocket e può ibernarsi mentre aspetta messaggi o scadenze. Il sito rientra nelle funzionalità di Workers Free. [Prezzi dei Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/) · [Prezzi dei file statici](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)
 
+## Mostrare la partita sulla TV
+
+Apri **TV** sulla barra dello schermo comune. Con un browser compatibile premi **Scegli schermo** e seleziona il televisore. Per fermare la trasmissione torna su **TV → Interrompi trasmissione**. Se duplichi una scheda, scegli quella dello schermo comune per mantenere private le risposte sui telefoni.
+
+Puoi anche aprire direttamente la partita nel browser di una Smart TV con JavaScript e WebSocket. La TV mostra il QR, i giocatori e i round senza occupare un posto. I comandi della partita restano sull’host.
+
+- **Online** — Apri [Collega TV](https://socialgame.interpelli-cloudflare.workers.dev/tv) sul televisore. Sullo schermo comune scegli **TV → Genera codice TV** e digita le dieci cifre sulla TV. Il codice è monouso, dura cinque minuti e viene sostituito se ne generi un altro. Il link della partita rimane valido fino alla scadenza della stanza.
+- **Rete del Mac** — Collega la TV alla rete del Mac e digita l’indirizzo che termina con `/tv` mostrato nel pannello **TV**. Se necessario, seleziona la rete corretta in **Rete del Mac**.
+
+Se la TV non appare nel selettore, verifica che sia sulla stessa rete e supporti il metodo scelto. Per [Google Cast da Chrome](https://support.google.com/chromecast/answer/3228332?hl=it), prova **Trasmetti → Sorgenti → Trasmetti scheda**. Da macOS 15 controlla anche [l’accesso di Chrome alla rete locale](https://support.google.com/chromecast/answer/10063094?hl=it). Per [AirPlay](https://support.apple.com/it-it/guide/mac-help/mchld7e543a0/27/mac/27) usa **Duplica schermo** dal Centro di Controllo. Con un televisore privo di queste funzioni puoi usare un cavo HDMI.
+
+## Personalizzare il profilo e inviare vocali
+
+Sul telefono, entra in lobby e tocca **Personalizza profilo**. Scegli un’espressione e un colore oppure carica una foto fino a 10 MB. Controlla l’anteprima e premi **Salva profilo**. Puoi sempre ripristinare l’avatar iniziale dalla lobby. La foto viene ritagliata al centro e ridotta a 128 × 128 pixel sul telefono. È visibile ai partecipanti e sugli schermi comuni e resta associata al giocatore anche alla rivincita. Le foto profilo sono separate dal mazzo dei meme. L’opzione `meta.allowCustomLobbyPhotos` controlla entrambi i caricamenti.
+
+Quando sono disponibili le reazioni, tocca il **microfono** accanto alle emoji. Registra o importa un file audio fino a 5 MB. Puoi riascoltare, salvare ed eliminare fino a tre vocali da quattro secondi. Per i file più lunghi vengono usati i primi quattro secondi. La registrazione diretta richiede un browser compatibile, il permesso per il microfono e HTTPS o localhost. Sulla rete HTTP del Mac usa **Importa audio** con una registrazione del telefono.
+
+I vocali restano nella scheda del giocatore anche se la ricarica. Con **Invia** o un tocco sul pulsante numerato sotto le emoji, il vocale passa dal server allo schermo comune e alle TV. Attiva l’audio sugli schermi per sentirlo. Il server conserva nel registro della partita solo l’evento di reazione, senza l’audio. Le foto profilo fanno invece parte dei dati della stanza e del salvataggio di recupero.
+
 ## Avviare una serata
 
 Sul Mac già configurato fai doppio clic su **ZeroChiacchiere.app** nella cartella del progetto. L'app avvia il server e apre la lobby nel browser. Dall'icona del controller nella barra dei menu puoi riaprire la lobby o uscire. Lascia l'app accanto ai file di gioco. Se il primo avvio tarda per le richieste di accesso del Mac, completa le autorizzazioni e riapri ZeroChiacchiere.
@@ -38,15 +57,22 @@ Il gioco prova a mantenere lo schermo acceso finché la pagina è visibile. Sull
 
 Durante un minigioco, **Regole** mostra le istruzioni, i tempi di ogni fase e il punteggio. Tocca una fase per approfondirla. La consultazione è personale e il tempo continua a scorrere.
 
-Con **Pausa**, dal telefono dell’host o dallo schermo comune, fermi per tutti il timer e le azioni di gioco. Le regole restano disponibili. Con **Riprendi** si continua dal tempo rimasto. Il limite di riconnessione per chi si scollega rimane attivo.
+Con **Pausa**, dal telefono dell’host o dallo schermo comune, fermi per tutti il timer e le azioni di gioco. Le regole restano disponibili. Con **Riprendi** si continua dal tempo rimasto.
 
 Durante la partita, sullo schermo comune o dal telefono dell’host, scegli **Chiudi partita** e conferma con **Chiudi e torna in lobby**. Con **Annulla** si continua a giocare e il timer non si ferma. Gli altri giocatori non possono chiudere la partita.
 
 Al ritorno in lobby, anche dopo il podio, si azzerano punti, titoli e conferme di avvio. Le foto caricate escono dal mazzo. Restano i giocatori con sessione valida, il QR e le impostazioni. L’host può modificare i round e premere **Inizia partita** senza far rientrare il gruppo. La modalità test si chiude con **Esci dal test**.
 
-Il ruolo di host passa al primo giocatore ancora connesso quando l’host lascia la lobby o quando scade il suo tempo di riconnessione. Le stesse opzioni di partita sono disponibili su Cloudflare.
+### Riprendere una partita interrotta
 
-Il server tiene in memoria una sola stanza. Se lo riavvii, la partita termina e tutti devono rientrare. Usa una rete locale fidata, senza esporre la porta a Internet.
+Se il server rileva che manca un telefono o l’ultimo schermo principale, ferma la partita e indica chi manca. Una TV in sola lettura può scollegarsi senza interrompere il gioco. In lobby il posto resta riservato per 90 secondi con le impostazioni predefinite. Durante una partita interrotta il posto resta riservato per tutta la durata della stanza.
+
+1. Riapri lo schermo principale. In locale puoi riavviare il server. Online, apri la pagina iniziale nello stesso browser dell’host con la sessione ancora valida oppure riapri il link dello schermo. La stanza online scade 12 ore dopo la creazione, anche durante una pausa.
+2. Ogni giocatore riapre la pagina sullo stesso browser e allo stesso indirizzo. I telefoni provano a riconnettersi da soli. Sullo schermo trovi anche **QR per rientrare**.
+3. Per chi lascia, scegli **Gestisci giocatori**, premi la croce accanto al nome e conferma. Puoi farlo anche mettendo in pausa una partita in corso. L’host e lo schermo principale possono rimuovere un giocatore. Se lo schermo rimuove l’host, il ruolo passa al primo giocatore connesso.
+4. Quando tutti sono online, scegli **Riprendi** per continuare dalla stessa fase con il tempo rimasto. Con **Nuova partita** e la conferma torni in lobby con i giocatori online, azzeri i punteggi ed elimini il salvataggio.
+
+Si può recuperare solo l’ultima partita interrotta della stanza. Al podio o alla chiusura il recupero viene disattivato. In locale il file privato `config.json.match` conserva le azioni ricevute, compresi i dati di sessione, le foto e le scelte private. Non condividerlo. Il server registra anche il tempo durante le fasi a tempo, circa ogni mezzo secondo. In caso di arresto improvviso si riparte dall’ultimo aggiornamento completo. Le modifiche rimaste solo sul telefono possono andare perse. Usa una rete locale fidata, senza esporre la porta a Internet.
 
 Se il Mac ha più interfacce di rete, puoi indicare l’IPv4 del Wi-Fi tramite `LAN_IP`. Per esempio, con `LAN_IP=192.168.1.9 PORT=3001 npm start` l’host si apre su `http://127.0.0.1:3001/host`. Se il QR non funziona, verifica l’indirizzo, il firewall e che il router consenta ai dispositivi di comunicare fra loro. Per provare tutto sul Mac apri [il controller](http://127.0.0.1:3000/play) in quattro profili browser separati. Schede dello stesso profilo condividono l’identità.
 
@@ -100,13 +126,14 @@ Per una nuova copia servono Node.js 22.18 o successivo e npm. Installa le dipend
 - [server.ts](./src/server.ts) serve le pagine e il QR e associa ciascuna connessione WebSocket al suo ruolo.
 - [room.ts](./src/room.ts) gestisce i partecipanti, le scadenze, le transizioni fra round e la rivincita.
 - [round.ts](./src/games/round.ts) definisce il contratto per i round a domande. [sputtanamento.ts](./src/games/sputtanamento.ts) implementa selezione, voto e punteggi. Per aggiungere un gioco, registra il modulo nella stanza, aggiorna impostazioni e validazione della configurazione e personalizza le viste e le guide.
-- [web](./web) contiene l’interfaccia in italiano, la grafica e le reazioni audio sintetizzate nel browser.
+- [web](./web) contiene l’interfaccia in italiano, la grafica, gli avatar e le reazioni audio predefinite e vocali.
 
 | Comando                | Verifica                                                                                      |
 | ---------------------- | --------------------------------------------------------------------------------------------- |
 | `npm run build`        | Controllo TypeScript e compilazione degli asset locali                                        |
 | `npm test`             | Regole, punteggi, sessioni, configurazione e casi limite                                      |
 | `npm run test:browser` | Partita completa, chiusura anticipata e nuova partita con quattro controller Chromium, su porta e configurazione temporanee |
+| `npm run cloudflare -- check && node tests/tv-cloud.ts` | Abbinamento TV sul pacchetto Cloudflare con Miniflare e Chromium in locale |
 | `node tests/wavelength-browser.ts` | Dopo la build, verifica la lobby, la riservatezza del bersaglio e la lancetta con quattro controller e lo schermo comune |
 | `node tests/obiezione-browser.ts` | Dopo la build, verifica la configurazione, gli aiuti privati e il verdetto con tre controller e lo schermo comune |
 | `node tests/layout-browser.ts` | Dopo la build, verifica la lobby con 16 giocatori e i comandi su tutte le carte di Bunny Hops a 375×667 e 390×844 |

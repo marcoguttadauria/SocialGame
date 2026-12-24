@@ -54,6 +54,7 @@ export const bunnyHops: Game = {
         preparing = true
         const team = teams[teamIndex()]
         suggester = team[Math.floor(index / 2) % team.length]
+        if (suggester.removed) suggester = team.find(active)
         correct = 0
         turnCards = []
         lastCorrect = undefined
@@ -129,6 +130,9 @@ export const bunnyHops: Game = {
       next,
       answer,
       reveal,
+      remove(id) {
+        if (suggester?.id === id) suggester = teams[teamIndex()].find(p => p.id !== id && active(p))
+      },
       complete: () => false,
       view(playerId) {
         const team = teams[teamIndex()]

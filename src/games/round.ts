@@ -10,6 +10,7 @@ export interface Player {
   titles: string[]
   offlineSince: number | null
   expired: boolean
+  removed?: boolean
 }
 
 export interface Choice {
@@ -150,6 +151,7 @@ export interface Round {
   skipReveal?: boolean
   completeOnExpiry?: boolean
   arcade?: ArcadeRound
+  remove?(id: string): void
   next(): boolean
   answer(id: string, choice: string, commit?: CommitChoice, elapsedMs?: number): void | 'screen'
   complete(keepNightTimer?: boolean): boolean

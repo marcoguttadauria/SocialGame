@@ -330,14 +330,6 @@ if (
   throw new Error('Controlla le domande di Sputtanamento in deck.json')
 }
 
-// Ogni stanza conserva le proprie pile anche durante una rivincita.
-function pile<T>(cards: T[], random: () => number) {
-  let remaining: T[] = []
-  return () => {
-    if (!remaining.length) remaining = [...cards]
-    return remaining.splice(Math.floor(random() * remaining.length), 1)[0]
-  }
-}
 export type GameRandomness = {
   uuid(): string
   integer(max: number): number
@@ -350,32 +342,47 @@ export const liveRandomness: GameRandomness = {
   fraction: Math.random,
 }
 
-function packPile<T>(contents: { bar: T[]; uncensored: T[] }, randomness: GameRandomness) {
-  const remaining = { bar: [...contents.bar], uncensored: [...contents.uncensored] }
+type Piles = Record<string, number[]>
+
+function packPile<T>(contents: { bar: T[]; uncensored: T[] }, randomness: GameRandomness, saved: Piles, key: string) {
+  const remaining = {
+    bar: saved[key + '.bar'] ??= contents.bar.map((_, i) => i),
+    uncensored: saved[key + '.uncensored'] ??= contents.uncensored.map((_, i) => i),
+  }
   return (pack: string) => {
     const piles: (keyof typeof contents)[] =
       pack === 'mixed' ? ['bar', 'uncensored'] : [pack === 'uncensored' ? 'uncensored' : 'bar']
     if (piles.every((p) => !remaining[p].length))
-      for (const p of piles) remaining[p] = [...contents[p]]
+      for (const p of piles) remaining[p].push(...contents[p].keys())
     const available = piles.filter((p) => remaining[p].length)
-    const cards = remaining[available[randomness.integer(available.length)]]
-    return cards.splice(randomness.integer(cards.length), 1)[0]
+    const packId = available[randomness.integer(available.length)]
+    const cards = remaining[packId]
+    return contents[packId][cards.splice(randomness.integer(cards.length), 1)[0]]
   }
 }
 
-export function createDeck(randomness = liveRandomness) {
+export function createDeck(randomness = liveRandomness, piles: Piles = {}) {
+  // Save just the remaining indices, so a replay needs no history from older matches.
+  function pile<T>(key: string, cards: T[]) {
+    const remaining = piles[key] ??= []
+    return () => {
+      if (!remaining.length) remaining.push(...cards.keys())
+      return cards[remaining.splice(Math.floor(randomness.fraction() * remaining.length), 1)[0]]
+    }
+  }
   const photos: string[] = []
   let images: string[] = []
-  const drawingWord = pile([...deck.indovina_parola, ...deck.indovina_parola_azioni], () => randomness.fraction())
-  const legacyDrawingWord = pile(deck.indovina_parola, () => randomness.fraction())
+  const drawingWord = pile('drawingWord', [...deck.indovina_parola, ...deck.indovina_parola_azioni])
+  const legacyDrawingWord = pile('legacyDrawingWord', deck.indovina_parola)
   return {
     randomness,
+    piles,
     bunnyCards,
     bunnyPlusCards,
     wavelength: {
-      base: pile(wavelengthCards.base, () => randomness.fraction()),
-      advanced: pile(wavelengthCards.advanced, () => randomness.fraction()),
-      mixed: pile([...wavelengthCards.base, ...wavelengthCards.advanced], () => randomness.fraction()),
+      base: pile('base', wavelengthCards.base),
+      advanced: pile('advanced', wavelengthCards.advanced),
+      mixed: pile('mixed', [...wavelengthCards.base, ...wavelengthCards.advanced]),
     },
     addPhoto: (photo: string) => {
       photos.push(photo)
@@ -389,16 +396,16 @@ export function createDeck(randomness = liveRandomness) {
       if (!images.length) images = [...deck.fabbrica_meme_images, ...photos]
       return images.splice(Math.floor(randomness.fraction() * images.length), 1)[0]
     },
-    debate: packPile(debateCards, randomness),
-    impostore: packPile(impostoreCards, randomness),
-    dilemma: pile(deck.preferiresti, () => randomness.fraction()),
-    memeCaption: pile(deck.fabbrica_meme_captions, () => randomness.fraction()),
-    quiz: pile(deck.sputtanamento_quiz, () => randomness.fraction()),
-    poll: pile(deck.sputtanamento_poll, () => randomness.fraction()),
-    drawing: pile(deck.galleria_orrori, () => randomness.fraction()),
+    debate: packPile(debateCards, randomness, piles, 'debate'),
+    impostore: packPile(impostoreCards, randomness, piles, 'impostore'),
+    dilemma: pile('dilemma', deck.preferiresti),
+    memeCaption: pile('memeCaption', deck.fabbrica_meme_captions),
+    quiz: pile('quiz', deck.sputtanamento_quiz),
+    poll: pile('poll', deck.sputtanamento_poll),
+    drawing: pile('drawing', deck.galleria_orrori),
     drawingWord: (legacy = false) => (legacy ? legacyDrawingWord : drawingWord)(),
-    prompt: pile(deck.botta_risposta, () => randomness.fraction()),
-    panic: pile(deck.botta_risposta_panic, () => randomness.fraction()),
+    prompt: pile('prompt', deck.botta_risposta),
+    panic: pile('panic', deck.botta_risposta_panic),
   }
 }
 export type Deck = ReturnType<typeof createDeck>
