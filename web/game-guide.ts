@@ -82,6 +82,12 @@ export function gameGuide(s: Snapshot): Guide {
         instructions: `${s.memeRules.mode === 'cards' ? 'Scegli' : 'Scrivi'} una didascalia per l’immagine, poi vota il meme migliore.`,
         scoring: `Il primo posto vale ${s.memeRules.winGroupPoints} punti. Nei gruppi da quattro in su il secondo vale ${s.memeRules.secondPlacePoints}. In parità il premio si divide.`,
       }
+    case 'deception':
+      return {
+        activity: '4–12 giocatori · 3 giri di indagini',
+        instructions: 'Controlla il tuo ruolo in segreto. L’assassino sceglie un suo strumento e un suo indizio. Il medico legale guida il gruppo in silenzio, segnando le tessere. Trova entrambe le carte prima della fine dell’ultima presentazione.',
+        scoring: 'Se il caso resta irrisolto, vincono l’assassino e l’eventuale complice. Altrimenti vincono medico, investigatori e testimone, salvo capovolgimento. Ogni vincitore guadagna 300 punti.',
+      }
     case 'codenames':
       return {
         activity: '2–16 giocatori · 25 parole',
@@ -163,6 +169,12 @@ export function gameDetails(s: Snapshot): string[] {
     case 'indovina_parola': return ['Chi disegna non può usare lettere o numeri. Gli altri inviano tentativi e possono riprovare dopo un errore.']
     case 'catena_disegni': return ['Le catene avanzano in parallelo: ognuno vede soltanto l’ultimo contributo. Con almeno cinque giocatori ci sono più passaggi. Se manca un contributo si passa avanti l’ultimo disponibile.']
     case 'fabbrica_meme': return ['Le didascalie restano anonime fino alla rivelazione. Nei gruppi grandi votano i giocatori delle altre batterie; nell’arena unica non è permesso l’autovoto. Possono applicarsi bonus e penalità dei confronti creativi.']
+    case 'deception': return [
+      'Il medico sceglie il luogo e piazza sei segnalini, in qualsiasi ordine. Dal primo potete discutere. Nei giri successivi cambia una tessera, conservando luogo e causa del decesso.',
+      'Tutti tranne il medico hanno un distintivo. Anche durante una presentazione puoi scegliere due carte della stessa persona, diversa da te, e confermare il tentativo. Dopo un errore puoi ancora parlare.',
+      'Da sei giocatori il complice può aiutare l’assassino. Il testimone conosce entrambi senza sapere chi è chi. Se il caso viene risolto, l’assassino può ancora vincere riconoscendo il testimone.',
+      'Con la variante eventi, dopo il primo giro potete pescare un evento al posto di una nuova tessera. Seguite le istruzioni sul telefono.',
+    ]
     case 'codenames': return [
       'Scegli in alto la lingua delle carte sul tuo telefono. La griglia è la stessa per tutti. Concordate la lingua degli indizi, che restano come li scrivete. Le parole sulle carte ancora da scoprire sono vietate in tutte le lingue disponibili.',
       'Chi inizia ha 9 agenti, gli avversari 8. Le altre carte nascondono 7 civili e un assassino. La chiave indica i rossi con un triangolo e i blu con un cerchio.',
@@ -209,6 +221,11 @@ export function phaseName(s: Snapshot): string {
     guess: 'Ultimo tentativo',
   }
   const labels = {
+    deception: q.deception ? {
+      crime: 'Il crimine', location: 'Luogo', mark: 'Raccolta prove', move: 'Cambio indizio',
+      discussion: 'Discussione', present: 'Presentazioni', replace: 'Sostituzione', remove: 'Testimone',
+      bonus: 'Tentativo extra', exclude: 'Prova esclusa', counter: 'Capovolgimento', result: 'Verdetto',
+    }[q.deception.stage] : 'Deception',
     codenames: q.code ? { roles: 'Ruoli', clue: 'Indizio', guess: 'Ricerca', bonus: 'Bonus', enemy: 'Avversari', result: 'Fine partita' }[q.code.stage] : 'Codenames',
     alta_marea: q.tide?.stage === 'bid' ? 'Puntate' : q.tide?.stage === 'preview' ? 'Memoria' :
       q.tide?.stage === 'link' ? 'Compagno' : q.tide?.stage === 'pass' || q.tide?.stage === 'swap' || q.tide?.stage === 'pick' ? 'Scambio' : `Presa ${q.index} / ${q.count}`,
@@ -233,7 +250,7 @@ export function phaseName(s: Snapshot): string {
   }
   const name = labels[q.kind]
   if (s.phase !== 'PHASE_REVEAL') return name
-  if (q.kind === 'codenames') return name
+  if (q.kind === 'codenames' || q.kind === 'deception') return name
   if (q.kind === 'debate') return q.debate?.finished ? 'Fine turno' : 'Carta conclusa'
   if (q.kind === 'guess_draw') return 'Soluzione'
   if (q.kind === 'final_bet') return 'Puntate chiuse'
@@ -283,6 +300,8 @@ export function phaseRules(s: Snapshot): Record<string, string> {
         writeTimeSec: s.memeRules.mode === 'cards' ? 'Scegli una carta e conferma la didascalia.' : 'Scrivi una didascalia di massimo 180 caratteri e inviala.',
         voteTimeSec: 'Per ogni immagine scegli la didascalia più divertente tra quelle degli altri giocatori.',
       }
+    case 'deception':
+      return { speechTimeSec: 'Si parla in ordine di ingresso, partendo da chi segue il medico. Solo un tentativo di soluzione può interrompere chi parla.' }
     case 'wavelength':
       return {
         card: 'Il Sensitivo può cambiare la scelta fino a «Conferma carta». Dopo aver parlato preme «Ho dato l’indizio» e resta in silenzio.',

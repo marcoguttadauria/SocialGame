@@ -130,6 +130,32 @@ La regola sulla carta prevale su quella generale. Il foglio italiano descrive gl
 
 Nell’app il timer parte subito a ogni azione. Alla scadenza vale l’ultima selezione o, se manca, la prima opzione valida. I giocatori con sessione scaduta vengono sostituiti da scelte automatiche e non partecipano alla vittoria.
 
+## Deception
+
+Da 4 a 12 giocatori. Ogni turno di ZeroChiacchiere corrisponde a un caso. In **Impostazioni partita** scegli la difficoltà, il mazzo, i ruoli facoltativi, gli eventi e la durata di ogni presentazione. Il [mazzo base](./deception-carte.json) contiene 90 strumenti blu e 200 indizi rossi. Puoi aggiungere le 144 carte di Undercover Allies oppure tutte le [327 carte extra](./deception-extra.json), comprese le promo. I mazzi estesi mantengono le regole e i ruoli del gioco base.
+
+### Il crimine
+
+Aprite **Il tuo ruolo segreto** sul telefono, tenendolo lontano dagli sguardi degli altri. Il medico legale è pubblico. Tutti gli altri hanno un distintivo e carte visibili a tutti, quattro per colore in modalità standard, tre in facile o cinque in difficile. L’assassino sceglie in privato uno dei propri strumenti e un proprio indizio e conferma il crimine. Sono l’arma e la prova chiave.
+
+Da sei giocatori si possono aggiungere il complice oppure il complice e il testimone insieme. Il complice conosce l’assassino e la soluzione. Il testimone vede i nomi dei due colpevoli senza conoscerne i ruoli esatti né le carte scelte.
+
+### Tre giri di indagini
+
+1. Il medico guarda la soluzione, sceglie una delle quattro tessere luogo e riceve anche la causa del decesso e quattro scenari casuali. Tocca una voce per tessera, nell’ordine che preferisce. Il numero sul segnalino indica quando è stato piazzato. Una volta piazzato resta fisso. Il medico non può suggerire nulla a parole o a gesti.
+2. Dal primo segnalino potete discutere. Dopo il sesto il medico avvia le presentazioni. Parlate a turno, in ordine di ingresso a partire da chi segue il medico. Avete 30 secondi a testa, salvo modifiche in lobby. Premete **Ho finito** per passare la parola prima della scadenza.
+3. Nel secondo e terzo giro il medico sostituisce una tessera scenario, conservando luogo e causa del decesso, e piazza un nuovo segnalino. Seguono discussione e presentazioni.
+
+Con la variante **Tessere evento**, dal secondo giro si può pescare uno dei sei [eventi](./deception.json). Seguite le istruzioni sul telefono. Il conto alla rovescia fa cambiare due tessere e chiude il caso dopo le presentazioni di quel giro. Un indizio utile permette di scegliere tra cinque tessere. Questi due eventi consentono di sostituire anche luogo o causa. Gli altri fanno cambiare un segnalino, scegliere una tessera al testimone, escludere un indizio a testa o concedono un tentativo gratuito a chi ha risolto il caso precedente. Se manca il giocatore richiesto, si pesca di nuovo.
+
+### Verdetto
+
+Dopo la scelta dell’assassino, tutti tranne il medico, compresi i colpevoli, possono tentare una volta di risolvere il caso. È l’unica interruzione ammessa durante le presentazioni. Seleziona un’arma e una prova della stessa persona, diversa da te, e conferma con **Usa il distintivo**. Solo la conferma vale come tentativo. Un errore riceve un semplice «No». Perdi il distintivo ma puoi ancora discutere e presentare.
+
+Se finiscono i distintivi o termina l’ultima presentazione senza soluzione, vincono i colpevoli. Se qualcuno trova entrambe le carte, vincono il medico, gli investigatori e il testimone. Quando è presente il testimone, l’assassino può ancora ribaltare il verdetto consultandosi con il complice e identificandolo con un unico tentativo.
+
+Ogni vincitore guadagna **300 punti**. L’host conferma il passaggio alla classifica. Se un partecipante viene rimosso durante il caso, il turno si annulla senza punti.
+
 ## Codenames
 
 In **Impostazioni partita** scegli **Codenames**, la modalità e il mazzo. Un turno della partita di ZeroChiacchiere corrisponde a un tabellone completo. Il [catalogo locale](./codenames.json) include 13 mazzi con 3.193 carte. Il mazzo Base ha 400 carte in italiano, inglese, spagnolo, francese, tedesco, cinese e russo. Gli altri 12 mazzi sono disponibili in italiano e inglese. I nomi dei mazzi indicano solo le parole usate. Anche il mazzo Duet segue le regole descritte qui.

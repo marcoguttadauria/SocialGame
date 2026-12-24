@@ -3579,3 +3579,113 @@ dialog.tv-help {
 @media (max-width: 430px) {
   .code-language { font-size: 0; gap: 0 }
 }
+
+/* Deception */
+[data-game=deception] .game-screen { gap: 10px }
+[data-game=deception] .game-card { padding: 14px }
+[data-game=deception] .game-card h1 { font-size: 25px }
+[data-game=deception] .question.panel { padding: clamp(12px, 2vh, 24px) }
+[data-game=deception] .question.panel h1 { margin: 1vh auto; font-size: clamp(24px, 4.3vh, 44px) }
+.dec-board {
+  --blue: #82ceff;
+  --red: #ffa0a7;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 16px;
+  line-height: 1.28;
+}
+.dec-info, .dec-help { display: grid; gap: 4px; color: var(--dim) }
+.dec-info strong, .dec-event strong, .dec-secret summary { color: var(--game-color) }
+.dec-detail, .dec-event, .dec-secret, .dec-solution, .dec-new {
+  border-radius: 12px;
+  background: #312926;
+  padding: 12px;
+}
+.dec-secret summary { cursor: pointer; font-weight: 750 }
+.dec-secret[open] summary, .dec-new strong { display: block; margin-bottom: 8px }
+.dec-secret form, .dec-buttons, .dec-secret .dec-solution { margin-top: 10px }
+.dec-solution { font-size: 1.15em; background: var(--ink) }
+.dec-solution b { color: var(--blue) }
+.dec-solution em { font-weight: 700; font-style: normal; color: var(--red) }
+.dec-tiles, .dec-hands, .dec-pair, .dec-buttons, .dec-locations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.dec-locations, .game-screen .dec-hands { grid-template-columns: minmax(0, 1fr) }
+.dec-board .secondary { width: 100%; padding: 10px; font-size: 15px }
+.dec-tile {
+  --tile: #ffc386;
+  background: #1b191a;
+  border: 1px solid #ffffff24;
+  border-top: 3px solid var(--tile);
+  border-radius: 10px;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 2.8em repeat(6, auto);
+  text-align: center;
+  font-size: 14px;
+}
+.dec-tile[data-fixed=cause] { --tile: #ff91b9 }
+.dec-tile[data-fixed=location] { --tile: #8cebc3 }
+.dec-tile > * { display: flex; align-items: center; justify-content: center; padding: 4px; line-height: 1.12 }
+.dec-tile > strong { color: var(--tile); font-size: 1.05em }
+.dec-tile > span { color: #cec6be }
+.dec-tile > span:nth-child(even) { background: #ffffff08 }
+.dec-tile button { border-top: 1px solid var(--border); min-height: 43px; background: #36323a; font-size: 15px }
+.dec-tile button:hover { color: var(--tile) }
+.dec-mark { gap: 5px; background: var(--tile); color: var(--ink) }
+.dec-mark small { background: var(--ink); color: var(--tile); border-radius: 50%; min-width: 1.5em; line-height: 1.5 }
+.dec-hand { padding: 10px; background: #1b1b20; border: 1px solid #ffffff29; border-radius: 12px }
+.dec-hand.speaking { border-color: var(--game-color); box-shadow: inset 0 0 0 1px var(--game-color) }
+.dec-hand > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 5px }
+.dec-hand small { font-weight: 650; color: var(--dim) }
+.dec-hand > div:first-child small { color: var(--game-color) }
+.dec-pair { margin-top: 5px; text-align: center }
+.dec-column { display: grid; gap: 4px; grid-template-rows: auto; grid-auto-rows: 1fr }
+.dec-tool, .dec-clue {
+  background: #213245;
+  color: var(--blue);
+  padding: 5px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  line-height: 1.16;
+  font-size: 0.96em;
+}
+.dec-clue { background: #42252c; color: var(--red) }
+.dec-board del { opacity: 0.55 }
+.dec-board form .dec-column label { min-height: 44px; margin: 0; cursor: pointer; justify-content: flex-start; text-align: left }
+.dec-column input[type=radio] { margin: 0; flex: none; width: 17px; height: 17px; accent-color: var(--lime) }
+.dec-column input:checked + span { font-weight: 750; color: white }
+.dec-column label:has(:checked) { box-shadow: inset 0 0 0 2px currentColor }
+.dec-board form[data-suspect]:not(:has(input:checked)) button { display: none }
+.panel .dec-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)) }
+.panel .dec-hands { grid-template-columns: repeat(var(--seats), minmax(0, 1fr)) }
+.panel .dec-info { display: flex; justify-content: space-between; gap: 12px }
+.panel .dec-tile { font-size: clamp(13px, 1.85vh, 21px) }
+.panel .dec-board { font-size: clamp(14px, 2.1vh, 24px) }
+@media (max-width: 850px) {
+  .panel .dec-tiles { grid-template-columns: repeat(3, minmax(0,1fr)) }
+  .panel .dec-hands { grid-template-columns: repeat(2, minmax(0,1fr)) }
+}
+.panel .dec-many .dec-hand { padding: 6px 8px; font-size: clamp(13px, 1.8vh, 20px) }
+.panel .dec-many .dec-column { gap: 2px; grid-auto-rows: auto }
+.panel .dec-many .dec-hand { display: grid; grid-template-rows: auto 1fr }
+.panel .dec-many .dec-pair { margin-top: 3px }
+.host main[data-game=deception]:has(.dec-many) { padding-block: 8px }
+.host #shell:has(.panel .dec-many) { max-width: 1650px; padding-inline: 2vw }
+[data-game=deception] .question.panel:has(.dec-full) { padding: 10px 12px }
+[data-game=deception] .question.panel:has(.dec-full) h1 { margin: 3px auto; font-size: clamp(24px, 3.5vh, 38px) }
+.panel .dec-board:has(.dec-full), .dec-full { gap: 5px }
+.panel .dec-board:has(.dec-full) :is(.dec-event, .dec-detail) { padding: 4px }
+.panel .dec-full .dec-column > * { line-height: 1.08; min-height: 1.36em; padding: 1px 2px }
+.panel .dec-many :is(.dec-tool,.dec-clue) { padding: 2px; min-height: 1.45em }
+.panel .dec-full .dec-hand { font-size: clamp(12px, 1.55vh, 18px) }
+.panel .dec-many .dec-column small { display: none }
+.panel .dec-board:has(.dec-many) .dec-tile > span { display: none }
+.panel .dec-board:has(.dec-many) .dec-tile { grid-template-rows: 2.8em auto }
+.panel .dec-board:has(.dec-many) .dec-mark { min-height: 2.3em }

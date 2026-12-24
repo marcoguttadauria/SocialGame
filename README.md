@@ -47,7 +47,7 @@ Sul Mac già configurato fai doppio clic su **ZeroChiacchiere.app** nella cartel
 
 1. Apri [lo schermo comune](http://127.0.0.1:3000/host) sul Mac. Se macOS chiede di accettare connessioni in ingresso, consentile per Node sulla rete locale. Un clic nella pagina abilita la riproduzione audio.
 2. Collega i telefoni alla rete locale del Mac oppure alla rete Wi-Fi che il Mac crea seguendo le istruzioni qui sotto. Inquadra il QR della partita o digita l’indirizzo mostrato sotto il codice. Ogni giocatore sceglie un nome diverso.
-3. Il primo giocatore che entra in lobby diventa l’host. Dal suo controller apre **Impostazioni partita**, sceglie quanti round giocare, il minigioco di ogni round e i tempi delle relative fasi. Può includere lo stesso minigioco più volte. Dopo aver salvato, preme **Inizia partita** quando la lobby ha abbastanza giocatori. In due puoi scegliere **Codenames**, **Wavelength** e **Alta Marea**. In tre puoi aggiungere **Obiezione!**. Gli altri minigiochi richiedono almeno quattro persone. Sopra otto posti occupati, sostituisci eventuali round di **Alta Marea**.
+3. Il primo giocatore che entra in lobby diventa l’host. Dal suo controller apre **Impostazioni partita**, sceglie quanti round giocare, il minigioco di ogni round e i tempi delle relative fasi. Può includere lo stesso minigioco più volte. Dopo aver salvato, preme **Inizia partita** quando la lobby ha abbastanza giocatori. In due puoi scegliere **Codenames**, **Wavelength** e **Alta Marea**. In tre puoi aggiungere **Obiezione!**. Gli altri minigiochi richiedono almeno quattro persone. Oltre otto posti occupati, sostituisci eventuali round di **Alta Marea**. Oltre dodici, sostituisci anche **Deception**.
    In **Wavelength** si avanza con le conferme dei giocatori. Puoi attivare un timer solo per il quadrante e il pronostico.
 4. Al podio l’host preme **Torna in lobby** per rigiocare con i partecipanti e le impostazioni della partita precedente. Per fermare il server avviato dall'app scegli **Esci da ZeroChiacchiere** nella barra dei menu.
 
@@ -98,6 +98,7 @@ La [guida alle regole](./regole.md) descrive svolgimento, tempi e punteggi inizi
 - [Catena di disegni](./regole.md#catena-di-disegni)
 - [Fabbrica del meme](./regole.md#fabbrica-del-meme)
 - [Alta Marea](./regole.md#alta-marea) · 2–8 giocatori · [Mazzo stampabile](./output/pdf/Alta-Marea.pdf)
+- [Deception](./regole.md#deception) · 4–12 giocatori · [290 carte base](./deception-carte.json), [327 carte extra](./deception-extra.json) e [32 tessere](./deception.json)
 - [Codenames](./regole.md#codenames) · 2–16 giocatori · [13 mazzi multilingue](./codenames.json)
 - [Wavelength](./regole.md#wavelength) · 2–16 giocatori · [Carte IT, EN, ES](./wavelength.json)
 - [Preferiresti](./regole.md#preferiresti)

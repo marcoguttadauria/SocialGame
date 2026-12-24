@@ -1,3 +1,4 @@
+import { caseBoard } from './deception.ts'
 import { codeLanguagePicker } from './codenames.ts'
 import { waveDial } from './wavelength.ts'
 import { gameLogo } from './game-art.ts'
@@ -8,7 +9,7 @@ import { avatar, icon } from './icons.ts'
 import type { BunnyCardResult, BunnyTeam, QuestionView } from '../src/games/round.ts'
 import type { Snapshot } from '../src/room.ts'
 import type { Network } from '../src/network.ts'
-import { codePacks, codeModes, playerLimitError, waveModes, waveLanguages, wavePacks, cardPacks, debateFields, maxTurnsPerRound, type CardPack, type GameSettings, type RoundSettings } from '../src/match-settings.ts'
+import { deceptionPacks, deceptionRoles, codePacks, codeModes, playerLimitError, waveModes, waveLanguages, wavePacks, cardPacks, debateFields, maxTurnsPerRound, type CardPack, type GameSettings, type RoundSettings } from '../src/match-settings.ts'
 import { drawingColor, drawingLimits, drawingSize, drawingTools } from '../src/drawing.ts'
 
 export type State = Snapshot & {
@@ -228,6 +229,7 @@ export function rulesDialog(s: State) {
       ['catena_disegni', 'Catena di disegni'],
       ['fabbrica_meme', 'Fabbrica del meme'],
       ['alta_marea', 'Alta Marea'],
+      ['deception', 'Deception'],
       ['codenames', 'Codenames'],
       ['wavelength', 'Wavelength'],
       ['preferiresti', 'Preferiresti'],
@@ -326,8 +328,18 @@ function packSelect(index: number, selected: CardPack) {
     `<option value="${id}" ${selected === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`
 }
 
-export function roundOptions(s: State, index: number, round: Pick<RoundSettings, 'game' | 'trivia' | 'debate' | 'impostorePack' | 'bunnyPlus' | 'tideMode' | 'code' | 'wave'>) {
+export function roundOptions(s: State, index: number, round: Pick<RoundSettings, 'game' | 'trivia' | 'debate' | 'impostorePack' | 'bunnyPlus' | 'tideMode' | 'deception' | 'code' | 'wave'>) {
   const settings = s.lobbySettings!
+  if (round.game === 'deception') {
+    const rules = round.deception ?? s.deceptionRules
+    return `<label>Mazzo<select name="dec-pack-${index}">${Object.entries(deceptionPacks).map(([id,label]) =>
+      `<option value="${id}" ${rules.pack === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
+      <label>Difficoltà<select name="dec-cards-${index}">${['Facile', 'Standard', 'Difficile'].map((label, i) =>
+      `<option value="${3+i}" ${rules.cards === 3+i ? 'selected' : ''}>${label} · ${3+i} strumenti e ${3+i} indizi</option>`).join('')}</select></label>
+      <label>Ruoli da 6 giocatori<select name="dec-roles-${index}">${Object.entries(deceptionRoles).map(([id,label]) =>
+        `<option value="${id}" ${rules.roles === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
+      <fieldset class="trivia-filters"><label><input type="checkbox" name="dec-events-${index}" ${rules.events ? 'checked' : ''}> Tessere evento dal secondo giro</label></fieldset>`
+  }
   if (round.game === 'codenames') {
     const code = round.code ?? s.codeRules
     const select = (name: 'mode' | 'pack', label: string, values: Record<string,string>) =>
@@ -631,6 +643,10 @@ function question(s: State, host: boolean) {
     ? `<div class="question panel${fitDrawing ? ' drawing-stage' : ''}"><div class="row"><span class="tag">${esc(phaseLabel(s))}</span>${q.code ? codeLanguagePicker(s.codeRules.pack) : ''}${roundContext(s)}${s.deadline ? timer : ''}</div>${s.deadline ? timeTrack : ''}<h1>${esc(heading)}</h1>${hostContext}${actions}</div>`
     : playerQuestion(s, q.prompt, actions, options)
 
+  if (q.deception) {
+    const board = caseBoard(q, s.me, esc, s.players)
+    return render(board + resultControl(s))
+  }
   if (q.code) {
     const c = q.code
     const colors = { red: 'Rossi', blue: 'Blu', civilian: 'Civile', assassin: 'Assassino' }

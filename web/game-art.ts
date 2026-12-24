@@ -63,6 +63,13 @@ const art: Partial<Record<GameId, GameArt>> = {
       <path fill="#191920" d="M21 49h22v11H26Zm32 0h22l-5 11H53Zm-10 2h10"/>
       <path d="M36 68h24q-12 15-24 0Z"/>`,
   },
+  deception: {
+    color: '#ffac81',
+    motif: 'M26 16a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM23 23l11 11',
+    logo: `<path fill="currentColor" d="M47 58 57 48 86 77 76 87Z"/>
+      <circle cx="37" cy="37" r="29"/><circle fill="currentColor" cx="37" cy="37" r="21"/>
+      <path d="M37 24v15m0 9v1" fill="none"/>`,
+  },
   codenames: {
     color: '#ffc466',
     motif: 'M6 20Q20 4 34 20Q20 36 6 20ZM16 20a4 4 0 1 1 8 0a4 4 0 1 1-8 0',

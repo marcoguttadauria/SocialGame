@@ -1,3 +1,4 @@
+import { rememberCaseSelection } from './deception.ts'
 import { syncCodeWords } from './codenames.ts'
 import { editProfile } from './profile.ts'
 import { voiceLibrary } from './voice.ts'
@@ -84,6 +85,7 @@ const testGames: [string, string][] = [
   ['bunny_hops', 'Bunny Hops'],
   ['panico_totale', 'Panico totale'],
   ['alta_marea', 'Alta Marea'],
+  ['deception', 'Deception'],
   ['codenames', 'Codenames'],
   ['wavelength', 'Wavelength'],
   ['preferiresti', 'Preferiresti'],
@@ -302,7 +304,7 @@ function renderTest() {
       )
       .join('')}</select></label>
     <button class="secondary" data-action="test-restart">Avvia gioco scelto</button>
-    <button class="primary" data-action="test_advance" ${state.deadline || state.phase === 'ROUND_INTRO' || (['wavelength', 'codenames'].includes(state.gameId) && inRound()) ? '' : 'disabled'}>Avanza fase</button></div>
+    <button class="primary" data-action="test_advance" ${state.deadline || state.phase === 'ROUND_INTRO' || (['wavelength', 'codenames', 'deception'].includes(state.gameId) && inRound()) ? '' : 'disabled'}>Avanza fase</button></div>
     <div class="test-players" role="group" aria-label="Controlla un giocatore">${views
       .map(
         (v, i) =>
@@ -615,7 +617,7 @@ function connect() {
     }
     // Un altro voto non deve sostituire i pulsanti sotto il dito del giocatore.
     const keepChoices =
-      msg.question?.kind !== 'bunny' && msg.question?.kind !== 'debate' &&
+      msg.question?.kind !== 'deception' && msg.question?.kind !== 'bunny' && msg.question?.kind !== 'debate' &&
       !host &&
       !resetScroll &&
       state?.question?.canAnswer &&
@@ -647,6 +649,9 @@ function connect() {
     msg.gameId ??= testGames.find(([, title]) => title === msg.title)?.[0] ?? 'sputtanamento'
     const newRound = state?.gameId !== msg.gameId || state?.roundNumber !== msg.roundNumber ||
       state?.turnNumber !== msg.turnNumber
+    const restoreCase = !newRound && state?.me === msg.me && previousQuestion?.deception &&
+      nextQuestion?.deception && state.matchNumber === msg.matchNumber && state.pausedAt === null &&
+      msg.pausedAt === null ? rememberCaseSelection(main) : undefined
     themeGame(main, msg.gameId)
     for (const player of msg.players as State['players']) {
       if (player.profile === '') player.profile = state?.players.find(p => p.id === player.id)?.profile
@@ -735,7 +740,8 @@ function connect() {
         previousPhase === 'GAME_OVER' ? 'Di nuovo in lobby!' : 'Partita chiusa. Sei di nuovo in lobby.',
       )
     if (!keepLiveDrawing && !keepChoices && !savedSettingsTimer) announce()
-    if (resetScroll) window.scrollTo(0, 0)
+    const keptSelection = restoreCase?.()
+    if (resetScroll && !keptSelection) window.scrollTo(0, 0)
     if (dialog.open && dialog.classList.contains('tv-help')) casting?.updateAddress(state.joinUrl)
     if (dialog.open && !dialog.classList.contains('screen-help')) {
       if (dialog.classList.contains('media-editor')) {
@@ -809,7 +815,7 @@ function triviaSelection(data: FormData, index: number) {
 function syncRoundSettings() {
   const form = dialog.querySelector<HTMLFormElement>('#match-settings-form')
   if (!form) return
-  const manualResults = [...form.querySelectorAll<HTMLSelectElement>('select[name=game]')].every(select => ['wavelength', 'codenames'].includes(select.value))
+  const manualResults = [...form.querySelectorAll<HTMLSelectElement>('select[name=game]')].every(select => ['wavelength', 'codenames', 'deception'].includes(select.value))
   for (const field of form.querySelectorAll<HTMLInputElement>('#reveal-sec, #transition-sec')) {
     field.hidden = field.disabled = manualResults
     form.querySelector<HTMLLabelElement>(`label[for="${field.id}"]`)!.hidden = manualResults
@@ -817,6 +823,7 @@ function syncRoundSettings() {
   let error = ''
   for (const option of form.querySelectorAll<HTMLOptionElement>('select[name=game] option')) {
     if (option.value === 'alta_marea') option.textContent = `Alta Marea (${tideMin}–${tideMax} giocatori)`
+    else if (option.value === 'deception') option.textContent = 'Deception (4–12 giocatori)'
     else if (option.value === 'codenames') option.textContent = `Codenames (2–${state.max} giocatori)`
     else if (option.value === 'wavelength') option.textContent = `Wavelength (2–${state.max} giocatori)`
     else continue
@@ -884,6 +891,12 @@ dialog.addEventListener('submit', (event) => {
         game.timers.map(({ key, seconds }) => [key, Number(data.get(`time-${index}-${key}`) ?? seconds)]),
       ),
       ...(game.id === 'bunny_hops' ? { bunnyPlus: data.has(`bunny-plus-${index}`) } : {}),
+      ...(game.id === 'deception' ? { deception: {
+        pack: data.get(`dec-pack-${index}`),
+        cards: Number(data.get(`dec-cards-${index}`)),
+        roles: data.get(`dec-roles-${index}`),
+        events: data.has(`dec-events-${index}`),
+      } } : {}),
       ...(game.id === 'codenames' ? { code: {
         mode: data.get(`code-mode-${index}`),
         pack: data.get(`code-pack-${index}`),
@@ -975,6 +988,12 @@ main.addEventListener('change', async (event) => {
 })
 main.addEventListener('submit', (event) => {
   event.preventDefault()
+  const caseForm = event.target as HTMLFormElement
+  if (caseForm.dataset.case) {
+    const choice = [caseForm.dataset.case, ...new FormData(caseForm).values()].join(':')
+    send('answer', { choice, question: questionForPlayer(state)!.id })
+    return
+  }
   if ((event.target as HTMLFormElement).id === 'code-clue') {
     const data = new FormData(event.target as HTMLFormElement)
     send('answer', { choice: data.get('number') + ':' + String(data.get('word')).trim(), question: questionForPlayer(state)!.id })

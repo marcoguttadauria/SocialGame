@@ -1,0 +1,40 @@
+{
+  "cause": ["Soffocamento", "Ferita grave", "Dissanguamento", "Malattia", "Avvelenamento", "Incidente"],
+  "locations": [
+    ["Parco giochi", "Aula", "Dormitorio", "Mensa", "Ascensore", "Gabinetti"],
+    ["Soggiorno", "Camera da letto", "Magazzino", "Bagno", "Cucina", "Balcone"],
+    ["Casa vacanze", "Parco", "Supermarket", "Scuola", "Bosco", "Banca"],
+    ["Pub", "Libreria", "Ristorante", "Hotel", "Ospedale", "Cantiere edile"]
+  ],
+  "scenes": {
+    "Successo durante…": ["Svago", "Rilassamento", "Raduno", "Trattativa", "Visita", "Cena"],
+    "Movente": ["Odio", "Potere", "Soldi", "Amore", "Gelosia", "Giustizia"],
+    "Segni sul corpo": ["Testa", "Petto", "Mano", "Gamba", "Leggeri", "Ovunque"],
+    "Prime impressioni": ["Ordinarie", "Creative", "Losche", "Cruente", "Terribili", "Misteriose"],
+    "Durata del crimine": ["Istantaneo", "Breve", "Graduale", "Prolungato", "Qualche giorno", "Poco chiaro"],
+    "Giorno del crimine": ["Giorno feriale", "Weekend", "Primavera", "Estate", "Autunno", "Inverno"],
+    "Condizioni del corpo": ["Ancora caldo", "Rigido", "Decomposto", "Incompleto", "Intatto", "Deformato"],
+    "Impiego della vittima": ["Capo", "Professionista", "Operaio", "Studente", "Disoccupato", "Pensionato"],
+    "Meteo": ["Soleggiato", "Tempestoso", "Secco", "Umido", "Freddo", "Caldo"],
+    "Vestiti della vittima": ["Curati", "Sciatti", "Eleganti", "Logori", "Bizzarri", "Nuda"],
+    "Espressione della vittima": ["Tranquilla", "Sofferente", "Spaventata", "Dolorante", "Inespressiva", "Arrabbiata"],
+    "Identità della vittima": ["Bambino", "Adolescente", "Mezza età", "Anziano", "Maschio", "Femmina"],
+    "Corpo della vittima": ["Corpulento", "Magro", "Alto", "Basso", "Sfigurato", "Sportivo"],
+    "Indizi sulla scena": ["Impronta digitale", "Impronta", "Livido", "Macchia di sangue", "Fluido corporeo", "Cicatrice"],
+    "Evento speciale": ["Guasto alla corrente", "Fuoco", "Conflitto", "Perdita di preziosi", "Urlo", "Nulla"],
+    "Ora della morte": ["Alba", "Mattina", "Mezzogiorno", "Pomeriggio", "Sera", "Mezzanotte"],
+    "Relazione interpersonale": ["Familiari", "Amici", "Colleghi", "Capo/Dipendente", "Amanti", "Sconosciuti"],
+    "Stato della scena": ["Frammentata", "Incenerita", "Macchia d’acqua", "Spaccata", "Disordinata", "Ordinata"],
+    "Testimonianza di un passante": ["Suono improvviso", "Suono prolungato", "Odore", "Visuale", "Azione", "Nulla"],
+    "Prove lasciate": ["Naturali", "Artistiche", "Scritte", "Sintetiche", "Personali", "Non collegate"],
+    "Personalità dell’assassino": ["Arrogante", "Spregevole", "Furioso", "Avido", "Energico", "Depravato"]
+  },
+  "events": {
+    "countdown": "Conto alla rovescia",
+    "mistake": "Informazione sbagliata",
+    "witness": "Testimone segreto",
+    "exclude": "Prova esclusa",
+    "twist": "Un bel colpo di scena",
+    "useful": "Un indizio utile"
+  }
+}

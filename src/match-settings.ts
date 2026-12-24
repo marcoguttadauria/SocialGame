@@ -20,6 +20,7 @@ const timerLabels: { [K in keyof Config['games']]: Partial<Record<keyof Config['
     },
     fabbrica_meme: { writeTimeSec: 'Didascalia', voteTimeSec: 'Voto' },
     alta_marea: { bidTimeSec: 'Previsione', playTimeSec: 'Carta per presa' },
+    deception: { speechTimeSec: 'Presentazione per giocatore' },
     codenames: {},
     wavelength: { cardTimeSec: 'Scelta della faccia', clueTimeSec: 'Indizio', dialTimeSec: 'Quadrante', sideTimeSec: 'Sinistra o destra' },
     preferiresti: {
@@ -54,6 +55,20 @@ const timerLabels: { [K in keyof Config['games']]: Partial<Record<keyof Config['
 export type GameId = keyof typeof timerLabels
 export const tideMin = 2
 export const tideMax = 8
+export const deceptionPacks = {
+  base: 'Base · 290 carte', allies: 'Base + Undercover Allies · 434 carte', all: 'Tutte, incluse le promo · 617 carte',
+}
+export const deceptionRoles = {
+  base: 'Solo ruoli base', accomplice: 'Con complice', both: 'Con complice e testimone',
+}
+export type DeceptionSettings = { pack: keyof typeof deceptionPacks; cards: number; roles: keyof typeof deceptionRoles; events: boolean }
+export function parseDeceptionSettings(input: unknown): DeceptionSettings {
+  if (!isRecord(input) || typeof input.pack !== 'string' || !Object.hasOwn(deceptionPacks, input.pack) ||
+      typeof input.cards !== 'number' || ![3, 4, 5].includes(input.cards) ||
+      typeof input.roles !== 'string' || !Object.hasOwn(deceptionRoles, input.roles) ||
+      typeof input.events !== 'boolean') throw new Error('Impostazioni di Deception non valide.')
+  return { pack: input.pack as DeceptionSettings['pack'], cards: input.cards, roles: input.roles as DeceptionSettings['roles'], events: input.events }
+}
 export const codePacks = {
   original: 'Base · 7 lingue', duet: 'Duet', simple: 'Parole semplici',
   potter: 'Harry Potter', starwars: 'Star Wars', lotr: 'Il Signore degli Anelli e Lo Hobbit',
@@ -98,6 +113,7 @@ export function parseWaveSettings(input: unknown): WaveSettings {
 }
 
 export function playerLimitError(game: string, seats: number, active = seats) {
+  if (game === 'deception' && (active < 4 || seats > 12)) return 'Deception richiede da 4 a 12 giocatori.'
   if (game === 'codenames' && active < 2) return 'Codenames richiede almeno 2 giocatori connessi.'
   if (game === 'wavelength' && active < waveMin) return 'Wavelength richiede almeno 2 giocatori connessi.'
   return game === 'alta_marea' && (active < tideMin || seats > tideMax)
@@ -121,6 +137,7 @@ export type RoundSettings = {
   debate?: DebateSettings
   bunnyPlus?: boolean
   tideMode?: 'base' | 'standard' | 'expert'
+  deception?: DeceptionSettings
   code?: CodeSettings
   wave?: WaveSettings
   impostorePack?: CardPack
@@ -233,6 +250,7 @@ export function parseMatchSettings(input: unknown, cfg: Config, maxRounds: numbe
       ...(round.turns === undefined ? {} : { turns }),
       ...(round.game === 'bunny_hops' && round.bunnyPlus === true ? { bunnyPlus: true } : {}),
       ...(mode ? { tideMode: mode } : {}),
+      ...(round.game === 'deception' ? { deception: parseDeceptionSettings(round.deception ?? cfg.games.deception) } : {}),
       ...(round.game === 'codenames' ? { code: parseCodeSettings(round.code ?? cfg.games.codenames) } : {}),
       ...(wave ? { wave } : {}),
       ...(round.game === 'obiezione'

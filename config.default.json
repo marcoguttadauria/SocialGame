@@ -102,6 +102,7 @@
       "secondPlacePoints": 100
     },
     "alta_marea": { "bidTimeSec": 25, "playTimeSec": 15, "mode": "expert" },
+    "deception": { "pack": "base", "cards": 4, "roles": "both", "events": false, "speechTimeSec": 30 },
     "codenames": { "pack": "original", "mode": "auto" },
     "wavelength": {
       "timed": false,

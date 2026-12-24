@@ -8,7 +8,7 @@ import debateCards from '../obiezione.json' with { type: 'json' }
 import impostoreCards from '../impostore.json' with { type: 'json' }
 import bunnyPlusCards from '../bunny-zerochiacchiere-plus.json' with { type: 'json' }
 import bunnyCards from '../bunny-decks.json' with { type: 'json' }
-import { isGameId, parseCodeSettings, codePacks, languagesForPack, type CodeWord, parseWaveSettings, parseDebateSettings, parseImpostorePack, type DebateLineup } from './match-settings.ts'
+import { isGameId, parseDeceptionSettings, parseCodeSettings, codePacks, languagesForPack, type CodeWord, parseWaveSettings, parseDebateSettings, parseImpostorePack, type DebateLineup } from './match-settings.ts'
 import { parseTriviaSelection } from './trivia-cards.ts'
 import { definition as panicoTotale } from './arcade/panico_totale/index.ts'
 
@@ -211,6 +211,9 @@ export function validate(cfg: Config) {
     throw new Error('Configurazione non valida. Controlla config.json o ripristina i valori iniziali.')
   }
   parseDebateSettings(debate)
+  parseDeceptionSettings(games.deception)
+  if (!Number.isFinite(games.deception.speechTimeSec) || games.deception.speechTimeSec <= 0)
+    throw new Error('Tempo di presentazione di Deception non valido.')
   parseCodeSettings(games.codenames)
   parseWaveSettings(games.wavelength)
   parseImpostorePack(impostore.pack)
@@ -229,6 +232,7 @@ export function loadConfig(file = 'config.json', reset = false): Config {
     games: {
       ...defaults.games,
       ...saved.games,
+      deception: { ...defaults.games.deception, ...saved.games?.deception },
       codenames: { ...defaults.games.codenames, ...saved.games?.codenames },
       wavelength: { ...defaults.games.wavelength, ...saved.games?.wavelength },
       trivia: { ...defaults.games.trivia, ...saved.games?.trivia },
@@ -389,6 +393,7 @@ export function createDeck(randomness = liveRandomness, piles: Piles = {}) {
   return {
     randomness,
     piles,
+    deceptionSolver: undefined as string | undefined,
     bunnyCards,
     bunnyPlusCards,
     codenames(pack: keyof typeof codePacks) {

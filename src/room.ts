@@ -9,6 +9,7 @@ import { infame } from './games/infame.ts'
 import { impostore } from './games/impostore.ts'
 import { obiezione } from './games/obiezione.ts'
 import { altaMarea } from './games/alta_marea.ts'
+import { deception } from './games/deception.ts'
 import { codenames } from './games/codenames.ts'
 import { wavelength } from './games/wavelength.ts'
 import { preferiresti } from './games/preferiresti.ts'
@@ -22,7 +23,7 @@ import { bottaRisposta } from './games/botta_risposta.ts'
 import { sputtanamento } from './games/sputtanamento.ts'
 import { trivia } from './games/trivia.ts'
 import { triviaOptions, triviaQuestionCount } from './trivia-cards.ts'
-import { parseCodeSettings, tideMin, waveMin, parseWaveSettings, playerLimitError, gameTimers, isGameId, parseImpostorePack, parseMatchSettings, type GameId, type RoundSettings, type MatchSettings } from './match-settings.ts'
+import { parseDeceptionSettings, parseCodeSettings, tideMin, waveMin, parseWaveSettings, playerLimitError, gameTimers, isGameId, parseImpostorePack, parseMatchSettings, type GameId, type RoundSettings, type MatchSettings } from './match-settings.ts'
 
 const games = {
   sputtanamento,
@@ -33,6 +34,7 @@ const games = {
   catena_disegni: catenaDisegni,
   fabbrica_meme: fabbricaMeme,
   alta_marea: altaMarea,
+  deception,
   codenames,
   wavelength,
   preferiresti,
@@ -95,7 +97,7 @@ export class Room {
     return {
       phase: this.phase, members: this.members, hostId: this.hostId, settings: this.settings,
       matchNumber: this.matchNumber, roundIndex: this.roundIndex, turnNumber: this.turnNumber,
-      piles: this.deck.piles,
+      piles: this.deck.piles, deceptionSolver: this.deck.deceptionSolver,
       photos: this.phase === 'LOBBY' ? this.photos : [],
     }
   }
@@ -110,6 +112,7 @@ export class Room {
     this.turnNumber = saved.turnNumber
     this.photos = saved.photos
     this.deck = createDeck(this.deck.randomness, saved.piles)
+    this.deck.deceptionSolver = saved.deceptionSolver
     for (const photo of this.photos) this.deck.addPhoto(photo)
   }
 
@@ -135,7 +138,7 @@ export class Room {
     return Math.max(32, this.cfg.match.roundOrder.length)
   }
   private get manualResults() {
-    return this.gameId === 'codenames' || (this.gameId === 'wavelength' && !this.useLegacyWaveTimers)
+    return this.gameId === 'deception' || this.gameId === 'codenames' || (this.gameId === 'wavelength' && !this.useLegacyWaveTimers)
   }
   private get revealSec() {
     if (this.manualResults) return 0
@@ -187,6 +190,7 @@ export class Room {
           ...round.seconds,
           ...(round.game === 'bunny_hops' ? { bunnyPlus: round.bunnyPlus === true } : {}),
           ...(round.tideMode ? { mode: round.tideMode } : {}),
+          ...round.deception,
           ...round.code,
           ...round.wave,
           ...round.trivia,
@@ -479,7 +483,7 @@ export class Room {
   }
 
   private beginRound(now: number) {
-    const delay = this.phase === 'ROUND_INTRO' || this.gameId === 'alta_marea' || this.gameId === 'wavelength' || this.gameId === 'codenames' ? 0 : this.transitionSec * 1000
+    const delay = this.phase === 'ROUND_INTRO' || this.gameId === 'alta_marea' || this.gameId === 'wavelength' || this.gameId === 'codenames' || this.gameId === 'deception' ? 0 : this.transitionSec * 1000
     if (!this.round!.next()) {
       if (this.turnNumber >= this.turnCount || this.active.length < this.minPlayers) {
         this.enter('ROUND_SCOREBOARD', now, this.revealSec)
@@ -723,6 +727,7 @@ export class Room {
     if (
       !m ||
       this.pausedAt !== null ||
+      (this.gameId === 'deception' && this.phase === 'PHASE_PLAY') ||
       !crowd.enabled ||
       this.phase === 'FLASH' ||
       !crowd.buttons.length ||
@@ -832,12 +837,13 @@ export class Room {
       impostoreRules: rules.impostore,
       finaleRules: rules.finale,
       bunnyRules: rules.bunny_hops,
+      deceptionRules: parseDeceptionSettings(rules.deception),
       codeRules: parseCodeSettings(rules.codenames),
       waveRules: rules.wavelength,
       allowPhotos: this.cfg.meta.allowCustomLobbyPhotos,
       photoCount: this.photoCount,
       scoring: this.cfg.globalScoring,
-      reactions: crowdReactions.enabled ? crowdReactions.buttons : [],
+      reactions: crowdReactions.enabled && !(this.gameId === 'deception' && this.phase === 'PHASE_PLAY') ? crowdReactions.buttons : [],
       reactionAt: me?.reactionAt ?? 0,
       players: this.members.map(({ id, name, avatar, profile, points, titles, offlineSince }) => ({
         id,
@@ -868,6 +874,7 @@ export class Room {
         turns: 1,
         seconds: Object.fromEntries(gameTimers(this.cfg, game).map(({ key, seconds }) => [key, seconds])),
         ...(game === 'alta_marea' ? { tideMode: this.cfg.games.alta_marea.mode as RoundSettings['tideMode'] } : {}),
+        ...(game === 'deception' ? { deception: parseDeceptionSettings(this.cfg.games.deception) } : {}),
         ...(game === 'codenames' ? { code: parseCodeSettings(this.cfg.games.codenames) } : {}),
         ...(game === 'wavelength' ? { wave: parseWaveSettings(this.cfg.games.wavelength) } : {}),
         ...(game === 'trivia' ? { trivia: triviaDefaults } : {}),
