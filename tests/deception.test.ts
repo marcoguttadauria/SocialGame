@@ -296,3 +296,131 @@ test('Deception · il registro riproduce ruoli, soluzione e segnalini, una rimoz
   assert.equal(room.view().question!.deception!.solution, undefined)
   assert.ok(room.active.every((p) => !p.points))
 })
+
+const allies = { guard: true, technician: true, insider: true }
+
+test('Undercover Allies · ruoli facoltativi, soglie e identità protette', () => {
+  for (const n of [5, 6, 7, 8, 13, 14]) {
+    const { role, ids, board, answer } = play(n, allies)
+    const guard = role('Guardia del corpo')
+    const tech = role('Tecnico di laboratorio')
+    const spy = role('Infiltrato')
+    const witness = role('Testimone')
+    const name = (id: string) => board().hands.find((h) => h.id === id)!.name
+    assert.equal(!!guard, n >= 6)
+    assert.equal(!!tech, n >= 7)
+    assert.equal(!!spy, n >= 8)
+    const killer = role('Assassino')
+    answer(killer, 'crime:0:1')
+    if (guard) {
+      assert.equal(board(guard).protectedWitness, name(witness))
+      for (const id of [undefined, ...ids.filter((id) => id !== guard)]) {
+        assert.equal(board(id).protectedWitness, undefined)
+      }
+      assert.deepEqual(new Set(board(witness).suspects), new Set([name(killer), name(role('Complice'))]))
+    }
+    if (spy) {
+      assert.equal(board(spy).solution, undefined)
+      assert.equal(board(spy).ally, undefined)
+      assert.equal(board(spy).suspects, undefined)
+    }
+  }
+  assert.throws(() => play(15, allies), /giocatori/i)
+  assert.equal(play(8, { roles: 'accomplice', ...allies }).role('Guardia del corpo'), undefined)
+  assert.equal(play(8).role('Infiltrato'), undefined)
+  assert.throws(() => play(8, { technician: 'yes' }), /Deception/)
+})
+
+function firstPresentations(n = 8, options: Record<string, unknown> = allies) {
+  const game = play(n, options)
+  const { board, role, answer } = game
+  const doctor = role('Medico legale')
+  const killer = role('Assassino')
+  const tech = role('Tecnico di laboratorio')
+  const spy = role('Infiltrato')
+  const index = (id: string) => board().hands.findIndex((h) => h.id === id)
+  answer(killer, 'crime:0:1')
+  answer(doctor, 'location:1')
+  for (let i = 0; i < 6; i++) answer(doctor, 'mark:' + i + ':1')
+  const speeches = () => {
+    answer(doctor, 'present')
+    for (const hand of board().hands) answer(hand.id, 'done')
+  }
+  return { ...game, doctor, killer, tech, spy, index, speeches }
+}
+
+test('Undercover Allies · il tecnico verifica una sola carta in privato dopo le prime presentazioni', () => {
+  for (const [kind, position, correct] of [
+    ['tool', 0, true],
+    ['clue', 1, true],
+    ['clue', 0, false],
+  ] as const) {
+    const { board, role, answer, killer, tech, index, speeches, ids, q, doctor } = firstPresentations(7)
+    const target = index(killer)
+    const check = 'check:' + target + ':' + kind + ':' + position
+    assert.throws(() => answer(tech, check))
+    speeches()
+    assert.equal(board().stage, 'lab')
+    assert.equal(q().actorId, undefined)
+    assert.equal(q(tech).canAnswer, true)
+    assert.throws(() => answer(role('Investigatore'), check))
+    assert.throws(() => answer(tech, 'check:20:tool:0'))
+    assert.throws(() => answer(tech, 'check:0:clue:4'))
+    assert.throws(() => answer(tech, 'guess:' + target + ':0:1'))
+    answer(tech, check)
+    assert.equal(board().stage, 'replace')
+    assert.equal(q().index, 2)
+    assert.equal(board(tech).analysis!.match, correct)
+    assert.equal(board(tech).solution, undefined)
+    for (const id of [undefined, ...ids.filter((id) => id !== tech)])
+      assert.equal(board(id).analysis, undefined)
+    assert.throws(() => answer(tech, check))
+    assert.equal(board().hands[index(tech)].badge, true)
+    answer(doctor, 'replace:2:0')
+    answer(doctor, 'mark:2:0')
+    speeches()
+    assert.equal(q().index, 3)
+    assert.equal(board().stage, 'replace')
+  }
+})
+
+test('Undercover Allies · l’infiltrato può perdere il proprio distintivo, senza perdere il potere', () => {
+  for (const hit of [true, false]) {
+    const { board, role, answer, killer, tech, spy, index, speeches, q } = firstPresentations()
+    const check = 'check:' + index(killer) + ':clue:1'
+    const witness = role('Testimone')
+    answer(tech, 'guess:' + index(killer) + ':0:0')
+    speeches()
+    assert.equal(board().stage, 'lab')
+    assert.throws(() => answer(spy, 'revoke:' + index(witness)))
+    answer(tech, check)
+    assert.equal(board(tech).analysis!.match, true)
+    assert.equal(board().stage, 'revoke')
+    assert.equal(q().actorId, undefined)
+    assert.throws(() => answer(tech, 'revoke:' + index(witness)))
+    assert.throws(() => answer(spy, 'revoke:' + index(tech)))
+    assert.throws(() => answer(spy, 'revoke:9'))
+    assert.throws(() => answer(spy, 'guess:' + index(killer) + ':0:1'))
+    answer(spy, 'revoke:' + index(spy))
+    assert.equal(board().hands[index(spy)].badge, false)
+    assert.equal(board().stage, 'replace')
+    assert.throws(() => answer(spy, 'guess:' + index(killer) + ':0:1'))
+    answer(witness, 'guess:' + index(killer) + ':0:1')
+    answer(killer, 'identify:' + index(hit ? witness : spy))
+    for (const name of ['Assassino', 'Complice', 'Infiltrato'])
+      assert.equal(q().result!.winners.includes(role(name)), hit)
+    for (const name of ['Guardia del corpo', 'Tecnico di laboratorio', 'Testimone', 'Medico legale'])
+      assert.equal(q().result!.winners.includes(role(name)), !hit)
+  }
+})
+
+test('Undercover Allies · il ritiro dell’ultimo distintivo chiude il caso anche senza tecnico', () => {
+  const { board, answer, spy, index, speeches, q } = firstPresentations(8, { insider: true })
+  for (const h of board().hands.slice(1)) answer(h.id, 'guess:0:1:0')
+  speeches()
+  assert.equal(board().stage, 'revoke')
+  assert.ok(index(spy) >= 0)
+  answer(spy, 'revoke:0')
+  assert.equal(board().stage, 'result')
+  assert.equal(q().result!.winners.includes(spy), true)
+})

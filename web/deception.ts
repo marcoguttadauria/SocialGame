@@ -33,6 +33,8 @@ export function caseBoard(
         .map((text, i) => {
           const css = 'dec-' + type
           if (type === 'clue' && h.excluded === i) return `<del class="${css}">${esc(text)}</del>`
+          if (choice && stage === 'lab')
+            return `<label class="${css}"><input type="radio" name="card" value="${type}:${i}" required><span>${esc(text)}</span></label>`
           if (!choice) return `<span class="${css}">${esc(text)}</span>`
           return `<label class="${css}"><input type="radio" name="${type}" value="${i}" required><span>${esc(text)}</span></label>`
         })
@@ -40,11 +42,13 @@ export function caseBoard(
     const grid = `<div class="dec-pair">${column('tool', h.tools)}${column('clue', h.clues)}</div>`
     if (!choice) return grid
     const label =
-      choice === 'crime'
-        ? 'Conferma il crimine'
-        : stage === 'bonus'
-          ? 'Usa il tentativo extra'
-          : 'Usa il distintivo contro ' + h.name
+      stage === 'lab'
+        ? 'Analizza la carta'
+        : choice === 'crime'
+          ? 'Conferma il crimine'
+          : stage === 'bonus'
+            ? 'Usa il tentativo extra'
+            : 'Usa il distintivo contro ' + h.name
     return `<form data-case="${choice}" data-suspect="${esc(h.name)}">${grid}<button class="primary">${esc(label)}</button></form>`
   }
   const own = hands.find((h) => h.id === me)
@@ -55,15 +59,25 @@ export function caseBoard(
       Complice: 'Aiuta l’assassino a non farsi scoprire.',
       'Medico legale': 'Guida il gruppo solo con i segnalini. Niente parole o gesti.',
       Testimone: 'Conosci i colpevoli. Evita di farti riconoscere.',
+      'Guardia del corpo': 'Proteggi il testimone sviando i sospetti. Vinci con gli investigatori.',
+      'Tecnico di laboratorio':
+        'Dopo le prime presentazioni puoi verificare una carta. Vinci con gli investigatori.',
+      Infiltrato:
+        'Vinci con l’assassino, ma non sai chi sia. Dopo le prime presentazioni togli un distintivo.',
       Investigatore: 'Trova l’arma e la prova chiave di un altro giocatore.',
     }[role]
-    return `<details class="dec-secret"><summary>Il tuo ruolo segreto</summary><strong>${role}</strong> · ${description}
+    return `<details class="dec-secret"><summary>Il tuo ruolo segreto${d.analysis ? ' · Analisi pronta' : ''}</summary><strong>${role}</strong> · ${description}
     ${d.ally ? `<div>${role === 'Complice' ? 'Assassino' : 'Complice'} · ${esc(d.ally)}</div>` : ''}
     ${d.suspects ? `<div>Hai visto ${d.suspects.map(esc).join(' e ')}. Non sai chi dei due ha ucciso.</div>` : ''}
+    ${d.protectedWitness ? `<div class="dec-protected">Testimone da proteggere · ${esc(d.protectedWitness)}</div>` : ''}
+    ${d.analysis ? `<div class="dec-analysis"><strong>${esc(d.analysis.owner)} · ${esc(d.analysis.card)}</strong><br>${d.analysis.match ? 'Fa parte della soluzione.' : 'Non fa parte della soluzione.'}</div>` : ''}
     ${pair}${stage === 'crime' && acting ? cards(own!, 'crime') : ''}</details>`
   }
   function commands() {
     if (!acting) return ''
+    if (stage === 'lab') return button('pass', 'Rinuncia all’analisi')
+    if (stage === 'revoke')
+      return `<form data-case="revoke"><select name="target" aria-label="Distintivo da ritirare" required><option value="">Scegli un distintivo</option>${hands.map((h, i) => (h.badge ? `<option value="${i}">${esc(h.name)}</option>` : '')).join('')}</select><button class="primary">Ritira il distintivo</button></form>`
     if (d.locations)
       return `<div class="dec-locations">${d.locations.map((items, i) => button('location:' + i, items.join(' · '))).join('')}</div>`
     if (d.incoming)
@@ -94,6 +108,12 @@ export function caseBoard(
     return ''
   }
   const hint = {
+    lab: acting
+      ? 'Seleziona una carta e conferma l’analisi. Solo tu vedrai l’esito nel ruolo segreto.'
+      : 'Il tecnico verifica una carta. Tenete coperti i telefoni.',
+    revoke: acting
+      ? 'Ritira un distintivo ancora disponibile. Puoi scegliere anche il tuo.'
+      : 'L’infiltrato sceglie in segreto. Tenete coperti i telefoni.',
     crime: 'Tutti aprono il proprio ruolo sul telefono. Tenete lo schermo coperto.',
     location: acting
       ? 'Apri il ruolo per vedere la soluzione, poi scegli il luogo.'
@@ -131,9 +151,11 @@ export function caseBoard(
   const handList = hands
     .map((h, i) => {
       const selected = h.id === q.actorId
+      const choice =
+        stage === 'lab' && acting ? 'check:' + i : d.canGuess && me !== h.id ? 'guess:' + i : undefined
       const status = h.role ?? (h.badge ? '◆ Distintivo' : 'Esaurito')
       return `<section class="dec-hand${selected ? ' speaking' : ''}"><div><strong>${esc(h.name)}${me === h.id ? ' · Tu' : ''}</strong><small>${status}</small></div>
-     ${solved ? '' : cards(h, d.canGuess && me !== h.id ? 'guess:' + i : undefined)}</section>`
+     ${solved ? '' : cards(h, choice)}</section>`
     })
     .join('')
   const winners = players.filter((p) => q.result?.winners.includes(p.id))
@@ -145,7 +167,7 @@ export function caseBoard(
    ${solved ? pair : secret()}${commands()}
    ${tiles ? `<div class="dec-tiles">${tiles}</div>` : ''}
    ${d.canGuess ? `<div class="dec-help">Scegli uno strumento e un indizio della stessa persona. ${stage === 'bonus' ? 'Tentativo gratuito.' : 'Hai un solo tentativo.'}</div>` : ''}
-   <div class="dec-hands${hands.length > 4 ? ' dec-many' : ''}${hands.length > 8 ? ' dec-full' : ''}" style="--seats:${Math.min(4, hands.length)}">${handList}</div>
+   <div class="dec-hands${hands.length > 4 ? ' dec-many' : ''}${hands.length > 8 ? ' dec-full' : ''}" style="--seats:${hands.length > 12 ? 5 : Math.min(4, hands.length)}">${handList}</div>
  </div>`
 }
 

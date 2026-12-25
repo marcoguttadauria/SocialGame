@@ -111,13 +111,13 @@ function roundPlan(s: State) {
 }
 
 function lobbyReady(s: State) {
-  return s.active === s.players.length && s.active >= s.min && !s.roundIds?.some(id => playerLimitError(id, s.players.length, s.active))
+  return s.active === s.players.length && s.active >= s.min && !s.roundIds?.some(id => playerLimitError(id, s.players.length, s.active, s.deceptionSeats))
 }
 
 function lobbyStatus(s: State) {
   if (s.active !== s.players.length) return 'Attendi chi è offline o rimuovilo dalla lobby.'
   for (const game of s.roundIds ?? []) {
-    const error = playerLimitError(game, s.players.length, s.active)
+    const error = playerLimitError(game, s.players.length, s.active, s.deceptionSeats)
     if (error) return error
   }
   const missing = s.min - s.active
@@ -338,6 +338,13 @@ export function roundOptions(s: State, index: number, round: Pick<RoundSettings,
       `<option value="${3+i}" ${rules.cards === 3+i ? 'selected' : ''}>${label} · ${3+i} strumenti e ${3+i} indizi</option>`).join('')}</select></label>
       <label>Ruoli da 6 giocatori<select name="dec-roles-${index}">${Object.entries(deceptionRoles).map(([id,label]) =>
         `<option value="${id}" ${rules.roles === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
+      <fieldset class="trivia-filters">
+        <legend>Ruoli di Undercover Allies</legend>
+        <label><input type="checkbox" name="dec-guard-${index}" ${rules.guard ? 'checked' : ''} ${rules.roles === 'both' ? '' : 'disabled'}> Guardia del corpo · con testimone</label>
+        <label><input type="checkbox" name="dec-technician-${index}" ${rules.technician ? 'checked' : ''}> Tecnico di laboratorio · da 7</label>
+        <label><input type="checkbox" name="dec-insider-${index}" ${rules.insider ? 'checked' : ''}> Infiltrato · da 8</label>
+      </fieldset>
+      <small>I ruoli selezionati entrano in gioco se siete abbastanza. Con un ruolo aggiuntivo o un mazzo esteso potete giocare fino a 14.</small>
       <fieldset class="trivia-filters"><label><input type="checkbox" name="dec-events-${index}" ${rules.events ? 'checked' : ''}> Tessere evento dal secondo giro</label></fieldset>`
   }
   if (round.game === 'codenames') {

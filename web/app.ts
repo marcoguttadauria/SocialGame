@@ -12,7 +12,7 @@ import { createArcadeSound } from './arcade/core/screen.ts'
 import { presentation as panicoTotale } from './arcade/panico_totale/index.ts'
 import type { ArcadeAction, ArcadeFrame } from '../src/arcade/core/session.ts'
 import './arcade/core/style.css'
-import { playerLimitError, tideMax, tideMin } from '../src/match-settings.ts'
+import { deceptionMax, parseDeceptionSettings, playerLimitError, tideMax, tideMin } from '../src/match-settings.ts'
 import { mountWaveDial, syncWaveDial } from './wavelength.ts'
 import { phaseName } from './game-guide.ts'
 import { themeGame } from './game-art.ts'
@@ -812,6 +812,18 @@ function triviaSelection(data: FormData, index: number) {
   }
 }
 
+function readDeceptionSettings(data: FormData, index: number) {
+  return parseDeceptionSettings({
+    pack: data.get(`dec-pack-${index}`),
+    cards: Number(data.get(`dec-cards-${index}`)),
+    roles: data.get(`dec-roles-${index}`),
+    events: data.has(`dec-events-${index}`),
+    technician: data.has(`dec-technician-${index}`),
+    insider: data.has(`dec-insider-${index}`),
+    guard: data.has(`dec-guard-${index}`),
+  })
+}
+
 function syncRoundSettings() {
   const form = dialog.querySelector<HTMLFormElement>('#match-settings-form')
   if (!form) return
@@ -823,13 +835,22 @@ function syncRoundSettings() {
   let error = ''
   for (const option of form.querySelectorAll<HTMLOptionElement>('select[name=game] option')) {
     if (option.value === 'alta_marea') option.textContent = `Alta Marea (${tideMin}–${tideMax} giocatori)`
-    else if (option.value === 'deception') option.textContent = 'Deception (4–12 giocatori)'
+    else if (option.value === 'deception') option.textContent = 'Deception (4–14 giocatori)'
     else if (option.value === 'codenames') option.textContent = `Codenames (2–${state.max} giocatori)`
     else if (option.value === 'wavelength') option.textContent = `Wavelength (2–${state.max} giocatori)`
     else continue
     const limit = playerLimitError(option.value, state.players.length, state.active)
     option.disabled = !!limit
     if (option.selected && limit) error = limit
+  }
+  for (const round of form.querySelectorAll<HTMLElement>('.round-settings')) {
+    const index = Number(round.dataset.round)
+    const guard = round.querySelector<HTMLInputElement>(`[name=dec-guard-${index}]`)
+    if (!guard) continue
+    guard.disabled = round.querySelector<HTMLSelectElement>(`[name=dec-roles-${index}]`)!.value !== 'both'
+    if (guard.disabled) guard.checked = false
+    const limit = deceptionMax(readDeceptionSettings(new FormData(form), index))
+    error ||= playerLimitError('deception', state.players.length, state.active, limit)
   }
   form.querySelector<HTMLButtonElement>('.match-settings-actions .primary')!.disabled = !!error
   const warning = form.querySelector<HTMLElement>('.match-settings-error')!
@@ -854,7 +875,7 @@ dialog.addEventListener('change', (event) => {
       list.insertAdjacentHTML('beforeend', roundFields(state, round, index))
     }
   }
-  if (field.id === 'round-count' || field.name === 'game') syncRoundSettings()
+  if (field.id === 'round-count') syncRoundSettings()
   const round = field.closest<HTMLElement>('.round-settings')
   if (!round) return
   const index = Number(round.dataset.round)
@@ -864,6 +885,7 @@ dialog.addEventListener('change', (event) => {
     round.querySelector('.round-timing')!.innerHTML = roundTiming(state, game, index)
     round.querySelector('.round-options')!.innerHTML = roundOptions(state, index, { game: game.id })
   }
+  if (field.name === 'game' || field.name.startsWith('dec-')) syncRoundSettings()
   if (field instanceof HTMLInputElement && field.name === `wave-timed-${index}`) {
     const times = round.querySelector<HTMLFieldSetElement>('.wave-times')!
     times.disabled = times.hidden = !field.checked
@@ -891,12 +913,7 @@ dialog.addEventListener('submit', (event) => {
         game.timers.map(({ key, seconds }) => [key, Number(data.get(`time-${index}-${key}`) ?? seconds)]),
       ),
       ...(game.id === 'bunny_hops' ? { bunnyPlus: data.has(`bunny-plus-${index}`) } : {}),
-      ...(game.id === 'deception' ? { deception: {
-        pack: data.get(`dec-pack-${index}`),
-        cards: Number(data.get(`dec-cards-${index}`)),
-        roles: data.get(`dec-roles-${index}`),
-        events: data.has(`dec-events-${index}`),
-      } } : {}),
+      ...(game.id === 'deception' ? { deception: readDeceptionSettings(data, index) } : {}),
       ...(game.id === 'codenames' ? { code: {
         mode: data.get(`code-mode-${index}`),
         pack: data.get(`code-pack-${index}`),

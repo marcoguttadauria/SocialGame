@@ -3689,3 +3689,10 @@ dialog.tv-help {
 .panel .dec-board:has(.dec-many) .dec-tile > span { display: none }
 .panel .dec-board:has(.dec-many) .dec-tile { grid-template-rows: 2.8em auto }
 .panel .dec-board:has(.dec-many) .dec-mark { min-height: 2.3em }
+.dec-analysis, .dec-protected {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--game-color);
+}

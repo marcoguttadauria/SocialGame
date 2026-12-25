@@ -84,9 +84,9 @@ export function gameGuide(s: Snapshot): Guide {
       }
     case 'deception':
       return {
-        activity: '4–12 giocatori · 3 giri di indagini',
+        activity: '4–12 giocatori · fino a 14 con l’espansione',
         instructions: 'Controlla il tuo ruolo in segreto. L’assassino sceglie un suo strumento e un suo indizio. Il medico legale guida il gruppo in silenzio, segnando le tessere. Trova entrambe le carte prima della fine dell’ultima presentazione.',
-        scoring: 'Se il caso resta irrisolto, vincono l’assassino e l’eventuale complice. Altrimenti vincono medico, investigatori e testimone, salvo capovolgimento. Ogni vincitore guadagna 300 punti.',
+        scoring: 'L’assassino e i suoi alleati vincono se il caso resta irrisolto o con il capovolgimento. Altrimenti vince la squadra degli investigatori. Ogni vincitore guadagna 300 punti.',
       }
     case 'codenames':
       return {
@@ -173,6 +173,8 @@ export function gameDetails(s: Snapshot): string[] {
       'Il medico sceglie il luogo e piazza sei segnalini, in qualsiasi ordine. Dal primo potete discutere. Nei giri successivi cambia una tessera, conservando luogo e causa del decesso.',
       'Tutti tranne il medico hanno un distintivo. Anche durante una presentazione puoi scegliere due carte della stessa persona, diversa da te, e confermare il tentativo. Dopo un errore puoi ancora parlare.',
       'Da sei giocatori il complice può aiutare l’assassino. Il testimone conosce entrambi senza sapere chi è chi. Se il caso viene risolto, l’assassino può ancora vincere riconoscendo il testimone.',
+      'La Guardia del corpo conosce il Testimone e può depistare l’assassino. Non dichiarate il vostro ruolo durante il caso.',
+      'Dopo le prime presentazioni il Tecnico di laboratorio può verificare in segreto una carta. Poi l’Infiltrato toglie un distintivo, anche il proprio. Solo l’Infiltrato tra i tre nuovi ruoli vince con l’assassino.',
       'Con la variante eventi, dopo il primo giro potete pescare un evento al posto di una nuova tessera. Seguite le istruzioni sul telefono.',
     ]
     case 'codenames': return [
@@ -222,6 +224,7 @@ export function phaseName(s: Snapshot): string {
   }
   const labels = {
     deception: q.deception ? {
+      lab: 'Fase degli alleati', revoke: 'Fase degli alleati',
       crime: 'Il crimine', location: 'Luogo', mark: 'Raccolta prove', move: 'Cambio indizio',
       discussion: 'Discussione', present: 'Presentazioni', replace: 'Sostituzione', remove: 'Testimone',
       bonus: 'Tentativo extra', exclude: 'Prova esclusa', counter: 'Capovolgimento', result: 'Verdetto',

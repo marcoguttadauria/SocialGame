@@ -132,13 +132,25 @@ Nell’app il timer parte subito a ogni azione. Alla scadenza vale l’ultima se
 
 ## Deception
 
-Da 4 a 12 giocatori. Ogni turno di ZeroChiacchiere corrisponde a un caso. In **Impostazioni partita** scegli la difficoltà, il mazzo, i ruoli facoltativi, gli eventi e la durata di ogni presentazione. Il [mazzo base](./deception-carte.json) contiene 90 strumenti blu e 200 indizi rossi. Puoi aggiungere le 144 carte di Undercover Allies oppure tutte le [327 carte extra](./deception-extra.json), comprese le promo. I mazzi estesi mantengono le regole e i ruoli del gioco base.
+Da 4 a 12 giocatori, fino a 14 con un mazzo esteso o almeno un ruolo di Undercover Allies. Ogni turno di ZeroChiacchiere corrisponde a un caso. In **Impostazioni partita** scegli la difficoltà, il mazzo, i ruoli facoltativi, gli eventi e la durata di ogni presentazione. Il [mazzo base](./deception-carte.json) contiene 90 strumenti blu e 200 indizi rossi. Puoi aggiungere le 144 carte di Undercover Allies oppure tutte le [327 carte extra](./deception-extra.json), comprese le promo. Puoi scegliere i ruoli dell’espansione indipendentemente dal mazzo.
 
 ### Il crimine
 
 Aprite **Il tuo ruolo segreto** sul telefono, tenendolo lontano dagli sguardi degli altri. Il medico legale è pubblico. Tutti gli altri hanno un distintivo e carte visibili a tutti, quattro per colore in modalità standard, tre in facile o cinque in difficile. L’assassino sceglie in privato uno dei propri strumenti e un proprio indizio e conferma il crimine. Sono l’arma e la prova chiave.
 
 Da sei giocatori si possono aggiungere il complice oppure il complice e il testimone insieme. Il complice conosce l’assassino e la soluzione. Il testimone vede i nomi dei due colpevoli senza conoscerne i ruoli esatti né le carte scelte.
+
+### Ruoli di Undercover Allies
+
+In **Impostazioni partita → Deception → Ruoli di Undercover Allies** puoi attivare i tre ruoli separatamente. Sono disattivati all’inizio e sostituiscono altrettanti investigatori. L’app usa come soglie le dimensioni dei gruppi consigliate nel [regolamento dell’espansione](https://gamers-hq.de/media/pdf/76/0b/6f/deception_undercover_allies_rules.pdf#page=2). Tenete segreto il vostro ruolo fino al verdetto.
+
+| Ruolo | Quando entra | Cosa può fare | Vince con |
+| --- | --- | --- | --- |
+| Guardia del corpo | Da 6, con il testimone | Dopo la scelta del crimine vede sul telefono chi proteggere. Può sviare i sospetti per evitare il capovolgimento. Il testimone non sa chi lo protegge. | Investigatori |
+| Tecnico di laboratorio | Da 7 | Può analizzare uno strumento o un indizio di qualsiasi giocatore. Solo il tecnico vede se la carta fa parte della soluzione. L’analisi è facoltativa e non richiede un distintivo. | Investigatori |
+| Infiltrato | Da 8 | Ritira un distintivo ancora disponibile, anche il proprio. Ignora chi siano l’assassino e il complice e quali carte siano state scelte. | Assassino |
+
+Dopo le prime presentazioni e prima del secondo giro, tenete coperti i telefoni. Nella **fase degli alleati** agisce prima il tecnico, poi l’infiltrato, se presenti. I tentativi di soluzione sono sospesi durante queste azioni. Il tecnico ritrova l’esito in **Il tuo ruolo segreto**. Sullo schermo comune compare solo chi ha perso il distintivo. Se era l’ultimo, il caso finisce subito.
 
 ### Tre giri di indagini
 
@@ -152,7 +164,7 @@ Con la variante **Tessere evento**, dal secondo giro si può pescare uno dei sei
 
 Dopo la scelta dell’assassino, tutti tranne il medico, compresi i colpevoli, possono tentare una volta di risolvere il caso. È l’unica interruzione ammessa durante le presentazioni. Seleziona un’arma e una prova della stessa persona, diversa da te, e conferma con **Usa il distintivo**. Solo la conferma vale come tentativo. Un errore riceve un semplice «No». Perdi il distintivo ma puoi ancora discutere e presentare.
 
-Se finiscono i distintivi o termina l’ultima presentazione senza soluzione, vincono i colpevoli. Se qualcuno trova entrambe le carte, vincono il medico, gli investigatori e il testimone. Quando è presente il testimone, l’assassino può ancora ribaltare il verdetto consultandosi con il complice e identificandolo con un unico tentativo.
+Se finiscono i distintivi o termina l’ultima presentazione senza soluzione, vincono l’assassino e i suoi eventuali alleati, complice e infiltrato. Se qualcuno trova entrambe le carte, vincono il medico e gli investigatori, inclusi testimone, guardia del corpo e tecnico. Quando è presente il testimone, l’assassino può ancora ribaltare il verdetto consultandosi con il complice e identificandolo con un unico tentativo.
 
 Ogni vincitore guadagna **300 punti**. L’host conferma il passaggio alla classifica. Se un partecipante viene rimosso durante il caso, il turno si annulla senza punti.
 

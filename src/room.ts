@@ -23,7 +23,7 @@ import { bottaRisposta } from './games/botta_risposta.ts'
 import { sputtanamento } from './games/sputtanamento.ts'
 import { trivia } from './games/trivia.ts'
 import { triviaOptions, triviaQuestionCount } from './trivia-cards.ts'
-import { parseDeceptionSettings, parseCodeSettings, tideMin, waveMin, parseWaveSettings, playerLimitError, gameTimers, isGameId, parseImpostorePack, parseMatchSettings, type GameId, type RoundSettings, type MatchSettings } from './match-settings.ts'
+import { deceptionMax, parseDeceptionSettings, parseCodeSettings, tideMin, waveMin, parseWaveSettings, playerLimitError, gameTimers, isGameId, parseImpostorePack, parseMatchSettings, type GameId, type RoundSettings, type MatchSettings } from './match-settings.ts'
 
 const games = {
   sputtanamento,
@@ -220,7 +220,7 @@ export class Room {
       case 'match_settings':
         if (this.phase !== 'LOBBY') throw new Error('Le impostazioni si possono cambiare solo in lobby.')
         const settings = parseMatchSettings(command.settings, this.cfg, this.maxRounds, this.members.map((p) => p.id))
-        this.checkPlayerLimits(settings.rounds.map(round => round.game))
+        this.checkPlayerLimits(settings.rounds.map(round => round.game), settings)
         this.settings = settings
     }
   }
@@ -393,9 +393,16 @@ export class Room {
     this.deadline = seconds ? now + this.phaseDurationMs : 0
   }
 
-  private checkPlayerLimits(order: string[]) {
+  private deceptionSeats(settings?: MatchSettings) {
+    const fallback = parseDeceptionSettings(this.cfg.games.deception)
+    if (!settings) return deceptionMax(fallback)
+    return settings.rounds.some(round => round.game === 'deception' && deceptionMax(round.deception ?? fallback) === 12) ? 12 : 14
+  }
+
+  private checkPlayerLimits(order: string[], settings = this.settings) {
+    const seats = this.deceptionSeats(settings)
     for (const game of order) {
-      const error = playerLimitError(game, this.members.length, this.active.length)
+      const error = playerLimitError(game, this.members.length, this.active.length, seats)
       if (error) throw new Error(error)
     }
   }
@@ -422,7 +429,7 @@ export class Room {
       if (!this.virtualTest && (this.phase !== 'LOBBY' || this.members.length))
         throw new Error('La modalità test richiede una lobby vuota.')
       const count = Math.max(4, this.cfg.match.minPlayers)
-      const error = playerLimitError(game, count)
+      const error = playerLimitError(game, count, count, this.deceptionSeats())
       if (error) throw new Error(error)
       if (!this.virtualTest) {
         for (let i = 1; i <= count; i++) this.join(`Test ${i}`)
@@ -838,6 +845,7 @@ export class Room {
       finaleRules: rules.finale,
       bunnyRules: rules.bunny_hops,
       deceptionRules: parseDeceptionSettings(rules.deception),
+      deceptionSeats: this.deceptionSeats(this.settings),
       codeRules: parseCodeSettings(rules.codenames),
       waveRules: rules.wavelength,
       allowPhotos: this.cfg.meta.allowCustomLobbyPhotos,

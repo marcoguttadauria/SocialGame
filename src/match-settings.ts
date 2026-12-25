@@ -61,13 +61,30 @@ export const deceptionPacks = {
 export const deceptionRoles = {
   base: 'Solo ruoli base', accomplice: 'Con complice', both: 'Con complice e testimone',
 }
-export type DeceptionSettings = { pack: keyof typeof deceptionPacks; cards: number; roles: keyof typeof deceptionRoles; events: boolean }
+export type DeceptionSettings = {
+  pack: keyof typeof deceptionPacks
+  cards: number
+  roles: keyof typeof deceptionRoles
+  events: boolean
+  guard: boolean
+  technician: boolean
+  insider: boolean
+}
+export function deceptionMax(rules: DeceptionSettings) {
+  return rules.pack !== 'base' || rules.guard || rules.technician || rules.insider ? 14 : 12
+}
 export function parseDeceptionSettings(input: unknown): DeceptionSettings {
   if (!isRecord(input) || typeof input.pack !== 'string' || !Object.hasOwn(deceptionPacks, input.pack) ||
       typeof input.cards !== 'number' || ![3, 4, 5].includes(input.cards) ||
       typeof input.roles !== 'string' || !Object.hasOwn(deceptionRoles, input.roles) ||
+      [input.guard, input.technician, input.insider].some(flag => flag !== undefined && typeof flag !== 'boolean') ||
       typeof input.events !== 'boolean') throw new Error('Impostazioni di Deception non valide.')
-  return { pack: input.pack as DeceptionSettings['pack'], cards: input.cards, roles: input.roles as DeceptionSettings['roles'], events: input.events }
+  return {
+    pack: input.pack as DeceptionSettings['pack'], cards: input.cards,
+    roles: input.roles as DeceptionSettings['roles'], events: input.events,
+    guard: input.guard === true && input.roles === 'both',
+    technician: input.technician === true, insider: input.insider === true,
+  }
 }
 export const codePacks = {
   original: 'Base · 7 lingue', duet: 'Duet', simple: 'Parole semplici',
@@ -112,8 +129,10 @@ export function parseWaveSettings(input: unknown): WaveSettings {
   return { mode: input.mode, language: input.language, pack: input.pack, timed: input.timed === true } as WaveSettings
 }
 
-export function playerLimitError(game: string, seats: number, active = seats) {
-  if (game === 'deception' && (active < 4 || seats > 12)) return 'Deception richiede da 4 a 12 giocatori.'
+export function playerLimitError(game: string, seats: number, active = seats, deceptionSeats = 14) {
+  if (game === 'deception' && (active < 4 || seats > 14)) return 'Deception richiede da 4 a 14 giocatori.'
+  if (game === 'deception' && seats > deceptionSeats)
+    return 'Con 13 o 14 giocatori scegli un mazzo esteso o attiva almeno un ruolo di Undercover Allies.'
   if (game === 'codenames' && active < 2) return 'Codenames richiede almeno 2 giocatori connessi.'
   if (game === 'wavelength' && active < waveMin) return 'Wavelength richiede almeno 2 giocatori connessi.'
   return game === 'alta_marea' && (active < tideMin || seats > tideMax)
