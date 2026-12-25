@@ -62,6 +62,7 @@ export function localMatch(
     const [header, ...lines] = committed.trimEnd().split('\n')
     const { cfg: original, lobby, event } = JSON.parse(header) as Start
     // Older local saves predate these games.
+    original.games.secret_hitler ??= cfg.games.secret_hitler
     original.games.deception ??= cfg.games.deception
     original.games.codenames ??= cfg.games.codenames
     journal = new MatchJournal(validate(original), record, options)

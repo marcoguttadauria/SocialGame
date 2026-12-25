@@ -130,6 +130,30 @@ La regola sulla carta prevale su quella generale. Il foglio italiano descrive gl
 
 Nell’app il timer parte subito a ogni azione. Alla scadenza vale l’ultima selezione o, se manca, la prima opzione valida. I giocatori con sessione scaduta vengono sostituiti da scelte automatiche e non partecipano alla vittoria.
 
+## Secret Hitler
+
+Da 5 a 10 persone, senza timer. Ogni turno di ZeroChiacchiere equivale a una partita completa. Apri **Il tuo ruolo** sul telefono, leggi la scheda in segreto e premi **Ho letto**. Puoi riaprirla durante la partita.
+
+| Giocatori | Liberali | Fascisti oltre a Hitler | Poteri delle prime tre leggi fasciste |
+| --- | --- | --- | --- |
+| 5–6 | 3–4 | 1 | Nessuno, nessuno, ispezione |
+| 7–8 | 4–5 | 2 | Nessuno, indagine, elezione speciale |
+| 9–10 | 5–6 | 3 | Indagine, indagine, elezione speciale |
+
+C’è sempre un Hitler, che gioca con i fascisti. I fascisti si riconoscono e sanno chi è Hitler. Solo in 5 o 6 Hitler conosce il suo alleato. I liberali ignorano tutti gli altri ruoli.
+
+**Elezione.** Il primo Presidente è estratto a sorte, poi si segue l’ordine di ingresso. Il Presidente candida un’altra persona a Cancelliere. Gli ultimi Presidente e Cancelliere eletti non sono candidabili a Cancelliere. Con cinque persone in vita o meno, il divieto riguarda solo l’ultimo Cancelliere. Discutete e votate, candidati compresi. I voti diventano pubblici insieme. Senza una maggioranza assoluta di sì, la presidenza passa al giocatore successivo.
+
+**Leggi.** Si parte con 6 leggi liberali e 11 fasciste. Presidente e Cancelliere restano in silenzio. Il Presidente guarda tre leggi e ne scarta una. Il Cancelliere riceve le due restanti e sceglie quale approvare. Le carte scartate rimangono segrete. Dopo potete mentire sulle carte ricevute. Se nel mazzo restano meno di tre carte, il gioco le rimescola con gli scarti.
+
+**Poteri.** Il Presidente deve usare il potere indicato sul tabellone. L’ispezione mostra le prime tre leggi in ordine. L’indagine rivela solo il partito e nessuno può subirla due volte. L’elezione speciale assegna la presidenza a un altro giocatore per una sola elezione, poi la rotazione riprende da chi seguiva il Presidente che ha usato il potere. La quarta e la quinta legge fascista impongono ciascuna un’esecuzione. Chi viene eliminato tace e non partecipa più alle decisioni. Il suo ruolo resta segreto a meno che sia Hitler.
+
+**Veto e caos.** Dopo la quinta legge fascista il Cancelliere può chiedere di scartare entrambe le leggi. Se il Presidente rifiuta, il Cancelliere deve approvarne una. Ogni veto accolto e ogni governo respinto fanno avanzare il contatore. Al terzo fallimento entra in vigore la prima legge del mazzo senza poteri e decadono i limiti di candidatura. Ogni legge approvata azzera il contatore.
+
+**Vittoria.** I liberali vincono con cinque leggi liberali o eliminando Hitler. I fascisti vincono con sei leggi fasciste o se Hitler viene eletto Cancelliere quando sono già in vigore almeno tre leggi fasciste. Tutti i membri della squadra vincitrice, anche se eliminati, ricevono 300 punti. Se l’host rimuove un partecipante durante la partita, il turno viene annullato senza punti.
+
+[Secret Hitler](https://www.secrethitler.com/) di Mike Boxleiter, Tommy Maranges, Max Temkin e Mac Schubert. Questo adattamento digitale italiano usa i ritratti delle carte, ridisegna i tabelloni, automatizza i passaggi segreti e aggiunge il punteggio di ZeroChiacchiere. Gioco e adattamento sono distribuiti con licenza [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
 ## Deception
 
 Da 4 a 12 giocatori, fino a 14 con un mazzo esteso o almeno un ruolo di Undercover Allies. Ogni turno di ZeroChiacchiere corrisponde a un caso. In **Impostazioni partita** scegli la difficoltà, il mazzo, i ruoli facoltativi, gli eventi e la durata di ogni presentazione. Il [mazzo base](./deception-carte.json) contiene 90 strumenti blu e 200 indizi rossi. Puoi aggiungere le 144 carte di Undercover Allies oppure tutte le [327 carte extra](./deception-extra.json), comprese le promo. Puoi scegliere i ruoli dell’espansione indipendentemente dal mazzo.

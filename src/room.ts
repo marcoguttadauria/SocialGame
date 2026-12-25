@@ -9,6 +9,7 @@ import { infame } from './games/infame.ts'
 import { impostore } from './games/impostore.ts'
 import { obiezione } from './games/obiezione.ts'
 import { altaMarea } from './games/alta_marea.ts'
+import { secretHitler } from './games/secret_hitler.ts'
 import { deception } from './games/deception.ts'
 import { codenames } from './games/codenames.ts'
 import { wavelength } from './games/wavelength.ts'
@@ -34,6 +35,7 @@ const games = {
   catena_disegni: catenaDisegni,
   fabbrica_meme: fabbricaMeme,
   alta_marea: altaMarea,
+  secret_hitler: secretHitler,
   deception,
   codenames,
   wavelength,
@@ -130,6 +132,7 @@ export class Room {
     return this.settings?.rounds.map((round) => round.game) ?? (this.cfg.match.roundOrder as GameId[])
   }
   private get minPlayers() {
+    if (this.roundOrder.includes('secret_hitler')) return Math.max(5, this.cfg.match.minPlayers)
     if (this.cfg.match.minPlayers !== 4) return this.cfg.match.minPlayers
     return Math.max(...this.roundOrder.map(game => game === 'codenames' ? 2 : game === 'alta_marea' ? tideMin :
       game === 'wavelength' ? waveMin : game === 'obiezione' ? 3 : 4))
@@ -138,7 +141,7 @@ export class Room {
     return Math.max(32, this.cfg.match.roundOrder.length)
   }
   private get manualResults() {
-    return this.gameId === 'deception' || this.gameId === 'codenames' || (this.gameId === 'wavelength' && !this.useLegacyWaveTimers)
+    return this.gameId === 'secret_hitler' || this.gameId === 'deception' || this.gameId === 'codenames' || (this.gameId === 'wavelength' && !this.useLegacyWaveTimers)
   }
   private get revealSec() {
     if (this.manualResults) return 0
@@ -428,9 +431,11 @@ export class Room {
     } else {
       if (!this.virtualTest && (this.phase !== 'LOBBY' || this.members.length))
         throw new Error('La modalità test richiede una lobby vuota.')
-      const count = Math.max(4, this.cfg.match.minPlayers)
+      const count = Math.max(game === 'secret_hitler' ? 5 : 4, this.cfg.match.minPlayers)
       const error = playerLimitError(game, count, count, this.deceptionSeats())
       if (error) throw new Error(error)
+      if (count > this.cfg.match.maxPlayers) throw new Error('Troppi giocatori per questa stanza.')
+      if (this.virtualTest && this.members.length !== count) this.endTest()
       if (!this.virtualTest) {
         for (let i = 1; i <= count; i++) this.join(`Test ${i}`)
       }
@@ -490,7 +495,7 @@ export class Room {
   }
 
   private beginRound(now: number) {
-    const delay = this.phase === 'ROUND_INTRO' || this.gameId === 'alta_marea' || this.gameId === 'wavelength' || this.gameId === 'codenames' || this.gameId === 'deception' ? 0 : this.transitionSec * 1000
+    const delay = this.phase === 'ROUND_INTRO' || this.gameId === 'alta_marea' || this.gameId === 'wavelength' || this.gameId === 'codenames' || this.gameId === 'deception' || this.gameId === 'secret_hitler' ? 0 : this.transitionSec * 1000
     if (!this.round!.next()) {
       if (this.turnNumber >= this.turnCount || this.active.length < this.minPlayers) {
         this.enter('ROUND_SCOREBOARD', now, this.revealSec)
@@ -728,13 +733,17 @@ export class Room {
     else return audience
   }
 
+  private get silentPlay() {
+    return this.phase === 'PHASE_PLAY' && (this.gameId === 'deception' || this.gameId === 'secret_hitler')
+  }
+
   react(id: string, button: string, now: number) {
     const crowd = this.cfg.crowdReactions
     const m = this.active.find((p) => p.id === id)
     if (
       !m ||
       this.pausedAt !== null ||
-      (this.gameId === 'deception' && this.phase === 'PHASE_PLAY') ||
+      this.silentPlay ||
       !crowd.enabled ||
       this.phase === 'FLASH' ||
       !crowd.buttons.length ||
@@ -851,7 +860,7 @@ export class Room {
       allowPhotos: this.cfg.meta.allowCustomLobbyPhotos,
       photoCount: this.photoCount,
       scoring: this.cfg.globalScoring,
-      reactions: crowdReactions.enabled && !(this.gameId === 'deception' && this.phase === 'PHASE_PLAY') ? crowdReactions.buttons : [],
+      reactions: crowdReactions.enabled && !this.silentPlay ? crowdReactions.buttons : [],
       reactionAt: me?.reactionAt ?? 0,
       players: this.members.map(({ id, name, avatar, profile, points, titles, offlineSince }) => ({
         id,

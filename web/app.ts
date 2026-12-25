@@ -85,6 +85,7 @@ const testGames: [string, string][] = [
   ['bunny_hops', 'Bunny Hops'],
   ['panico_totale', 'Panico totale'],
   ['alta_marea', 'Alta Marea'],
+  ['secret_hitler', 'Secret Hitler'],
   ['deception', 'Deception'],
   ['codenames', 'Codenames'],
   ['wavelength', 'Wavelength'],
@@ -304,7 +305,7 @@ function renderTest() {
       )
       .join('')}</select></label>
     <button class="secondary" data-action="test-restart">Avvia gioco scelto</button>
-    <button class="primary" data-action="test_advance" ${state.deadline || state.phase === 'ROUND_INTRO' || (['wavelength', 'codenames', 'deception'].includes(state.gameId) && inRound()) ? '' : 'disabled'}>Avanza fase</button></div>
+    <button class="primary" data-action="test_advance" ${state.deadline || state.phase === 'ROUND_INTRO' || (['wavelength', 'codenames', 'deception', 'secret_hitler'].includes(state.gameId) && inRound()) ? '' : 'disabled'}>Avanza fase</button></div>
     <div class="test-players" role="group" aria-label="Controlla un giocatore">${views
       .map(
         (v, i) =>
@@ -688,6 +689,8 @@ function connect() {
       const confirm = main.querySelector<HTMLButtonElement>('[data-action=confirm-answer]')
       if (confirm) {
         confirm.disabled = selected === undefined
+        if (nextQuestion.parliament && selected !== undefined)
+          confirm.textContent = 'Conferma · ' + nextQuestion.options.find(option => option.id === selected)!.label
         if (nextQuestion.code && selected !== undefined)
           confirm.textContent = 'Conferma · ' + main.querySelector('.code-tile[aria-pressed=true] span')!.textContent!.toUpperCase()
       }
@@ -709,6 +712,10 @@ function connect() {
       updateArcade()
       if (savedSettingsTimer) main.querySelector('.match-lobby')?.classList.add('saved')
       mountGameView()
+    }
+    if (nextQuestion?.parliament) {
+      const count = main.querySelector('[data-sh-count]')
+      if (count) count.textContent = String(nextQuestion.received)
     }
     const guessFeedback = main.querySelector('.guess-feedback')
     if (guessFeedback) {
@@ -827,7 +834,7 @@ function readDeceptionSettings(data: FormData, index: number) {
 function syncRoundSettings() {
   const form = dialog.querySelector<HTMLFormElement>('#match-settings-form')
   if (!form) return
-  const manualResults = [...form.querySelectorAll<HTMLSelectElement>('select[name=game]')].every(select => ['wavelength', 'codenames', 'deception'].includes(select.value))
+  const manualResults = [...form.querySelectorAll<HTMLSelectElement>('select[name=game]')].every(select => ['wavelength', 'codenames', 'deception', 'secret_hitler'].includes(select.value))
   for (const field of form.querySelectorAll<HTMLInputElement>('#reveal-sec, #transition-sec')) {
     field.hidden = field.disabled = manualResults
     form.querySelector<HTMLLabelElement>(`label[for="${field.id}"]`)!.hidden = manualResults
@@ -835,6 +842,7 @@ function syncRoundSettings() {
   let error = ''
   for (const option of form.querySelectorAll<HTMLOptionElement>('select[name=game] option')) {
     if (option.value === 'alta_marea') option.textContent = `Alta Marea (${tideMin}–${tideMax} giocatori)`
+    else if (option.value === 'secret_hitler') option.textContent = 'Secret Hitler (5–10 giocatori)'
     else if (option.value === 'deception') option.textContent = 'Deception (4–14 giocatori)'
     else if (option.value === 'codenames') option.textContent = `Codenames (2–${state.max} giocatori)`
     else if (option.value === 'wavelength') option.textContent = `Wavelength (2–${state.max} giocatori)`

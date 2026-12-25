@@ -1,3 +1,5 @@
+@import './secret-hitler-portraits.css';
+@import './secret-hitler.css';
 @font-face {
   font-family: Outfit;
   src: url('@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2');

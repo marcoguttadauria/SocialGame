@@ -82,6 +82,13 @@ export function gameGuide(s: Snapshot): Guide {
         instructions: `${s.memeRules.mode === 'cards' ? 'Scegli' : 'Scrivi'} una didascalia per l’immagine, poi vota il meme migliore.`,
         scoring: `Il primo posto vale ${s.memeRules.winGroupPoints} punti. Nei gruppi da quattro in su il secondo vale ${s.memeRules.secondPlacePoints}. In parità il premio si divide.`,
       }
+    case 'secret_hitler':
+      return {
+        activity: '5–10 giocatori · Ruoli segreti',
+        duration: 'Senza timer',
+        instructions: 'Controlla il tuo ruolo sul telefono. A turno, il Presidente propone un Cancelliere e tutti votano la fiducia. Il governo eletto approva una legge in segreto. Discutete per capire chi sta mentendo.',
+        scoring: 'I liberali vincono con 5 leggi liberali o eliminando Hitler. I fascisti vincono con 6 leggi fasciste o se Hitler diventa Cancelliere quando sono già in vigore almeno 3 leggi fasciste. Ogni vincitore riceve 300 punti, anche se eliminato.',
+      }
     case 'deception':
       return {
         activity: '4–12 giocatori · fino a 14 con l’espansione',
@@ -169,6 +176,14 @@ export function gameDetails(s: Snapshot): string[] {
     case 'indovina_parola': return ['Chi disegna non può usare lettere o numeri. Gli altri inviano tentativi e possono riprovare dopo un errore.']
     case 'catena_disegni': return ['Le catene avanzano in parallelo: ognuno vede soltanto l’ultimo contributo. Con almeno cinque giocatori ci sono più passaggi. Se manca un contributo si passa avanti l’ultimo disponibile.']
     case 'fabbrica_meme': return ['Le didascalie restano anonime fino alla rivelazione. Nei gruppi grandi votano i giocatori delle altre batterie; nell’arena unica non è permesso l’autovoto. Possono applicarsi bonus e penalità dei confronti creativi.']
+    case 'secret_hitler': return [
+      'Oltre a Hitler ci sono 1 fascista in 5–6, 2 in 7–8 e 3 in 9–10. Gli altri sono liberali. I fascisti si conoscono e sanno chi è Hitler. Hitler conosce il suo alleato solo in 5–6.',
+      'La presidenza parte a sorte e segue l’ordine di ingresso. Il Presidente candida un’altra persona. Sono esclusi gli ultimi due eletti, ma con 5 giocatori in vita o meno resta escluso solo l’ultimo Cancelliere.',
+      'Votate tutti, candidati compresi. I voti diventano pubblici insieme. I sì devono superare la metà dei voti. Al terzo fallimento consecutivo entra in vigore la prima legge del mazzo, senza poteri. I limiti di candidatura decadono. Ogni legge azzera il contatore.',
+      'Il mazzo contiene 6 leggi liberali e 11 fasciste. In silenzio, il Presidente ne pesca 3 e ne scarta 1. Il Cancelliere approva 1 delle 2 rimaste. Tenete nascoste le carte. Dopo potete mentire sulle vostre scelte.',
+      'I poteri sono obbligatori. Il Presidente può vedere le prime 3 leggi in ordine, indagare sul partito di qualcuno una sola volta per persona, scegliere un Presidente per una sola elezione o eliminare un giocatore. Chi è eliminato tace e non vota.',
+      'Dopo la quinta legge fascista il Cancelliere può chiedere il veto. Se il Presidente accetta, le carte sono scartate e il contatore avanza. Se rifiuta, il Cancelliere deve approvare una legge.',
+    ]
     case 'deception': return [
       'Il medico sceglie il luogo e piazza sei segnalini, in qualsiasi ordine. Dal primo potete discutere. Nei giri successivi cambia una tessera, conservando luogo e causa del decesso.',
       'Tutti tranne il medico hanno un distintivo. Anche durante una presentazione puoi scegliere due carte della stessa persona, diversa da te, e confermare il tentativo. Dopo un errore puoi ancora parlare.',
@@ -223,6 +238,7 @@ export function phaseName(s: Snapshot): string {
     guess: 'Ultimo tentativo',
   }
   const labels = {
+    secret_hitler: q.parliament?.stage === 'roles' ? 'Ruoli segreti' : q.result ? 'Verdetto' : 'Elezione ' + q.index,
     deception: q.deception ? {
       lab: 'Fase degli alleati', revoke: 'Fase degli alleati',
       crime: 'Il crimine', location: 'Luogo', mark: 'Raccolta prove', move: 'Cambio indizio',
@@ -253,7 +269,7 @@ export function phaseName(s: Snapshot): string {
   }
   const name = labels[q.kind]
   if (s.phase !== 'PHASE_REVEAL') return name
-  if (q.kind === 'codenames' || q.kind === 'deception') return name
+  if (q.kind === 'secret_hitler' || q.kind === 'codenames' || q.kind === 'deception') return name
   if (q.kind === 'debate') return q.debate?.finished ? 'Fine turno' : 'Carta conclusa'
   if (q.kind === 'guess_draw') return 'Soluzione'
   if (q.kind === 'final_bet') return 'Puntate chiuse'

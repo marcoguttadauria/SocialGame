@@ -63,6 +63,12 @@ const art: Partial<Record<GameId, GameArt>> = {
       <path fill="#191920" d="M21 49h22v11H26Zm32 0h22l-5 11H53Zm-10 2h10"/>
       <path d="M36 68h24q-12 15-24 0Z"/>`,
   },
+  secret_hitler: {
+    color: '#ffc37d',
+    motif: 'M6 17h28v17H6zM12 12l9-8 9 10M13 22h14',
+    logo: `<path fill="currentColor" d="M12 45h72v38H12z"/><path d="M12 45l12-16h48l12 16z"/>
+      <path fill="#8ad2fa" d="M24 24 55 6l16 27-9 5H32Z"/><path d="m40 23 7 4 5-12M24 38h48M36 63h24" fill="none"/>`,
+  },
   deception: {
     color: '#ffac81',
     motif: 'M26 16a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM23 23l11 11',

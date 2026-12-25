@@ -1,3 +1,4 @@
+import { parliamentBoard } from './secret_hitler.ts'
 import { caseBoard } from './deception.ts'
 import { codeLanguagePicker } from './codenames.ts'
 import { waveDial } from './wavelength.ts'
@@ -197,7 +198,8 @@ export function gameRulesContent(s: State) {
     ${gameDetails(s).map(rule => `<p>${esc(rule)}</p>`).join('')}
     ${Object.entries(phases).filter(([key]) => key !== 'fakeTitleWriteTimeSec' || s.galleryRules.variant === 'fake_titles')
       .map(([, rule]) => `<p>${esc(rule)}</p>`).join('')}
-    <p><strong>Punteggio · </strong>${esc(guide.scoring)}</p>`
+    <p><strong>Punteggio · </strong>${esc(guide.scoring)}</p>
+    ${s.gameId === 'secret_hitler' ? '<p><small>Adattamento digitale italiano di <a href="https://www.secrethitler.com/" target="_blank" rel="noopener">Secret Hitler</a> di Mike Boxleiter, Tommy Maranges, Max Temkin e Mac Schubert. Carte adattate e punteggio aggiunto. <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></small></p>' : ''}`
 }
 
 export function rulesDialog(s: State) {
@@ -229,6 +231,7 @@ export function rulesDialog(s: State) {
       ['catena_disegni', 'Catena di disegni'],
       ['fabbrica_meme', 'Fabbrica del meme'],
       ['alta_marea', 'Alta Marea'],
+      ['secret_hitler', 'Secret Hitler'],
       ['deception', 'Deception'],
       ['codenames', 'Codenames'],
       ['wavelength', 'Wavelength'],
@@ -284,6 +287,7 @@ export function roundTimers(game: GameSettings, index: number, durations?: Round
 
 export function roundTiming(s: State, game: GameSettings, index: number, round?: RoundSettings) {
   const fields = roundTimers(game, index, round?.seconds)
+  if (game.id === 'secret_hitler') return '<small>5–10 giocatori · Ruoli segreti e votazioni senza timer. Ogni turno è una partita completa.</small>'
   if (game.id === 'codenames') return '<small>Ognuno sceglie la lingua delle carte sul proprio dispositivo. Il mazzo base offre 7 lingue, gli altri italiano e inglese. Senza timer.</small>'
   if (game.id !== 'wavelength')
     return `<details><summary>Tempi delle fasi</summary><div class="round-timers">${fields}</div></details>`
@@ -573,7 +577,7 @@ const draftHint = 'Puoi cambiare scelta fino allo scadere del tempo. Allo zero v
 
 function confirmChoice(q: QuestionView, label: string) {
   if (!q.canAnswer || !q.canRevise) return ''
-  return `<button type="button" class="primary" data-action="confirm-answer" ${q.draft === undefined ? 'disabled' : ''}>${label}</button>${q.wave || q.code ? '' : `<p class="note">${draftHint}</p>`}`
+  return `<button type="button" class="primary" data-action="confirm-answer" ${q.draft === undefined ? 'disabled' : ''}>${label}</button>${q.wave || q.code || q.parliament ? '' : `<p class="note">${draftHint}</p>`}`
 }
 
 function phaseLabel(s: State) {
@@ -650,6 +654,10 @@ function question(s: State, host: boolean) {
     ? `<div class="question panel${fitDrawing ? ' drawing-stage' : ''}"><div class="row"><span class="tag">${esc(phaseLabel(s))}</span>${q.code ? codeLanguagePicker(s.codeRules.pack) : ''}${roundContext(s)}${s.deadline ? timer : ''}</div>${s.deadline ? timeTrack : ''}<h1>${esc(heading)}</h1>${hostContext}${actions}</div>`
     : playerQuestion(s, q.prompt, actions, options)
 
+  if (q.parliament) {
+    const board = parliamentBoard(q, esc, optionAction, confirmChoice)
+    return render(board + resultControl(s))
+  }
   if (q.deception) {
     const board = caseBoard(q, s.me, esc, s.players)
     return render(board + resultControl(s))

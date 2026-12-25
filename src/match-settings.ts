@@ -21,6 +21,7 @@ const timerLabels: { [K in keyof Config['games']]: Partial<Record<keyof Config['
     fabbrica_meme: { writeTimeSec: 'Didascalia', voteTimeSec: 'Voto' },
     alta_marea: { bidTimeSec: 'Previsione', playTimeSec: 'Carta per presa' },
     deception: { speechTimeSec: 'Presentazione per giocatore' },
+    secret_hitler: {},
     codenames: {},
     wavelength: { cardTimeSec: 'Scelta della faccia', clueTimeSec: 'Indizio', dialTimeSec: 'Quadrante', sideTimeSec: 'Sinistra o destra' },
     preferiresti: {
@@ -130,6 +131,7 @@ export function parseWaveSettings(input: unknown): WaveSettings {
 }
 
 export function playerLimitError(game: string, seats: number, active = seats, deceptionSeats = 14) {
+  if (game === 'secret_hitler' && (active < 5 || seats > 10)) return 'Secret Hitler richiede da 5 a 10 giocatori.'
   if (game === 'deception' && (active < 4 || seats > 14)) return 'Deception richiede da 4 a 14 giocatori.'
   if (game === 'deception' && seats > deceptionSeats)
     return 'Con 13 o 14 giocatori scegli un mazzo esteso o attiva almeno un ruolo di Undercover Allies.'

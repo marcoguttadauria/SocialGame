@@ -18,7 +18,7 @@ Esegui questi comandi dalla cartella del progetto con Node.js 22.18 o successivo
 
 Il primo deploy genera la password host in `.dev.vars`. Conserva il file per riutilizzare la password a ogni pubblicazione. Cloudflare usa `config.default.json` per le regole della partita.
 
-Per provare i minigiochi da solo, crea una partita e nella lobby vuota scegli **Apri modalità test**. Quattro giocatori virtuali sono controllabili dalla stessa schermata: seleziona un giocatore per vedere la sua scheda e inviare le sue risposte, anche nei giochi con ruoli segreti. Scegli un minigioco e premi **Avvia gioco scelto** per ricominciare direttamente da quello; **Avanza fase** salta l'attesa, considerando mancanti le risposte non ancora inviate. **Esci dal test** torna alla lobby vuota. La modalità è disponibile anche sul server locale e non richiede altri dispositivi.
+Per provare i minigiochi da solo, crea una partita e nella lobby vuota scegli **Apri modalità test**. Puoi controllare quattro giocatori virtuali dalla stessa schermata, cinque per **Secret Hitler**. Seleziona un giocatore per vedere la sua scheda e inviare le sue risposte, anche nei giochi con ruoli segreti. Scegli un minigioco e premi **Avvia gioco scelto** per ricominciare direttamente da quello; **Avanza fase** salta l'attesa, considerando mancanti le risposte non ancora inviate. **Esci dal test** torna alla lobby vuota. La modalità è disponibile anche sul server locale e non richiede altri dispositivi.
 
 I file statici sono serviti dalla rete Cloudflare. Un Durable Object SQLite per stanza gestisce i WebSocket e può ibernarsi mentre aspetta messaggi o scadenze. Il sito rientra nelle funzionalità di Workers Free. [Prezzi dei Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/) · [Prezzi dei file statici](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)
 
@@ -47,7 +47,7 @@ Sul Mac già configurato fai doppio clic su **ZeroChiacchiere.app** nella cartel
 
 1. Apri [lo schermo comune](http://127.0.0.1:3000/host) sul Mac. Se macOS chiede di accettare connessioni in ingresso, consentile per Node sulla rete locale. Un clic nella pagina abilita la riproduzione audio.
 2. Collega i telefoni alla rete locale del Mac oppure alla rete Wi-Fi che il Mac crea seguendo le istruzioni qui sotto. Inquadra il QR della partita o digita l’indirizzo mostrato sotto il codice. Ogni giocatore sceglie un nome diverso.
-3. Il primo giocatore che entra in lobby diventa l’host. Dal suo controller apre **Impostazioni partita**, sceglie quanti round giocare, il minigioco di ogni round e i tempi delle relative fasi. Può includere lo stesso minigioco più volte. Dopo aver salvato, preme **Inizia partita** quando la lobby ha abbastanza giocatori. In due puoi scegliere **Codenames**, **Wavelength** e **Alta Marea**. In tre puoi aggiungere **Obiezione!**. Gli altri minigiochi richiedono almeno quattro persone. Oltre otto posti occupati, sostituisci eventuali round di **Alta Marea**. Con 13 o 14 giocatori, per ogni round di **Deception** attiva un mazzo esteso o un ruolo di Undercover Allies. Oltre 14 sostituisci anche Deception.
+3. Il primo giocatore che entra in lobby diventa l’host. Dal suo controller apre **Impostazioni partita**, sceglie quanti round giocare, il minigioco di ogni round e i tempi delle relative fasi. Può includere lo stesso minigioco più volte. Dopo aver salvato, preme **Inizia partita** quando la lobby ha abbastanza giocatori. In due puoi scegliere **Codenames**, **Wavelength** e **Alta Marea**. In tre puoi aggiungere **Obiezione!**. **Secret Hitler** richiede da cinque a dieci persone. Gli altri minigiochi richiedono almeno quattro persone. Oltre otto posti occupati, sostituisci eventuali round di **Alta Marea**. Con 13 o 14 giocatori, per ogni round di **Deception** attiva un mazzo esteso o un ruolo di Undercover Allies. Oltre 14 sostituisci anche Deception.
    In **Wavelength** si avanza con le conferme dei giocatori. Puoi attivare un timer solo per il quadrante e il pronostico.
 4. Al podio l’host preme **Torna in lobby** per rigiocare con i partecipanti e le impostazioni della partita precedente. Per fermare il server avviato dall'app scegli **Esci da ZeroChiacchiere** nella barra dei menu.
 
@@ -98,6 +98,7 @@ La [guida alle regole](./regole.md) descrive svolgimento, tempi e punteggi inizi
 - [Catena di disegni](./regole.md#catena-di-disegni)
 - [Fabbrica del meme](./regole.md#fabbrica-del-meme)
 - [Alta Marea](./regole.md#alta-marea) · 2–8 giocatori · [Mazzo stampabile](./output/pdf/Alta-Marea.pdf)
+- [Secret Hitler](./regole.md#secret-hitler) · 5–10 giocatori · Ruoli segreti, elezioni e leggi senza timer
 - [Deception](./regole.md#deception) · 4–12 giocatori, fino a 14 con Undercover Allies · [290 carte base](./deception-carte.json), [327 carte extra](./deception-extra.json) e [32 tessere](./deception.json)
 - [Codenames](./regole.md#codenames) · 2–16 giocatori · [13 mazzi multilingue](./codenames.json)
 - [Wavelength](./regole.md#wavelength) · 2–16 giocatori · [Carte IT, EN, ES](./wavelength.json)

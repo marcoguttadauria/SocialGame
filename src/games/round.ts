@@ -31,6 +31,7 @@ export interface QuestionView {
   id: string
   kind:
     | 'alta_marea'
+    | 'secret_hitler'
     | 'deception'
     | 'codenames'
     | 'wavelength'
@@ -126,6 +127,7 @@ export interface QuestionView {
     canUndo: boolean
   }
   tide?: import('./alta_marea.ts').TideView
+  parliament?: import('./secret_hitler.ts').ParliamentView
   deception?: import('./deception.ts').DeceptionView
   code?: import('./codenames.ts').CodeView
   wave?: import('./wavelength.ts').WaveView
